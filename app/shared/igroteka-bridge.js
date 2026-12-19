@@ -155,30 +155,45 @@
     });
   }
 
-  const STARTUP_HOLD_MS = 980;
-  const STARTUP_FADE_MS = 630;
-  let startupMarkedReady = false;
-  let startupReadyPromise = null;
-  window.igrotekaStartup = Object.freeze({
-    markReady: () => {
-      if (startupReadyPromise) return startupReadyPromise;
-      startupReadyPromise = (async () => {
-        if (startupMarkedReady) return;
-        await new Promise(resolve => window.setTimeout(resolve, STARTUP_HOLD_MS));
-        // Prime the canonical particle canvas behind the still-opaque splash.
-        // Its first painted frame will fade in together with the library.
-        document.dispatchEvent(new Event('igroteka:particles-prime'));
-        await new Promise(requestAnimationFrame);
-        await new Promise(requestAnimationFrame);
-        document.documentElement.dataset.igrotekaStartup = 'revealing';
-        await new Promise(resolve => window.setTimeout(resolve, STARTUP_FADE_MS));
-        document.documentElement.dataset.igrotekaStartup = 'ready';
-        startupMarkedReady = true;
-        document.dispatchEvent(new Event('igroteka:startup-complete'));
-      })();
-      return startupReadyPromise;
+  async function waitForStableFrame() {
+    const frame = () => new Promise(resolve => window.requestAnimationFrame(resolve));
+    await frame();
+    const bounds = () => [innerWidth, innerHeight, window.screenX, window.screenY,
+      window.devicePixelRatio, document.hasFocus?.()].join('|');
+    let last = bounds(), stable = 0;
+    for (let i = 0; i < 6; i++) {
+      await frame();
+      const current = bounds();
+      stable = current === last ? stable + 1 : 0;
+      if (stable >= 2) break;
+      last = current;
     }
-  });
+  }
+
+  // Only for a shown, DWM-cloaked window. A suspended WebView must
+  // still build the table before the native recovery path uncovers it.
+  function syncViewport(width) {
+    return new Promise(resolve => {
+      let frames = 0, finished = false, previous;
+      const finish = () => {
+        finished = true;
+        clearTimeout(rescue);
+        resolve();
+      };
+      const rescue = setTimeout(finish, 250);
+      const sample = () => {
+        if (finished) return;
+        const scale = window.devicePixelRatio || 1;
+        const actual = Math.round(innerWidth * scale);
+        const size = [innerWidth, innerHeight, scale, window.screenX, window.screenY].join('|');
+        if ((size === previous && (!width || Math.abs(actual - width) <= Math.ceil(scale))) ||
+            ++frames >= 8) return finish();
+        previous = size;
+        window.requestAnimationFrame(sample);
+      };
+      sample();
+    });
+  }
 
   function loadScript(src) {
     return new Promise((resolve, reject) => {
@@ -195,16 +210,17 @@
   }
 
   function validArray(raw) {
-    const value = JSON.parse(String(raw || '[]'));
+    const value = JSON.parse(String(raw));
     if (!Array.isArray(value)) throw new Error('Некорректные данные.');
     return value;
   }
 
   function makeDatabase(seed) {
-    let gamesRaw = String(seed.games || '[]');
-    let trashRaw = String(seed.trash || '[]');
+    let gamesRaw = JSON.stringify(validArray(seed.games));
+    let trashRaw = JSON.stringify(validArray(seed.trash));
     let uiRaw = seed.ui == null ? null : String(seed.ui);
-    const parse = raw => { try { return JSON.parse(raw || '[]'); } catch { return []; } };
+    const parse = validArray;
+    let writing=false;
     const persistUI = () => {
       const ui = uiRaw || '{}';
       return enqueuePersistence(() => invoke('persist_games_ui', {ui}));
@@ -212,27 +228,24 @@
     const commitDestructive = async (nextGames, nextTrash, reason) => {
       const nextGamesRaw = JSON.stringify(nextGames);
       const nextTrashRaw = JSON.stringify(nextTrash);
-      await flushPersistence();
-      await invoke('persist_games_state', {games:nextGamesRaw, trash:nextTrashRaw, ui:uiRaw, reason});
-      gamesRaw = nextGamesRaw;
-      trashRaw = nextTrashRaw;
-      persistenceError = null;
-      return resultState(gamesRaw, trashRaw);
+      if(writing)throw new Error('Дождитесь сохранения предыдущего изменения.');
+      writing=true;
+      try{
+        const result=await queuePersistence(()=>invoke('persist_games_state', {
+          games:nextGamesRaw,trash:nextTrashRaw,ui:uiRaw,reason
+        }));
+        if(!result?.ok)throw new Error(result?.error||'SQLite не подтвердила запись.');
+        gamesRaw=nextGamesRaw;
+        trashRaw=nextTrashRaw;
+        return resultState(gamesRaw,trashRaw);
+      }finally{writing=false;}
     };
 
     return {
       getGamesSync: () => gamesRaw,
       replaceGamesConfirmed: async raw => {
         try {
-          const nextGamesRaw = JSON.stringify(validArray(raw));
-          const result = await queuePersistence(() => invoke('persist_games_state', {
-            games:nextGamesRaw,
-            trash:trashRaw,
-            ui:uiRaw,
-            reason:'Изменён список игр'
-          }));
-          if (!result?.ok) throw new Error(result?.error || 'SQLite persistence was not confirmed.');
-          gamesRaw = nextGamesRaw;
+          await commitDestructive(validArray(raw),parse(trashRaw),'Изменён список игр');
           return {ok:true};
         } catch (e) {
           return {ok:false,error:String(e?.message || e)};
@@ -253,7 +266,7 @@
         const games = parse(gamesRaw), trash = parse(trashRaw), n = Number(id), i = games.findIndex(x => Number(x.id) === n);
         if (i < 0) return {ok:false,error:'Игра не найдена.'};
         const [item] = games.splice(i,1);
-        const nextId = Math.max(0,...trash.map(x => Number(x.id)||0)) + 1;
+        const nextId = trash.reduce((m,x)=>Math.max(m,Number(x.id)||0),0) + 1;
         trash.push({...item,id:nextId,deleted_at:new Date().toISOString()});
         try { return await commitDestructive(games,trash,'Игра перемещена в корзину'); }
         catch (e) { return {ok:false,error:String(e?.message||e)}; }
@@ -263,7 +276,7 @@
         if (i < 0) return {ok:false,error:'Запись не найдена.'};
         const [item] = trash.splice(i,1);
         if (games.some(g => String(g.game).trim().toLowerCase() === String(item.game).trim().toLowerCase())) return {ok:false,error:`«${item.game}» уже есть в списке.`};
-        const nextId = Math.max(0,...games.map(x => Number(x.id)||0)) + 1;
+        const nextId = games.reduce((m,x)=>Math.max(m,Number(x.id)||0),0) + 1;
         games.push({...item,id:nextId});
         try { return await commitDestructive(games,trash,'Игра восстановлена из корзины'); }
         catch (e) { return {ok:false,error:String(e?.message||e)}; }
@@ -288,7 +301,17 @@
     for (const file of ['core.js','games.js','trash.js','runtime.js']) await loadScript(file);
   }
 
-  const start = () => boot().catch(error => {
+  const start = async () => {
+    let staged=false;
+    try {
+      await boot();
+      try {
+        const width=await invoke('prepare_viewport');
+        staged=typeof width==='number';
+        if(staged)await syncViewport(width);
+      } catch(error){console.warn('[Igroteka] viewport',error);}
+      await window.initializeIgroteka();
+    } catch(error) {
     console.error('[Igroteka] bootstrap failed', error);
     const message = String(error?.message || error || 'Неизвестная ошибка');
     const shell = document.createElement('main');
@@ -322,9 +345,17 @@
       if (child.id !== 'igrotekaCustomTitlebar') child.remove();
     }
     document.body.appendChild(shell);
-    document.documentElement.classList.remove('app-loading');
-    void window.igrotekaStartup?.markReady?.();
-  });
+    } finally {
+      document.documentElement.classList.remove('app-loading');
+      document.documentElement.dataset.igrotekaStartup='ready';
+      document.dispatchEvent(new Event('igroteka:startup-complete'));
+      void document.documentElement.offsetWidth;
+      if(staged || await invoke('present_library')){
+        try{await waitForStableFrame();}
+        finally{await invoke('reveal_library');}
+      }
+    }
+  };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once:true});
   else start();

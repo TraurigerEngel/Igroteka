@@ -90,7 +90,7 @@ tr.favorite-row td:nth-child(2){color:var(--favorite);}
 /* v33.19 database check final polish */
 @media (max-width:1000px){.quick-stats{grid-template-columns:repeat(3,minmax(0,1fr));}.topline{align-items:flex-start;}}
 @media (max-width:560px){.trash-item{align-items:stretch;flex-direction:column;}.trash-actions{justify-content:stretch;}.trash-actions button{flex:1;}.quick-stats{grid-template-columns:1fr;}.toolbar{grid-template-columns:1fr;}.toolbar .search-wrap{grid-column:auto;}.data-actions button{font-size:11px;padding:7px 9px;}}
-@media (prefers-reduced-motion:reduce){h1,h1::before,h1::after{display:none!important;}}
+
 /* v33.89: строка заголовков таблицы удалена */
 /* --- extracted inline style block --- */
 /* Стек уведомлений */
@@ -1344,10 +1344,10 @@ body.modal-open{
   top:50%!important;
   width:10px!important;
   height:10px!important;
-  border:1px solid rgba(255,255,255,0)!important;
+  border:1px solid rgba(255,255,255,0);
   border-radius:50%!important;
-  transform:translate(-50%,-50%) scale(.25)!important;
-  opacity:0!important;
+  transform:translate(-50%,-50%) scale(.25);
+  opacity:0;
   pointer-events:none!important;
   z-index:-1!important;
 }
@@ -1384,7 +1384,7 @@ body.modal-open{
 84%{transform:rotate(355deg) scale(1.025);filter:drop-shadow(0 0 3px rgba(255,255,255,.14))}
 100%{transform:rotate(360deg) scale(1);filter:drop-shadow(0 0 0 rgba(255,255,255,0))}
 }
-@media (prefers-reduced-motion:reduce){.toolbar .resetFilters.reset-press:not(:disabled),.toolbar .resetFilters.reset-press:not(:disabled)::after,.toolbar .resetFilters.reset-press:not(:disabled)>span{animation:none!important;}}
+
 /* v1.8.33 — pagination is a resettable UI state, so reset animation also plays when currentPage !== 1. */
 /* v1.8.34 — reset button is disabled when there is nothing to reset. */
 .toolbar .resetFilters:disabled{
@@ -1428,10 +1428,7 @@ body.modal-open{
 }
 
 
-@media (prefers-reduced-motion:reduce){
-  .toolbar .resetFilters{transition:none!important;}
-  
-}
+
 /* Suppress reset transitions during initial hydration. */
 html.app-loading .toolbar .resetFilters{transition:none!important;}
 /* v1.8.48 — reset icon visual alignment. */
@@ -1511,11 +1508,7 @@ html.app-loading .toolbar .resetFilters{transition:none!important;}
   opacity:.42!important;
   filter:saturate(.15) brightness(.96)!important;
 }
-@media (prefers-reduced-motion:reduce){
-  .modal-backdrop.closing,.modal-backdrop.closing .modal{animation:none!important;}
-  .list-actions #trashData.trash-transition-in,.list-actions #trashData.trash-transition-out{transition:none!important;}
-  .list-actions #trashData.trash-dot-enter .trash-button-icon::after,.list-actions #trashData.trash-dot-exit .trash-button-icon::after{animation:none!important;}
-}
+
 /* v1.8.53 — Trash deactivation finishes on the actual transition frame. */
 .list-actions #trashData.trash-fade-out{
   transition:
@@ -1534,9 +1527,7 @@ html.app-loading .toolbar .resetFilters{transition:none!important;}
   opacity:.42!important;
   filter:saturate(.15) brightness(.96)!important;
 }
-@media (prefers-reduced-motion:reduce){
-  .list-actions #trashData.trash-fade-out{transition:none!important;}
-}
+
 /* v1.8.57 — explicit modal opening animation; existing close animation remains unchanged. */
 .modal-backdrop.show:not(.closing){
   animation:igrotekaModalBackdropOpenV857 .68s cubic-bezier(.22,.61,.36,1) both!important;
@@ -1558,9 +1549,7 @@ html.app-loading .toolbar .resetFilters{transition:none!important;}
   78%{opacity:.96;transform:translateY(.4px) scale(.998)}
   100%{opacity:1;transform:translateY(0) scale(1)}
 }
-@media (prefers-reduced-motion:reduce){
-  .modal-backdrop.show:not(.closing),.modal-backdrop.show:not(.closing) .modal{animation:none!important;}
-}
+
 /* v1.8.54 — slower, smoother unified modal dismissal. */
 .modal-backdrop.closing{
   display:flex!important;
@@ -1589,9 +1578,7 @@ html.app-loading .toolbar .resetFilters{transition:none!important;}
   82%{opacity:.48;transform:translateY(4.6px) scale(.988)}
   100%{opacity:0;transform:translateY(7px) scale(.985)}
 }
-@media (prefers-reduced-motion:reduce){
-  .modal-backdrop.closing,.modal-backdrop.closing .modal{animation:none!important;}
-}
+
 /* v1.8.59 — no trash-state interpolation during the initial hydration paint. */
 html.app-loading .list-actions #trashData,html.app-loading .list-actions #trashData.has-items,html.app-loading .list-actions #trashData .trash-button-icon::after{
   transition:none!important;
@@ -1608,7 +1595,7 @@ html.app-loading .list-actions #trashData,html.app-loading .list-actions #trashD
 /* v1.8.64 — table-row deletion: JS drives fade/collapse; FLIP moves surviving rows smoothly. */
 tbody tr.row-context-delete{pointer-events:none!important;will-change:opacity,transform!important;background:transparent!important;box-shadow:none!important;}
 tbody tr.row-context-delete td{background:transparent!important;background-image:none!important;box-shadow:none!important;will-change:opacity,transform,filter!important;}
-@media (prefers-reduced-motion:reduce){tbody tr.row-context-delete td{transition:none!important;}}
+
 /* v1.8.65 — right-click on table rows: never show the legacy purple focus ring on the read-only game name field. */
 .title .game-name:focus,.title .game-name:focus-visible{
   background:transparent!important;
@@ -2418,4 +2405,12 @@ tbody tr:hover td{background:rgba(21,22,25,.68)!important}
   filter:none!important;
   transform:none!important;
 }
-@media(prefers-reduced-motion:reduce){.toolbar .resetFilters{transition:none!important}}
+
+
+
+.list-actions #trashData[aria-disabled="true"]{pointer-events:none!important}
+.list-actions #trashData.has-items.trash-fade-out .trash-button-icon::after{
+  animation:none!important;transition:none!important;opacity:0!important;
+}
+.list-actions #trashData.has-items.trash-dot-enter .trash-button-icon::after,
+.list-actions #trashData.has-items.trash-dot-exit .trash-button-icon::after{transition:none!important}

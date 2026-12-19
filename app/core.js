@@ -235,7 +235,13 @@ function openConfirmDialog({title,subtitle="",message="",confirmLabel="Подт�
       settled=true;
       cleanup();
       window.IgrotekaModal?.get("igroteka-confirm")?.close();
-      resolve(value);
+      if(!backdrop.classList.contains('closing'))return resolve(value);
+      const closed=new MutationObserver(()=>{
+        if(!backdrop.classList.contains('closing'))finishClose();
+      });
+      const timer=setTimeout(finishClose,340);
+      function finishClose(){clearTimeout(timer);closed.disconnect();resolve(value);}
+      closed.observe(backdrop,{attributes:true,attributeFilter:['class']});
     };
     const onConfirm=()=>finish(true);
     const onCancel=()=>finish(false);

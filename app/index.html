@@ -16,7 +16,6 @@
 /* Standalone background prerequisites not duplicated by the canonical surface below. */
 body{position:relative;isolation:isolate}
 #igrotekaParticleFlow{contain:strict!important}
-.igroteka-route-overlay{z-index:10001!important}
 </style>
 
 <style id="igroteka-no-interactive-drag">
@@ -29,7 +28,6 @@ a, button, img, svg, [role="button"], [draggable="true"]{
 
 
 <link rel="stylesheet" href="shared/fonts.css">
-<link rel="stylesheet" href="shared/route-transition.css">
 <link rel="stylesheet" href="shared/startup-preview.css">
 
 <style id="igroteka-add-row-layout">
@@ -111,17 +109,6 @@ main.wrap{position:relative;z-index:2;}
     </div>
   </div>
 </div>
-<div id="igrotekaStartupSplash" role="status" aria-label="Игротека загружается">
-  <div class="ig-startup-mark">
-    <svg class="ig-startup-gamepad" viewBox="0 0 90 68" width="98" height="75" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linejoin="round" stroke-linecap="round">
-      <path d="M24 17h42c9 0 12 8 14 17l5 19c2 8-5 13-12 9L59 51H31L17 62C10 66 3 61 5 53l5-19c2-9 5-17 14-17Z"/>
-      <path d="M23 34h18M32 25v18"/><circle cx="60" cy="31" r="2.5" fill="currentColor" stroke="none"/><circle cx="69" cy="40" r="2.5" fill="currentColor" stroke="none"/>
-    </svg>
-  </div>
-  <div class="ig-startup-name">ИГРОТЕКА</div>
-  <div class="ig-startup-rule" aria-hidden="true"></div>
-</div>
-<div class="igroteka-route-overlay" aria-hidden="true"></div>
 <canvas id="igrotekaParticleFlow" aria-hidden="true"></canvas>
 <main class="wrap">
   <section class="stats-panel">
@@ -206,11 +193,6 @@ main.wrap{position:relative;z-index:2;}
   </div>
 </div>
 
-<script src="shared/route-transition.js"></script>
-<script>
-  // Reveal the standalone UI only after local fonts/images have had a paint opportunity.
-  window.igrotekaRouteTransition.reveal();
-</script>
 <script>
 /* v1.0 Theme Preview 1 background — Cinema Mono full-spectrum living particles. */
 /* Short local glint crosses + fast-particle streaks are retained; wrapped particles never draw a cross-screen streak. */

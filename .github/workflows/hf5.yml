@@ -1,0 +1,57 @@
+name: Igroteka HF5 Preview
+on:
+  push:
+    branches: [preview/hf5]
+permissions:
+  contents: read
+jobs:
+  interface:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+      - run: npm install --ignore-scripts --no-save --no-audit --no-fund playwright-core@1.55.0
+      - run: node scripts/check-ui-hf5.cjs
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+      - name: Validate source and clean data
+        run: |
+          New-Item -ItemType Directory -Force data | Out-Null
+          if(Test-Path data/igroteka.sqlite3){throw 'Working database in Git'}
+          Copy-Item seed-data/igroteka.sqlite3 data/
+          npm run verify
+      - run: npm ci --ignore-scripts --include=dev --include=optional --no-audit --no-fund
+      - run: cargo test --locked --manifest-path src-tauri/Cargo.toml --lib
+      - run: npm run build:release
+        env:
+          CARGO_NET_OFFLINE: 'true'
+      - name: Verify executable
+        run: |
+          New-Item -ItemType Directory -Path Preview | Out-Null
+          Copy-Item src-tauri/target/release/igroteka.exe Preview/Igroteka.exe
+          Copy-Item -Recurse data,seed-data Preview/
+          ./scripts/verify-windows-gui-exe.ps1 -ExePath Preview/Igroteka.exe
+          node scripts/verify-release-artifact.js Preview
+          if ($LASTEXITCODE) {throw 'Invalid portable build'}
+          Get-FileHash Preview/Igroteka.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Igroteka-HF5-EXE
+          path: Preview/Igroteka.exe
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Igroteka-HF5-Portable
+          path: Preview/
+          if-no-files-found: error

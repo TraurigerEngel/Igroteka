@@ -15,7 +15,6 @@
     let closeTimer = null;
     let previousFocus = null;
     let opening = false;
-    const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const controller = {
       id,
       overlay,
@@ -31,6 +30,7 @@
         updateLock();
         opening = true;
         requestAnimationFrame(() => {
+          if(!controller.isOpen() || overlay.classList.contains("closing")){opening=false;return;}
           const target = preferredFocus || dialog.querySelector(FOCUSABLE);
           target?.focus?.({ preventScroll: true });
           opening = false;
@@ -50,8 +50,8 @@
           }
           previousFocus = null;
         };
-        if (immediate || reduced()) finish();
-        else closeTimer = setTimeout(finish, 220);
+        if (immediate) finish();
+        else closeTimer = setTimeout(finish, 260);
       },
       toggle() { controller.isOpen() ? controller.close() : controller.open(); }
     };

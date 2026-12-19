@@ -291,6 +291,15 @@ fn v_bool(v: &Value, key: &str) -> bool { v.get(key).and_then(Value::as_bool).un
 pub fn persist_games(games_raw: &str, trash_raw: &str, ui_raw: Option<&str>, reason: &str, make_backup: bool) -> Result<(), String> {
     let games = game_array(games_raw)?;
     let trash = game_array(trash_raw)?;
+    for rows in [&games, &trash] {
+        let mut ids = std::collections::BTreeSet::new();
+        for row in rows {
+            let id = v_i64(row,"id").unwrap_or(0);
+            if id <= 0 || !ids.insert(id) || v_string(row,"game").unwrap_or_default().trim().is_empty() {
+                return Err("Некорректная запись. Сохранение отменено.".into());
+            }
+        }
+    }
     if make_backup { create_backup(reason)?; }
 
     let mut db = open_rw()?;
@@ -360,4 +369,16 @@ pub fn read_state() -> Result<Value, String> {
         "trash": serde_json::to_string(&trash).map_err(|e|e.to_string())?,
         "ui": ui
     }))
+}
+
+#[cfg(test)]
+mod hf5_tests {
+    #[test]
+    fn reject_invalid_rows_before_opening_database() {
+        for raw in [r#"[{}]"#,r#"[{"id":1,"game":" "}]"#,r#"[{"id":1,"game":"A"},{"id":1,"game":"B"}]"#] {
+            for (g,t) in [(raw,"[]"),("[]",raw)] {
+                assert_eq!(super::persist_games(g,t,None,"test",false).unwrap_err(),"Некорректная запись. Сохранение отменено.");
+            }
+        }
+    }
 }

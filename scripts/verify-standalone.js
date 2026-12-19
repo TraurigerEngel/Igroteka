@@ -254,7 +254,7 @@ for (const token of pass6ObsoleteTokens) {
   if (pass6Surface.includes(token)) throw new Error(`Cleanup Pass 6 regression: standalone shell legacy token returned: ${token}`);
 }
 for (const token of [
-  'window.igrotekaRouteTransition','igrotekaCustomTitlebar','igrotekaParticleFlow','igroteka-route-overlay','igroteka-route-ready',
+  'igrotekaCustomTitlebar','igrotekaParticleFlow','igroteka:startup-complete',
   '_igrotekaSelectShell','_igrotekaSelectTrigger','_igrotekaSelectObserver','dataset.igrotekaThemedSelect','dataset.igrotekaNativeSelect',
   '`igroteka-select-menu-${++menuCounter}`','id="igroteka-home-space"','id="igroteka-no-interactive-drag"',
   'id="igroteka-add-row-layout"','id="igroteka-space-background"'
@@ -382,5 +382,5 @@ console.log('- v1.1 Stable version consistency + canonical SQLite checks OK');
 console.log('- Strict 3-file Portable allowlist + .NET ZIP/SHA-256 re-extract pipeline');
 
 // Enforce the exact accepted Hotfix 4 behavior on every v1.1 Stable build.
-require('./verify-v1.1-release-freeze.js');
+require('./verify-hf5.js');
 require('./verify-particle-edge-wrap.js');

@@ -230,6 +230,28 @@ function renderPagination(totalPages){
   pagination.innerHTML=`<button type="button" class="pageBtn pageFirst" data-page="1" ${currentPage===1?'disabled':''} aria-label="Первая страница" ><span class="pageIcon" aria-hidden="true">${lucideSvg('chevrons-left',{size:18})}</span></button><button type="button" class="pageBtn pagePrev" data-page="${currentPage-1}" ${currentPage===1?'disabled':''} aria-label="Предыдущая страница" ><span class="pageIcon" aria-hidden="true">${lucideSvg('chevron-left',{size:18})}</span></button><span class="pageIndicator"><span class="pageCurrent">${currentPage}</span><span class="pageSeparator">/</span><span class="pageTotal">${totalPages}</span></span><button type="button" class="pageBtn pageNext" data-page="${currentPage+1}" ${currentPage===totalPages?'disabled':''} aria-label="Следующая страница" ><span class="pageIcon" aria-hidden="true">${lucideSvg('chevron-right',{size:18})}</span></button><button type="button" class="pageBtn pageLast" data-page="${totalPages}" ${currentPage===totalPages?'disabled':''} aria-label="Последняя страница" ><span class="pageIcon" aria-hidden="true">${lucideSvg('chevrons-right',{size:18})}</span></button>`;
 }
 
+// HF5: time-based pagination motion, interrupted by manual navigation.
+let pageScrollFrame=null;
+function stopPageScroll(){
+  if(pageScrollFrame!==null)cancelAnimationFrame(pageScrollFrame);
+  pageScrollFrame=null;
+}
+function scrollPageTo(target){
+  stopPageScroll();
+  const from=window.scrollY, distance=target-from;
+  if(Math.abs(distance)<1)return;
+  const start=performance.now();
+  function step(now){
+    const t=Math.max(0,Math.min(1,(now-start)/260));
+    window.scrollTo({top:from+distance*(1-(1-t)**3),behavior:'instant'});
+    pageScrollFrame=t<1?requestAnimationFrame(step):null;
+  }
+  pageScrollFrame=requestAnimationFrame(step);
+}
+for(const type of ['wheel','touchstart','pointerdown','keydown','resize','blur']){
+  window.addEventListener(type,stopPageScroll,{passive:true,capture:true});
+}
+
 pagination.addEventListener("click",e=>{
   const btn=e.target.closest(".pageBtn:not([disabled])");
   if(!btn || !pagination.contains(btn))return;
@@ -241,7 +263,7 @@ pagination.addEventListener("click",e=>{
     // Keep the search field aligned below the fixed title bar after pagination.
     const topInset=Math.max(0,parseFloat(getComputedStyle(document.body).paddingTop)||0);
     const target=Math.max(0,window.scrollY+searchEl.getBoundingClientRect().top-topInset-6);
-    window.scrollTo({top:target,behavior:'smooth'});
+    scrollPageTo(target);
   }
 });
 
@@ -377,7 +399,7 @@ function render(){
 }
 
 function triggerRowShine(row){
-  if(!row || !tbody.contains(row) || !tableWrap || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)return;
+  if(!row || !tbody.contains(row) || !tableWrap)return;
   tableWrap.querySelectorAll(".row-shine-layer").forEach(node=>node.remove());
   const rowRect=row.getBoundingClientRect();
   const wrapRect=tableWrap.getBoundingClientRect();
@@ -517,8 +539,7 @@ function animateContextDelete(row,index){
 
   row.classList.add("row-context-delete");
   const cells=[...row.children];
-  const reduceMotion=window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  const duration=reduceMotion?120:680;
+  const duration=680;
   const animations=cells.map((cell)=>cell.animate(
     [
       {opacity:1,transform:"scaleY(1)",filter:"none"},

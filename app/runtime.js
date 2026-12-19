@@ -37,10 +37,6 @@ function startResetButtonFade(){
   button.classList.remove("reset-press","reset-fade-out");
   void button.offsetWidth;
   button.classList.add("reset-fade-out");
-  if(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches){
-    window.requestAnimationFrame(()=>finishResetButtonAnimation());
-    return;
-  }
   const onEnd=(event)=>{
     if(event.target!==button)return;
     if(event.propertyName!=="opacity"||event.elapsedTime<0.70)return;
@@ -62,12 +58,7 @@ function playResetButtonAnimation(){
   button.classList.remove("reset-press","reset-fade-out");
   void button.offsetWidth;
   button.classList.add("reset-press");
-  if(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches){
-    window.requestAnimationFrame(()=>startResetButtonFade());
-  }else{
-    // In case a WebView2 compositor does not dispatch animationend.
-    resetPressSafetyTimer=window.setTimeout(()=>startResetButtonFade(),1100);
-  }
+  resetPressSafetyTimer=window.setTimeout(()=>startResetButtonFade(),1100);
   return true;
 }
 const resetButton=$("reset");
@@ -80,6 +71,7 @@ if(resetButton){
     search.value="";
     quickFilter="";
     sort.value="game-asc";
+    sort.dispatchEvent(new Event("change",{bubbles:true}));
     currentPage=1;
     saveUI();
     render();
@@ -106,7 +98,7 @@ async function load(){
     if(uiRaw!==null)persistedUIJSON=uiRaw;
   }catch(e){
     console.error("Не удалось прочитать локальную базу Игротеки:",e);
-    toastMsg("Не удалось загрузить локальную базу Игротеки.","error");
+    throw e;
   }
   games=restoredFromDb||[];
   gamesDirty=false;
@@ -114,29 +106,11 @@ async function load(){
   currentPage=1;
   render();
 }
-load().then(()=>{
-  trashIndicatorHydrating=false;
+window.initializeIgroteka = async () => {
+  await load();
   updateTrashIndicator();
-}).finally(async()=>{
-  try{
-    if(document.fonts?.load){
-      await Promise.race([
-        Promise.all([
-          document.fonts.load('400 16px "Inter"'),
-          document.fonts.load('500 16px "Inter"'),
-          document.fonts.load('600 16px "Inter"'),
-          document.fonts.load('700 16px "Inter"')
-        ]),
-        new Promise(resolve=>setTimeout(resolve,1200))
-      ]);
-    }
-    if(document.fonts?.ready)await document.fonts.ready;
-  }catch(e){console.warn("Font readiness check:",e);}
-  requestAnimationFrame(() => {
-    document.documentElement.classList.remove("app-loading");
-    void window.igrotekaStartup?.markReady?.();
-  });
-});
+  trashIndicatorHydrating=false;
+};
 
 /* Igroteka — interaction focus recovery */
 (()=>{
