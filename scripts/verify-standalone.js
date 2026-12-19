@@ -5,8 +5,8 @@ const vm = require('vm');
 const { DatabaseSync } = require('node:sqlite');
 
 const root = path.resolve(__dirname, '..');
-const EXPECTED_VERSION = '1.1.0';
-const EXPECTED_RELEASE_NAME = 'Igroteka_Standalone_v1.1_Stable';
+const EXPECTED_VERSION = '1.1.1';
+const EXPECTED_RELEASE_NAME = 'Igroteka_Standalone_v1.1.1_Stable';
 const req = [
   'app/index.html','app/styles.css','app/core.js','app/games.js','app/trash.js','app/runtime.js',
   'app/shared/igroteka-bridge.js','app/shared/themed-select.js','app/shared/themed-select.css',
@@ -101,8 +101,8 @@ const makeRelease = fs.readFileSync(path.join(root,'MAKE-FINAL-RELEASE.ps1'),'as
 for (const token of ['cargo metadata --locked','--manifest-path $manifestPath','Get-Sha256Hex','Cargo.lock changed during release build','verify-release-artifact.js']) {
   if (!buildRelease.includes(token)) throw new Error(`Release build hardening missing: ${token}`);
 }
-for (const token of [EXPECTED_RELEASE_NAME, "version = '1.1.0'", "channel = 'Stable'"]) {
-  if (!(buildRelease + '\n' + makeRelease).includes(token)) throw new Error(`v1.1 Stable release identity missing: ${token}`);
+for (const token of [EXPECTED_RELEASE_NAME, "version = '1.1.1'", "channel = 'Stable'"]) {
+  if (!(buildRelease + '\n' + makeRelease).includes(token)) throw new Error(`v1.1.1 Stable release identity missing: ${token}`);
 }
 
 if (/Get-FileHash/.test(buildRelease) || /Get-FileHash/.test(makeRelease)) {
@@ -133,7 +133,7 @@ for (const rel of ['data/igroteka.sqlite3','seed-data/igroteka.sqlite3']) {
 }
 const liveDbBytes = fs.readFileSync(path.join(root,'data/igroteka.sqlite3'));
 const seedDbBytes = fs.readFileSync(path.join(root,'seed-data/igroteka.sqlite3'));
-if (!liveDbBytes.equals(seedDbBytes)) throw new Error('Canonical live/seed SQLite files must be byte-identical for v1.1 Stable.');
+if (!liveDbBytes.equals(seedDbBytes)) throw new Error('Canonical live/seed SQLite files must be byte-identical for v1.1.1 Stable.');
 
 const jsFiles = [];
 function walk(dir) {
@@ -356,7 +356,7 @@ if (themedSelectJs.includes('Math.min(rect.left, window.innerWidth - width - edg
   throw new Error('Theme Preview 1 Hotfix 3 legacy left-aligned dropdown positioning returned.');
 }
 
-console.log('Igroteka Standalone v1.1 Stable verification OK');
+console.log('Igroteka Standalone v1.1.1 Stable verification OK');
 console.log('- Dedicated Tauri identity and single-instance guard');
 console.log('- Igroteka-only frontend/backend command surface');
 console.log('- Portable SQLite + seed recovery + bounded automatic backups');
@@ -378,9 +378,9 @@ console.log('- v1.0 Theme Preview 1 Cinema Mono parity guards OK');
 console.log('- v1.0 Theme Preview 1 Hotfix 1 true-black native window + no-pause command guards OK');
 console.log('- v1.0 Theme Preview 1 Hotfix 2 runtime true-black background-chain guards OK');
 console.log('- v1.0 Theme Preview 1 Hotfix 3 centered themed-dropdown positioning guards OK');
-console.log('- v1.1 Stable version consistency + canonical SQLite checks OK');
+console.log('- v1.1.1 Stable version consistency + canonical SQLite checks OK');
 console.log('- Strict 3-file Portable allowlist + .NET ZIP/SHA-256 re-extract pipeline');
 
-// Enforce the exact accepted Hotfix 4 behavior on every v1.1 Stable build.
+// Enforce the exact accepted Hotfix 5 behavior on every v1.1.1 Stable build.
 require('./verify-hf5.js');
 require('./verify-particle-edge-wrap.js');

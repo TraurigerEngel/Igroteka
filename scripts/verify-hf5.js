@@ -121,7 +121,7 @@ const configs = {
 };
 for (const [rel, baseline] of Object.entries(configs)) {
   const conf = JSON.parse(fs.readFileSync(path.join(root,rel),'utf8'));
-  assert.equal(conf.version,'1.1.0',`v1.1 Tauri version mismatch: ${rel}`);
+  assert.equal(conf.version,'1.1.1',`v1.1 Tauri version mismatch: ${rel}`);
   const withoutVersion = {...conf,version:baseline.version};
   assert.deepEqual(withoutVersion,baseline,`v1.1 rejected native config/geometry change: ${rel}`);
 }
@@ -141,4 +141,4 @@ assert.doesNotMatch(fs.readFileSync(path.join(root,'app/index.html'),'utf8'),/ig
 for(const rel of Object.keys(expected).filter(x=>/\.(?:js|css)$/.test(x)&&!x.includes('route-transition'))){
   assert.doesNotMatch(fs.readFileSync(path.join(root,rel),'utf8'),/prefers-reduced-motion|STARTUP_HOLD_MS|STARTUP_FADE_MS/,rel);
 }
-console.log('HF5 Preview: source hashes, native geometry, clean database and motion guards OK');
+console.log('HF5 Stable: source hashes, native geometry, clean database and motion guards OK');

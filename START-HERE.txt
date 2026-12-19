@@ -1,4 +1,4 @@
-IGROTEKA v1.1.0 - CLEAN DATA SOURCE (WINDOWS 11)
+IGROTEKA v1.1.1 - CLEAN DATA SOURCE (WINDOWS 11)
 
 This GitHub source package has no original user games or favorites.
 The source seed-data/igroteka.sqlite3 contains 0 games and 0 trash rows.

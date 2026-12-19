@@ -80,7 +80,7 @@ const exeSize = fs.statSync(path.join(target,'Igroteka.exe')).size;
 if (exeSize < 1024 * 1024) throw new Error('Igroteka.exe is unexpectedly small.');
 const dbSha = crypto.createHash('sha256').update(live).digest('hex');
 
-console.log('Igroteka v1.1 Stable release artifact verification OK');
+console.log('Igroteka v1.1.1 Stable release artifact verification OK');
 console.log(`- EXE: ${(exeSize / 1024 / 1024).toFixed(2)} MB`);
 console.log('- Exact portable allowlist OK (3 runtime files)');
 console.log('- SQLite integrity/schema/metadata/journal_mode OK');

@@ -20,14 +20,14 @@ function Get-Sha256Hex {
   return ([System.BitConverter]::ToString($hash) -replace '-', '').ToLowerInvariant()
 }
 
-$releaseName = 'Igroteka_Standalone_v1.1_Stable'
+$releaseName = 'Igroteka_Standalone_v1.1.1_Stable'
 $out = Join-Path $PSScriptRoot ('Release\' + $releaseName)
 $manifestPath = Join-Path $PSScriptRoot 'src-tauri\Cargo.toml'
 $lockPath = Join-Path $PSScriptRoot 'src-tauri\Cargo.lock'
 if (Test-Path -LiteralPath $out) { throw "Refusing to overwrite existing Release Portable: $out" }
 if (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'Artifacts')) { throw 'Refusing to overwrite existing Artifacts; use a fresh source folder.' }
 
-Write-Host '=== IGROTEKA STANDALONE v1.1 Stable / RELEASE BUILD ===' -ForegroundColor Magenta
+Write-Host '=== IGROTEKA STANDALONE v1.1.1 Stable / RELEASE BUILD ===' -ForegroundColor Magenta
 
 foreach ($tool in @('rustc','cargo','npm','node')) {
   if (-not (Get-Command $tool -ErrorAction SilentlyContinue)) { throw "$tool was not found." }

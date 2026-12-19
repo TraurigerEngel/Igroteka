@@ -49,7 +49,7 @@ function Expand-ZipToDirectory {
   [System.IO.Compression.ZipFile]::ExtractToDirectory($ZipPath, $DestinationDir)
 }
 
-$releaseName = 'Igroteka_Standalone_v1.1_Stable'
+$releaseName = 'Igroteka_Standalone_v1.1.1_Stable'
 $portable = Join-Path $PSScriptRoot ('Release\' + $releaseName)
 $artifacts = Join-Path $PSScriptRoot 'Artifacts'
 $artifactsStage = Join-Path $PSScriptRoot ('.release-artifacts-stage-' + [guid]::NewGuid().ToString('N'))
@@ -61,7 +61,7 @@ $sourceVerifyStage = Join-Path $PSScriptRoot ('.release-source-verify-stage-' + 
 
 if (Test-Path -LiteralPath $portable) { throw "Refusing to overwrite existing Release Portable: $portable" }
 if (Test-Path -LiteralPath $artifacts) { throw 'Refusing to overwrite existing Artifacts; use a fresh source folder.' }
-Write-Host '=== IGROTEKA STANDALONE v1.1 Stable / FINAL RELEASE ===' -ForegroundColor Magenta
+Write-Host '=== IGROTEKA STANDALONE v1.1.1 Stable / FINAL RELEASE ===' -ForegroundColor Magenta
 
 & (Join-Path $PSScriptRoot 'BUILD-RELEASE.ps1')
 if ($LASTEXITCODE -ne 0) { throw "BUILD-RELEASE failed: $LASTEXITCODE" }
@@ -90,7 +90,7 @@ $rootFiles = @(
   'BUILD-DEV.cmd','BUILD-DEV.ps1','BUILD-RELEASE.cmd','BUILD-RELEASE.ps1',
   'MAKE-FINAL-RELEASE.cmd','MAKE-FINAL-RELEASE.ps1',
   'MIGRATE-FROM-LOST-HEAVEN.cmd','MIGRATE-FROM-LOST-HEAVEN.ps1',
-  'START-HERE.txt','README.md','CHANGELOG.md','RELEASE-CHECKLIST.md','RELEASE_NOTES_v1.1_STABLE.md'
+  'START-HERE.txt','README.md','CHANGELOG.md','RELEASE-CHECKLIST.md','RELEASE_NOTES_v1.1.1_STABLE.md'
 )
 foreach ($file in $rootFiles) {
   $src = Join-Path $PSScriptRoot $file
@@ -119,9 +119,9 @@ $sourceHash = Get-Sha256Hex -Path $sourceZip
 
 $meta = [ordered]@{
   product = 'Igroteka Standalone'
-  version = '1.1.0'
+  version = '1.1.1'
   channel = 'Stable'
-  release = 'v1.1 Stable'
+  release = 'v1.1.1 Stable'
   generated_at = (Get-Date).ToString('o')
   portable_sha256 = $portableHash
   source_sha256 = $sourceHash
