@@ -41,6 +41,7 @@ jobs:
           New-Item -ItemType Directory -Path Preview | Out-Null
           Copy-Item src-tauri/target/release/igroteka.exe Preview/Igroteka.exe
           Copy-Item -Recurse data,seed-data Preview/
+          Get-ChildItem -LiteralPath Preview/data,Preview/seed-data -Filter .gitkeep -File -Force -Recurse | Remove-Item -Force -ErrorAction Stop
           ./scripts/verify-windows-gui-exe.ps1 -ExePath Preview/Igroteka.exe
           node scripts/verify-release-artifact.js Preview
           if ($LASTEXITCODE) {throw 'Invalid portable build'}
