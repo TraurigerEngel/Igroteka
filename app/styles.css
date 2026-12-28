@@ -2421,8 +2421,8 @@ tbody tr:hover td{background:rgba(21,22,25,.68)!important}
 .ig-viewbar button,.ig-modes button{height:34px;padding:0 14px;border:1px solid #36343e;border-radius:10px;background:#111115;color:#b1afb9;font-size:13px;font-weight:600;white-space:nowrap;transition:background .18s,border-color .18s,color .18s,transform .15s}
 .ig-viewbar button:hover,.ig-modes button:hover{background:#211b2b;border-color:#785596;color:#fff;transform:translateY(-1px)}
 .ig-viewbar button:active,.ig-modes button:active{transform:scale(.96)}
-.ig-viewbar button[aria-pressed=true],.ig-modes button[aria-pressed=true]{color:#f0dfff;background:#291c38;border-color:#8054aa}
-.ig-modes button[data-tag=coop][aria-pressed=true],#modeTabs button[data-mode=coop][aria-pressed=true]{background:#10282b;color:#9bebdc;border-color:#367970}
+.ig-modes button[aria-pressed=true]{color:#f0dfff;background:#291c38;border-color:#8054aa}
+.ig-modes button[data-tag=coop][aria-pressed=true]{background:#10282b;color:#9bebdc;border-color:#367970}
 .ig-viewbar button:focus-visible,.ig-modes button:focus-visible,#gameGrid button:focus-visible{outline:2px solid #c78dff!important;outline-offset:2px}
 .ig-name-line .game-name{min-width:0;flex:1}
 .ig-add-modes{grid-column:1/-1;color:#aaa7b4;font-size:12px;padding:0 0 2px 3px}
@@ -2461,3 +2461,73 @@ tbody tr:hover td{background:rgba(21,22,25,.68)!important}
 #gameGrid .ig-modes button,.ig-name-line .ig-modes button,.ig-add-modes .ig-modes button{font-size:12px!important;font-weight:500!important}
 #gameGrid .ig-card .ig-modes{gap:4px}
 #gameGrid .ig-card .ig-modes button{padding-inline:7px}
+
+/* Follow the selected statistic across both library views. */
+:root{--active-filter-color:var(--total)}
+
+.ig-viewbar button[aria-pressed=true]{
+  border-color:var(--active-filter-color)!important;
+  background:linear-gradient(180deg,
+    color-mix(in srgb,var(--active-filter-color) 18%,transparent),
+    color-mix(in srgb,var(--active-filter-color) 6%,transparent))!important;
+  color:color-mix(in srgb,var(--active-filter-color) 72%,white 28%)!important;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb,var(--active-filter-color) 20%,transparent),
+    0 0 18px color-mix(in srgb,var(--active-filter-color) 18%,transparent),
+    0 8px 22px color-mix(in srgb,var(--active-filter-color) 10%,transparent),
+    inset 0 0 14px color-mix(in srgb,var(--active-filter-color) 5.5%,transparent)!important;
+  text-shadow:0 0 8px color-mix(in srgb,var(--active-filter-color) 34%,transparent)!important;
+}
+.ig-viewbar button[aria-pressed=true]:hover{
+  border-color:color-mix(in srgb,var(--active-filter-color) 82%,white 18%)!important;
+  background:linear-gradient(180deg,
+    color-mix(in srgb,var(--active-filter-color) 22%,transparent),
+    color-mix(in srgb,var(--active-filter-color) 7.5%,transparent))!important;
+  color:color-mix(in srgb,var(--active-filter-color) 62%,white 38%)!important;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb,var(--active-filter-color) 28%,transparent),
+    0 0 22px color-mix(in srgb,var(--active-filter-color) 24%,transparent),
+    0 8px 24px color-mix(in srgb,var(--active-filter-color) 12%,transparent),
+    inset 0 0 16px color-mix(in srgb,var(--active-filter-color) 7%,transparent)!important;
+}
+.pagination .pageBtn:hover:not(:disabled){
+  border-color:var(--active-filter-color)!important;
+  background:color-mix(in srgb,var(--active-filter-color) 10%,#0c0d0f 90%)!important;
+  color:color-mix(in srgb,var(--active-filter-color) 48%,white 52%)!important;
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--active-filter-color) 12%,transparent),0 0 15px color-mix(in srgb,var(--active-filter-color) 18%,transparent)!important;
+}
+.pagination .pageBtn:disabled{
+  border-color:#25272a!important;
+  background:#090a0b!important;
+  color:#565a60!important;
+  opacity:.48!important;
+  box-shadow:none!important;
+}
+.pagination .pageIndicator{
+  border-color:color-mix(in srgb,var(--active-filter-color) 50%,#303236 50%)!important;
+  background:color-mix(in srgb,var(--active-filter-color) 6%,#0c0d0f 94%)!important;
+  color:#8f9399!important;
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--active-filter-color) 7%,transparent),0 0 12px color-mix(in srgb,var(--active-filter-color) 8%,transparent)!important;
+}
+.pagination .pageCurrent{
+  color:color-mix(in srgb,var(--active-filter-color) 68%,white 32%)!important;
+  text-shadow:0 0 8px color-mix(in srgb,var(--active-filter-color) 28%,transparent)!important;
+  font-weight:700!important;
+}
+.pagination .pageSeparator{color:#696d73!important}
+.pagination .pageTotal{color:#a1a5aa!important}
+
+/* Reset is also contextual while enabled, but remains neutral when disabled. */
+.toolbar .resetFilters:not(:disabled){
+  border-color:#303236!important;
+  background:#0c0d0f!important;
+  color:#9da1a7!important;
+  box-shadow:none!important;
+}
+.toolbar .resetFilters:hover:not(:disabled){
+  border-color:var(--active-filter-color)!important;
+  background:color-mix(in srgb,var(--active-filter-color) 10%,#0c0d0f 90%)!important;
+  color:color-mix(in srgb,var(--active-filter-color) 48%,white 52%)!important;
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--active-filter-color) 12%,transparent),0 0 15px color-mix(in srgb,var(--active-filter-color) 18%,transparent)!important;
+}
+.ig-viewbar button:focus-visible{outline-color:var(--active-filter-color)!important}

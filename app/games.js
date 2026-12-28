@@ -393,6 +393,16 @@ function render(){
   if(typeof updateResetButtonState==="function")updateResetButtonState();
   const activeStatKey=quickFilter;
   if(activeStatKey!==statActiveCache){
+    const activeFilterColor={
+      "":"var(--total)",
+      "Прохожу":"var(--progress)",
+      "Понравилось":"var(--like)",
+      "Нормально":"var(--normal)",
+      "Не понравилось":"var(--dislike)",
+      "Запланировано":"var(--planned)",
+      favorite:"var(--favorite)"
+    }[activeStatKey]||"var(--total)";
+    document.documentElement.style.setProperty('--active-filter-color',activeFilterColor);
     statCards.forEach(card=>{
       const target=card.dataset.filterAll ? "" : (card.dataset.filterFavorite ? "favorite" : (card.dataset.filterRating || ""));
       card.classList.toggle("active", activeStatKey===target);
