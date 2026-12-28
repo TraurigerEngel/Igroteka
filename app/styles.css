@@ -2419,7 +2419,14 @@ tbody tr:hover td{background:rgba(21,22,25,.68)!important}
 .ig-viewbar,.ig-viewbar>div,.ig-name-line,.ig-add-modes,.ig-modes{display:flex;align-items:center;gap:8px}
 .ig-viewbar{flex-wrap:wrap;justify-content:space-between;margin:0 0 10px}
 .ig-viewbar button,.ig-modes button{height:34px;padding:0 14px;border:1px solid #36343e;border-radius:10px;background:#111115;color:#b1afb9;font-size:13px;font-weight:600;white-space:nowrap;transition:background .18s,border-color .18s,color .18s,transform .15s}
-.ig-viewbar button:hover,.ig-modes button:hover{background:#211b2b;border-color:#785596;color:#fff;transform:translateY(-1px)}
+.ig-viewbar button:hover{transform:translateY(-1px)}
+.ig-viewbar button:hover:not([aria-pressed=true]){
+  background:rgba(20,21,24,.72);
+  border-color:#43474c;
+  color:#fff;
+}
+#modeTabs button:hover:not([aria-pressed=true]){box-shadow:0 0 0 1px rgba(255,255,255,.025)}
+.ig-modes button:hover{background:#211b2b;border-color:#785596;color:#fff;transform:translateY(-1px)}
 .ig-viewbar button:active,.ig-modes button:active{transform:scale(.96)}
 .ig-modes button[aria-pressed=true]{color:#f0dfff;background:#291c38;border-color:#8054aa}
 .ig-modes button[data-tag=coop][aria-pressed=true]{background:#10282b;color:#9bebdc;border-color:#367970}
@@ -2478,7 +2485,10 @@ tbody tr:hover td{background:rgba(21,22,25,.68)!important}
     inset 0 0 14px color-mix(in srgb,var(--active-filter-color) 5.5%,transparent)!important;
   text-shadow:0 0 8px color-mix(in srgb,var(--active-filter-color) 34%,transparent)!important;
 }
-.ig-viewbar button[aria-pressed=true]:hover{
+#viewTabs button[aria-pressed=true]:hover{
+  border-color:color-mix(in srgb,var(--active-filter-color) 82%,white 18%)!important;
+}
+#modeTabs button[aria-pressed=true]:hover{
   border-color:color-mix(in srgb,var(--active-filter-color) 82%,white 18%)!important;
   background:linear-gradient(180deg,
     color-mix(in srgb,var(--active-filter-color) 22%,transparent),
