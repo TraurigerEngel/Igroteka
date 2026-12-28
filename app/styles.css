@@ -2432,8 +2432,26 @@ tbody tr:hover td{background:rgba(21,22,25,.68)!important}
 .ig-modes button[data-tag=coop][aria-pressed=true]{background:#10282b;color:#9bebdc;border-color:#367970}
 .ig-viewbar button:focus-visible,.ig-modes button:focus-visible,#gameGrid button:focus-visible{outline:2px solid #c78dff!important;outline-offset:2px}
 .ig-name-line .game-name{min-width:0;flex:1}
-.ig-add-modes{grid-column:1/-1;color:#aaa7b4;font-size:12px;padding:0 0 2px 3px}
-#modal .game-entry-row:has(.ig-add-modes){height:auto!important;max-height:none!important}
+#modal .ig-add-modes{grid-column:1/-1;flex-wrap:wrap;gap:8px 12px;color:#b1b2b8;font-size:13px}
+#modal .ig-add-modes .ig-modes{gap:8px}
+#modal .ig-add-modes button{
+  height:34px;min-width:78px;padding:0 14px;border-radius:8px;
+  font-size:14px;font-weight:600;background:#0c0d0f;color:#c5c7ca;border-color:#303236;
+}
+#modal .ig-add-modes button:hover{
+  border-color:color-mix(in srgb,var(--entry-accent) 60%,#303236);
+  background:color-mix(in srgb,var(--entry-accent) 8%,#0c0d0f);color:#fff;
+}
+#modal .ig-add-modes button[aria-pressed=true]{
+  border-color:var(--entry-accent);background:color-mix(in srgb,var(--entry-accent) 17%,#0c0d0f);
+  color:color-mix(in srgb,var(--entry-accent) 65%,white);
+}
+#modal .ig-add-modes button[aria-pressed=true]:hover{
+  background:color-mix(in srgb,var(--entry-accent) 24%,#0c0d0f);
+  border-color:color-mix(in srgb,var(--entry-accent) 76%,white);
+}
+#modal .ig-add-modes button:focus-visible{outline-color:var(--entry-accent)!important}
+#modal .game-entry-row:has(.ig-add-modes){padding:10px!important;row-gap:10px!important;height:auto!important;max-height:none!important}
 .ig-modes{flex:none;gap:5px}
 .ig-modes button{height:25px;padding:0 9px;border-radius:7px;font-size:11px;letter-spacing:.1px}
 #gameGrid[hidden],#tableWrap[hidden]{display:none!important}
@@ -2465,7 +2483,7 @@ tbody tr:hover td{background:rgba(21,22,25,.68)!important}
 #gameGrid .ig-art.loaded img{z-index:1}
 #gameGrid .ig-art span{z-index:2}
 #gameGrid .ig-art-wrap>button:not(.ig-art){z-index:3;font-size:19px!important}
-#gameGrid .ig-modes button,.ig-name-line .ig-modes button,.ig-add-modes .ig-modes button{font-size:12px!important;font-weight:500!important}
+#gameGrid .ig-modes button,.ig-name-line .ig-modes button{font-size:12px!important;font-weight:500!important}
 #gameGrid .ig-card .ig-modes{gap:4px}
 #gameGrid .ig-card .ig-modes button{padding-inline:7px}
 

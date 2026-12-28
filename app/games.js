@@ -639,7 +639,7 @@ statCards.forEach(card=>{
 
 // Categories and local art use the existing optional SQLite metadata field.
 const modes=["solo","coop"];
-const modeNames={solo:"Соло",coop:"Кооператив"};
+const modeNames={solo:"Соло",coop:"Кооп"};
 const grid=$("gameGrid");
 const metaCache=new WeakMap();
 function gameMeta(g){
