@@ -2,7 +2,7 @@
   "name": "igroteka-standalone",
   "version": "1.2.0",
   "private": true,
-  "description": "Igroteka Standalone v1.2.0 Preview",
+  "description": "Igroteka Standalone v1.2.0 Stable",
   "scripts": {
     "tauri": "tauri",
     "dev": "tauri dev",
