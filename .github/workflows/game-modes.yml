@@ -46,6 +46,24 @@ jobs:
           node scripts/verify-release-artifact.js Preview
           if ($LASTEXITCODE) {throw 'Invalid portable build'}
           Get-FileHash Preview/Igroteka.exe
+      - name: Smoke test standalone startup with only the executable
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path FirstStart/data/backups -Force | Out-Null
+          Copy-Item Preview/Igroteka.exe FirstStart/
+          $p = Start-Process -FilePath (Resolve-Path FirstStart/Igroteka.exe) -WorkingDirectory (Resolve-Path FirstStart) -PassThru
+          try {
+            for ($n=0; $n -lt 80; $n++) {
+              if (Test-Path FirstStart/data/igroteka.sqlite3) { break }
+              Start-Sleep -Milliseconds 250
+            }
+            Start-Sleep -Seconds 2
+            if ($p.HasExited) { throw 'Application stopped during first launch' }
+            node --no-warnings -e "const db=new (require('node:sqlite').DatabaseSync)('FirstStart/data/igroteka.sqlite3',{readOnly:true}); if(db.prepare('pragma integrity_check').get().integrity_check!=='ok'||db.prepare('select count(*) n from games').get().n!==0)throw Error('First launch failed'); db.close()"
+            if ($LASTEXITCODE) {throw 'Failed first launch verification'}
+          } finally {
+            if (!$p.HasExited) { Stop-Process -Id $p.Id -Force }
+          }
       - uses: actions/upload-artifact@v4
         with:
           name: Igroteka-1.2.0-Preview-EXE

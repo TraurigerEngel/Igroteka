@@ -1,4 +1,5 @@
 mod storage;
+static START_ERROR: std::sync::OnceLock<String> = std::sync::OnceLock::new();
 mod posters;
 #[tauri::command]
 fn poster_get(key:String)->Result<Value,String>{posters::get(key)}
@@ -99,7 +100,10 @@ use serde_json::{json, Value};
 use tauri::{Manager, WebviewWindow};
 
 #[tauri::command]
-fn library_state() -> Result<Value, String> { storage::read_state() }
+fn library_state() -> Result<Value, String> {
+    if let Some(message)=START_ERROR.get() { return Err(message.clone()); }
+    storage::read_state()
+}
 
 #[tauri::command]
 fn persist_games_state(games: String, trash: String, ui: Option<String>, reason: Option<String>) -> Result<Value, String> {
@@ -140,7 +144,7 @@ pub fn run() {
     tauri::Builder::default()
         .setup(|app| {
             if let Err(error) = storage::ensure_database() {
-                eprintln!("[Igroteka] database recovery warning: {error}");
+                let _ = START_ERROR.set(error);
             }
             if let Some(window) = app.get_webview_window("main") {
                 #[cfg(windows)]

@@ -28,9 +28,9 @@ const expected = {
   "app/trash.js": "a9399c4d70dd0abe6110a5bedb5fc85f2925404b8f7129535516b1e4da749afa",
   "data/igroteka.sqlite3": "64699fdff58356482ab93effe6f3601d267b442306a0e10d8a0c29a5091d78c4",
   "seed-data/igroteka.sqlite3": "64699fdff58356482ab93effe6f3601d267b442306a0e10d8a0c29a5091d78c4",
-  "src-tauri/src/lib.rs": "7b5fc1a90f0a0865aaae307da1bb48b35b0a98f9378213e585cee366590ef3e9",
+  "src-tauri/src/lib.rs": "8226cc473b6dc41681213676163326632d5b322c2b4f32f572fb08c837b60372",
   "src-tauri/src/main.rs": "70ba3d16c29c73267bcb728274ee2d84dc9e2633694dae2c4c5f5e313878743a",
-  "src-tauri/src/storage.rs": "3a025b9e180ef0673ac30bdc7db04e1b66c47d1c8bde2f97b4b5660dbeb74167"
+  "src-tauri/src/storage.rs": "39f187ffc369c87b4827289f29d79d35879ed38c1ec93360c982edc0dd5b2a0b"
 };
 for (const [rel, hash] of Object.entries(expected)) {
   assert.equal(sha(rel),hash,`v1.1 freeze violation: ${rel}`);

@@ -68,10 +68,59 @@ fn database_path() -> Result<PathBuf, String> {
     Ok(path)
 }
 
-fn seed_database_path() -> Option<PathBuf> {
-    let root = root_for_data();
-    let seed = root.join("seed-data").join(DB_FILENAME);
-    seed.is_file().then_some(seed)
+// An EXE-only preview can be started in a fresh directory. The old launcher
+// could already have created an empty data/backups directory before failing.
+fn first_launch(live: &Path) -> Result<(), String> {
+    let dir = live.parent().ok_or("Не найдена папка данных.")?;
+    for item in fs::read_dir(dir).map_err(|e| e.to_string())? {
+        let entry = item.map_err(|e| e.to_string())?;
+        let kind = entry.file_type().map_err(|e| e.to_string())?;
+        if entry.file_name() == ".gitkeep" && kind.is_file() { continue; }
+        if entry.file_name() == "backups" && kind.is_dir()
+            && fs::read_dir(entry.path()).map_err(|e| e.to_string())?.next().is_none() {
+            continue;
+        }
+        return Err("В data есть данные прежней коллекции. Новая база не создана. Проверьте igroteka.sqlite3 и резервные копии.".into());
+    }
+    const CLEAN: &[u8] = include_bytes!("../../seed-data/igroteka.sqlite3");
+    use sha2::{Digest, Sha256};
+    if format!("{:x}", Sha256::digest(CLEAN)) != "64699fdff58356482ab93effe6f3601d267b442306a0e10d8a0c29a5091d78c4" {
+        return Err("Не удалось подтвердить встроенный шаблон базы.".into());
+    }
+    let mut file = OpenOptions::new().create_new(true).write(true).open(live)
+        .map_err(|e| format!("Не удалось создать базу в {}. Проверьте доступ на запись. {e}",dir.display()))?;
+    let result=file.write_all(CLEAN).and_then(|_|file.sync_all());
+    drop(file);
+    if let Err(e)=result {
+        let _=fs::remove_file(live);
+        return Err(e.to_string());
+    }
+    if !integrity_path(live)? { return Err("Проверка новой базы не пройдена.".into()); }
+    Ok(())
+}
+
+#[cfg(test)]
+#[test]
+fn fresh_exe_and_protected_library() {
+    let dir=std::env::temp_dir().join(format!("ig-first-{}-{}",std::process::id(),file_stamp()));
+    fs::create_dir(&dir).unwrap();
+    let live=dir.join(DB_FILENAME);
+    fs::create_dir(dir.join("backups")).unwrap();
+    first_launch(&live).unwrap();
+    let db=Connection::open(&live).unwrap();
+    for table in ["games","trash"] {
+        let n:i64=db.query_row(&format!("SELECT count(*) FROM {table}"),[],|r|r.get(0)).unwrap();
+        assert_eq!(n,0);
+    }
+    db.execute("INSERT INTO games(game) VALUES ('Test')",[]).unwrap();
+    drop(db);
+    let bytes=fs::read(&live).unwrap();
+    assert!(first_launch(&live).is_err());
+    assert_eq!(bytes,fs::read(&live).unwrap());
+    fs::rename(&live,dir.join("backups").join("old.sqlite3")).unwrap();
+    assert!(first_launch(&live).is_err());
+    assert!(!live.exists());
+    fs::remove_dir_all(dir).unwrap();
 }
 
 fn backup_root() -> Result<PathBuf, String> {
@@ -263,10 +312,7 @@ pub fn ensure_database() -> Result<(), String> {
     if let Some(backup) = latest_valid_backup()? {
         return replace_live_from(&backup);
     }
-    if let Some(seed) = seed_database_path() {
-        return replace_live_from(&seed);
-    }
-    Err("Не найдена рабочая, резервная или seed-база Игротеки.".into())
+    first_launch(&live)
 }
 
 fn open_readonly() -> Result<Connection, String> {
