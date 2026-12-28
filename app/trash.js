@@ -110,7 +110,7 @@ function renderTrash(){
     const meta=item.favorite?"Избранное":(item.rating||"Запланировано");
     const id=Number(item.id);
     const metaClass=clsForRating(meta);
-    return `<div class="trash-item"><div class="trash-info"><div class="trash-name">${esc(item.game||"Без названия")}</div><div class="trash-meta ${metaClass}">${esc(meta)}</div></div><div class="trash-actions"><button type="button" data-restore-trash="${Number.isInteger(id)?id:""}">Восстановить</button><button type="button" class="danger" data-delete-trash="${Number.isInteger(id)?id:""}">Удалить навсегда</button></div></div>`;
+    return `<div class="trash-item"><div class="trash-info"><div class="trash-name">${esc(item.game||"Без названия")}</div><div class="trash-meta ${metaClass}">${esc(meta)}${modeSuffix(item)}</div></div><div class="trash-actions"><button type="button" data-restore-trash="${Number.isInteger(id)?id:""}">Восстановить</button><button type="button" class="danger" data-delete-trash="${Number.isInteger(id)?id:""}">Удалить навсегда</button></div></div>`;
   }).join("");
 }
 $("trashData").onclick=openTrash;

@@ -58,6 +58,8 @@ fn root_for_data() -> PathBuf {
     source_root()
 }
 
+pub fn poster_directory() -> PathBuf { root_for_data().join("data").join("covers") }
+
 fn database_path() -> Result<PathBuf, String> {
     let path = root_for_data().join("data").join(DB_FILENAME);
     if let Some(parent) = path.parent() {

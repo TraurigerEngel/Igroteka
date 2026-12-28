@@ -19,3 +19,4 @@ Artifacts/
 .env
 .env.*
 !.env.example
+/data/covers/

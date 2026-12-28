@@ -1,4 +1,12 @@
 mod storage;
+mod posters;
+#[tauri::command]
+fn poster_get(key:String)->Result<Value,String>{posters::get(key)}
+#[tauri::command]
+fn poster_set(key:String,data_url:String)->Result<Value,String>{posters::set(key,data_url)}
+#[tauri::command]
+fn poster_remove(key:String)->Result<Value,String>{posters::remove(key)}
+
 static STARTUP_SHOWN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 static CLOAKED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
@@ -153,7 +161,7 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
-            library_state, persist_games_state, persist_games_ui,
+            poster_get, poster_set, poster_remove, library_state, persist_games_state, persist_games_ui,
             window_minimize, window_close, prepare_viewport, present_library, reveal_library
         ])
         .run(tauri::generate_context!())

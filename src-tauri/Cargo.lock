@@ -1476,12 +1476,14 @@ dependencies = [
 
 [[package]]
 name = "igroteka-standalone"
-version = "1.1.1"
+version = "1.2.0"
 dependencies = [
+ "base64 0.22.1",
  "chrono",
  "rusqlite",
  "serde",
  "serde_json",
+ "sha2",
  "tauri",
  "tauri-build",
  "webview2-com",

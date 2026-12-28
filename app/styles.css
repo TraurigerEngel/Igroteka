@@ -2414,3 +2414,50 @@ tbody tr:hover td{background:rgba(21,22,25,.68)!important}
 }
 .list-actions #trashData.has-items.trash-dot-enter .trash-button-icon::after,
 .list-actions #trashData.has-items.trash-dot-exit .trash-button-icon::after{transition:none!important}
+
+/* Game library — category navigation and local covers. */
+.ig-viewbar,.ig-viewbar>div,.ig-name-line,.ig-add-modes,.ig-modes{display:flex;align-items:center;gap:8px}
+.ig-viewbar{flex-wrap:wrap;justify-content:space-between;margin:0 0 10px}
+.ig-viewbar button,.ig-modes button{height:34px;padding:0 14px;border:1px solid #36343e;border-radius:10px;background:#111115;color:#b1afb9;font-size:13px;font-weight:600;white-space:nowrap;transition:background .18s,border-color .18s,color .18s,transform .15s}
+.ig-viewbar button:hover,.ig-modes button:hover{background:#211b2b;border-color:#785596;color:#fff;transform:translateY(-1px)}
+.ig-viewbar button:active,.ig-modes button:active{transform:scale(.96)}
+.ig-viewbar button[aria-pressed=true],.ig-modes button[aria-pressed=true]{color:#f0dfff;background:#291c38;border-color:#8054aa}
+.ig-modes button[data-tag=coop][aria-pressed=true],#modeTabs button[data-mode=coop][aria-pressed=true]{background:#10282b;color:#9bebdc;border-color:#367970}
+.ig-viewbar button:focus-visible,.ig-modes button:focus-visible,#gameGrid button:focus-visible{outline:2px solid #c78dff!important;outline-offset:2px}
+.ig-name-line .game-name{min-width:0;flex:1}
+.ig-add-modes{grid-column:1/-1;color:#aaa7b4;font-size:12px;padding:0 0 2px 3px}
+#modal .game-entry-row:has(.ig-add-modes){height:auto!important;max-height:none!important}
+.ig-modes{flex:none;gap:5px}
+.ig-modes button{height:25px;padding:0 9px;border-radius:7px;font-size:11px;letter-spacing:.1px}
+#gameGrid[hidden],#tableWrap[hidden]{display:none!important}
+#gameGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(186px,1fr));gap:26px 16px;padding:3px 1px 28px}
+.ig-card{display:flex;flex-direction:column;align-items:stretch;min-width:0;gap:9px;--tone:#9671ce}
+.tone-1{--tone:#5ab7c8}.tone-2{--tone:#d6846f}.tone-3{--tone:#869edd}.tone-4{--tone:#c18cbd}.tone-5{--tone:#6db39a}
+.ig-art-wrap{position:relative;aspect-ratio:2/3}
+#gameGrid .ig-art{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;padding:0;width:100%;height:100%;border-radius:14px;background:radial-gradient(ellipse at 75% 4%,color-mix(in srgb,var(--tone) 42%,transparent),transparent 68%),linear-gradient(145deg,#191821,#0c0b10 78%);border:1px solid #383641;transition:border-color .2s,transform .2s}
+.ig-art:before{content:"";position:absolute;inset:6%;border:1px solid #ffffff20;border-radius:8px}
+.ig-art strong{font:500 74px Georgia,serif;color:color-mix(in srgb,var(--tone) 45%,white);opacity:.88}
+.ig-art img{position:absolute;inset:0;height:100%;width:100%;object-fit:cover}
+.ig-art span{position:absolute;bottom:10%;color:#e2dce9;font-size:12px;background:#090911af;border:1px solid #ffffff23;padding:6px 10px;border-radius:8px;z-index:1;transition:opacity .2s}
+.ig-art.loaded span{opacity:0}
+#gameGrid .ig-art:hover{transform:translateY(-3px);border-color:var(--tone)}
+.ig-art:hover span,.ig-art:focus-visible span{opacity:1}
+#gameGrid :is(.ig-star,.ig-remove-art){position:absolute;top:8px;right:8px;display:grid;place-items:center;padding:0;width:30px;height:30px;line-height:1;font-size:19px;border-radius:10px;background:#08080ad9;color:white;border:1px solid #ffffff35}
+#gameGrid .ig-star[aria-pressed=true]{color:#ffcb54}
+#gameGrid .ig-star:disabled{display:none}
+#gameGrid .ig-remove-art{left:8px;right:auto;opacity:0}
+#gameGrid .ig-art-wrap:hover .ig-remove-art,#gameGrid .ig-remove-art:focus-visible{opacity:1}
+#gameGrid .ig-card-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;line-height:19px;height:38px;padding:0;border:0;background:transparent;color:#efeff3;font-size:14px;font-weight:650;text-align:center}
+#gameGrid .ig-card-name:hover{color:#d9b8ff}
+.ig-card .ig-modes{justify-content:center}
+#gameGrid .igroteka-select-trigger{height:33px;min-height:33px;font-size:13px}
+#gameGrid .igroteka-select-label{text-align:center}
+#gameGrid .ig-art strong{font:500 78px/1 Georgia,serif!important;z-index:1;text-shadow:0 6px 21px #0006}
+#gameGrid .ig-art::after{content:"";position:absolute;inset:0;background:repeating-radial-gradient(ellipse 85% 72% at 108% 106%,transparent 0 11px,#ffffff10 12px,transparent 13px 15px);pointer-events:none}
+#gameGrid .ig-art.loaded::after,#gameGrid .ig-art.loaded strong{display:none}
+#gameGrid .ig-art.loaded img{z-index:1}
+#gameGrid .ig-art span{z-index:2}
+#gameGrid .ig-art-wrap>button:not(.ig-art){z-index:3;font-size:19px!important}
+#gameGrid .ig-modes button,.ig-name-line .ig-modes button,.ig-add-modes .ig-modes button{font-size:12px!important;font-weight:500!important}
+#gameGrid .ig-card .ig-modes{gap:4px}
+#gameGrid .ig-card .ig-modes button{padding-inline:7px}

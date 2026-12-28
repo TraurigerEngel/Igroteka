@@ -6,11 +6,12 @@ const assert = require('assert').strict;
 const root = path.resolve(__dirname, '..');
 const sha = rel => crypto.createHash('sha256').update(fs.readFileSync(path.join(root,rel))).digest('hex');
 const expected = {
-  "app/core.js": "eaaf04417574ff9a8feb6d86910e260b5b108af783eff97130580be3b02c4999",
+  "src-tauri/src/posters.rs": "fe3506adbaa9453991419515963b347e1975038a98b2462e0ffbd25ad1f516a0",
+  "app/core.js": "34ff1fab98b51f36bf10f361bace420e9785e82f3ceacb5fab42feaf5a007b61",
   "app/favicon.ico": "5ebb4ded9afce831918599f03bb6a4e59a5bb221d0974aa60122a748757dfd1f",
-  "app/games.js": "64e3bef66c0279728e52ba24f84927e5601ccf4b9dd3055d284181951532cd8a",
-  "app/index.html": "bba8027a68b9733851c5a55cfeba3e27f3502ba44ab4c82ddb265062ce65e92c",
-  "app/runtime.js": "97f4949d6a4e0f387532d7806c819a03bdcc207e1e31a4319ec2165121c07b4b",
+  "app/games.js": "1c365c9d4cfe967f5e90c5778f0267116131123f0e6fe028bd62553b5641e4ce",
+  "app/index.html": "96b981e251b8e8c916eb6a2b26ad9f1f51ef7bd0fbd7afd432e1971c82cbb31f",
+  "app/runtime.js": "72fb5358b0557dd490f86cee4e7881bff49a4b872ff976f616a98b9a1e697b1d",
   "app/shared/browser-guard.js": "29af1be55af2623f956e7fbf65bcb3d20e541f4cc1749564a5a2c87310dc157f",
   "app/shared/fonts.css": "d4aa16c655671cef39b0c51c7f66e52b85911bcc4e58f161f8ffaaf2f206d1b1",
   "app/shared/igroteka-bridge.js": "5da522040754cb08e2ef54015cde4d07a12b0826f13e3eecc63689c7536fac05",
@@ -23,13 +24,13 @@ const expected = {
   "app/shared/tauri-titlebar.css": "54b422ed569f0e840654bdb95b05e94fac3e7e595e2cb2c066fe5f2c80133f5a",
   "app/shared/themed-select.css": "a3968641ad0c7c61c1950bd6662ac262063caa924669a6220792756804bb1253",
   "app/shared/themed-select.js": "5a2698671b7f3069f5f0690a2ec5a1bffb738a6670e6c5428f8b8954edb0ec52",
-  "app/styles.css": "48df4b1e1208fdc64c390b75a30bd5d722901a431a92ce39902c5ad39e85c78e",
-  "app/trash.js": "65672ce3c435aaf8c3065c601bcb997c81dcc172eaae0cf8f378f2b3eecf3390",
+  "app/styles.css": "ea6be416f118fbbdd88d88b5964ef1c0d31f45726701cb427b9292ef99ee1a26",
+  "app/trash.js": "a9399c4d70dd0abe6110a5bedb5fc85f2925404b8f7129535516b1e4da749afa",
   "data/igroteka.sqlite3": "64699fdff58356482ab93effe6f3601d267b442306a0e10d8a0c29a5091d78c4",
   "seed-data/igroteka.sqlite3": "64699fdff58356482ab93effe6f3601d267b442306a0e10d8a0c29a5091d78c4",
-  "src-tauri/src/lib.rs": "5781c3a6f14d7f5ace9b635a6210591b14f799881792bcf55336d2201267ee5f",
+  "src-tauri/src/lib.rs": "7b5fc1a90f0a0865aaae307da1bb48b35b0a98f9378213e585cee366590ef3e9",
   "src-tauri/src/main.rs": "70ba3d16c29c73267bcb728274ee2d84dc9e2633694dae2c4c5f5e313878743a",
-  "src-tauri/src/storage.rs": "2a66136c5836ad8c7195d43293d165714af1ca5a4b47c23ab6cdb43d89c38ef2"
+  "src-tauri/src/storage.rs": "3a025b9e180ef0673ac30bdc7db04e1b66c47d1c8bde2f97b4b5660dbeb74167"
 };
 for (const [rel, hash] of Object.entries(expected)) {
   assert.equal(sha(rel),hash,`v1.1 freeze violation: ${rel}`);
@@ -121,13 +122,13 @@ const configs = {
 };
 for (const [rel, baseline] of Object.entries(configs)) {
   const conf = JSON.parse(fs.readFileSync(path.join(root,rel),'utf8'));
-  assert.equal(conf.version,'1.1.1',`v1.1 Tauri version mismatch: ${rel}`);
+  assert.equal(conf.version,'1.2.0',`v1.1 Tauri version mismatch: ${rel}`);
   const withoutVersion = {...conf,version:baseline.version};
   assert.deepEqual(withoutVersion,baseline,`v1.1 rejected native config/geometry change: ${rel}`);
 }
-assert.ok(!fs.existsSync(path.join(root,'PREVIEW-ONLY.txt')),'Preview marker must not exist in Stable release source');
-assert.ok(!fs.existsSync(path.join(root,'BUILD-PREVIEW.ps1')),'Preview build script must not exist in Stable release source');
-assert.ok(!fs.existsSync(path.join(root,'README-PREVIEW.md')),'Preview docs must not exist in Stable release source');
+assert.ok(!fs.existsSync(path.join(root,'PREVIEW-ONLY.txt')),'Preview marker must not exist in Preview release source');
+assert.ok(!fs.existsSync(path.join(root,'BUILD-PREVIEW.ps1')),'Preview build script must not exist in Preview release source');
+assert.ok(!fs.existsSync(path.join(root,'README-PREVIEW.md')),'Preview docs must not exist in Preview release source');
 assert.ok(!fs.existsSync(path.join(root,'scripts/verify-startup-titlebar-preview.js')),'Obsolete preview verifier must not exist');
 const make = fs.readFileSync(path.join(root,'MAKE-FINAL-RELEASE.ps1'),'ascii');
 const build = fs.readFileSync(path.join(root,'BUILD-RELEASE.ps1'),'ascii');
@@ -141,4 +142,4 @@ assert.doesNotMatch(fs.readFileSync(path.join(root,'app/index.html'),'utf8'),/ig
 for(const rel of Object.keys(expected).filter(x=>/\.(?:js|css)$/.test(x)&&!x.includes('route-transition'))){
   assert.doesNotMatch(fs.readFileSync(path.join(root,rel),'utf8'),/prefers-reduced-motion|STARTUP_HOLD_MS|STARTUP_FADE_MS/,rel);
 }
-console.log('HF5 Stable: source hashes, native geometry, clean database and motion guards OK');
+console.log('HF5 Preview: source hashes, native geometry, clean database and motion guards OK');

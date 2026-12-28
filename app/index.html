@@ -123,6 +123,17 @@ main.wrap{position:relative;z-index:2;}
     </div>
   </section>
 
+  <div class="ig-viewbar">
+    <div role="group" aria-label="Категории" id="modeTabs">
+      <button type="button" data-mode="all" aria-pressed="true">Все</button>
+      <button type="button" data-mode="solo" aria-pressed="false">Соло-игры</button>
+      <button type="button" data-mode="coop" aria-pressed="false">Кооперативные</button>
+    </div>
+    <div role="group" aria-label="Вид коллекции" id="viewTabs">
+      <button type="button" data-view="table" aria-pressed="true">Таблица</button>
+      <button type="button" data-view="cards" aria-pressed="false">Карточки</button>
+    </div>
+  </div>
   <div class="toolbar">
     <div class="search-wrap"><input id="search" type="search" aria-label="Поиск игры" placeholder="Поиск игры…" autocomplete="off"></div>
     <select id="sort" aria-label="Сортировка игр" hidden tabindex="-1">
@@ -142,6 +153,7 @@ main.wrap{position:relative;z-index:2;}
     </div>
   </div>
   <div class="empty-results" id="emptyResults" hidden aria-live="polite">Ничего не найдено</div>
+  <section id="gameGrid" aria-label="Карточки игр" hidden></section>
   <div class="table-wrap" id="tableWrap">
     <table aria-label="Список игр">
       <colgroup><col class="game-col"><col class="rating-col"><col class="favorite-col"></colgroup>
@@ -152,7 +164,7 @@ main.wrap{position:relative;z-index:2;}
 
 <div class="modal-backdrop" id="modal">
   <div class="modal add-game-modal unified-add-modal" role="dialog" aria-modal="true" aria-labelledby="addGameTitle">
-    <div class="modal-head"><div><h2 id="addGameTitle">Добавить игру</h2><div class="trash-subtitle">Добавляй одну или несколько игр за раз</div></div><button type="button" id="closeAdd" class="icon-close" aria-label="Закрыть окно добавления игры"><svg class="lucide lucide-x lucide-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></div>
+    <div class="modal-head"><div><h2 id="addGameTitle">Добавить игру</h2><div class="trash-subtitle">Можно выбрать оба режима игры</div></div><button type="button" id="closeAdd" class="icon-close" aria-label="Закрыть окно добавления игры"><svg class="lucide lucide-x lucide-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></div>
     <div id="gameEntries" class="game-entry-list" aria-live="polite"></div>
     <button type="button" id="addGameRow" class="add-entry-btn" aria-label="Добавить ещё одну игру"><svg class="lucide lucide-plus lucide-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg></button>
     <div class="dup-box" id="dupBox"></div>

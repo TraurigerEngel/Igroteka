@@ -16,6 +16,7 @@ function addRowTemplate(index){
       <span aria-hidden="true">${lucideSvg("star",{size:16})}</span>
     </label>
     ${index>1?`<button type="button" class="game-entry-remove" aria-label="Удалить строку">${lucideSvg('x',{size:16})}</button>`:''}
+    <div class="ig-add-modes">Режим игры ${modeControls(-1,gameMode==="all"?[]:[gameMode])}</div>
     <div class="game-entry-error" aria-live="polite"></div>`;
   const input=row.querySelector('.game-entry-name');
   const rating=row.querySelector('.game-entry-rating');
@@ -90,6 +91,7 @@ function renumberAddRows(){
 function getAddRows(){
   return [...document.querySelectorAll('#gameEntries .game-entry-row')].map(row=>({
     row,
+    modes:[...row.querySelectorAll("[data-tag][aria-pressed=true]")].map(b=>b.dataset.tag),
     name:row.querySelector('.game-entry-name')?.value.trim()||"",
     rating:row.querySelector('.game-entry-rating')?.value||ADD_ROW_DEFAULT_RATING,
     favorite:Boolean(row.querySelector('.game-entry-favorite-input')?.checked),
@@ -164,6 +166,7 @@ async function addGame(){
   const addedItems=rows.map((item,index)=>({
     id:nextProvisionalGameId(index),
     game:item.name,
+    extra_json:item.modes.length?JSON.stringify({igModes:item.modes}):null,
     rating:item.favorite?"Избранное":item.rating,
     favorite:item.favorite,
     lastModified:new Date().toISOString(),
@@ -205,7 +208,7 @@ function filtered(){
     searchWords=q?q.split(/\s+/).filter(Boolean):[];
     searchQueryCache={raw:rawSearch,q,words:searchWords};
   }
-  const key=`${q}\u0000${sort.value}\u0000${quickFilter}`;
+  const key=`${q}\u0000${sort.value}\u0000${quickFilter}|${gameMode}`;
   if(filteredCache && filteredCache.games===games && filteredCache.key===key){
     return filteredCache.rows;
   }
@@ -215,7 +218,7 @@ function filtered(){
     const g=row.g;
     const quickOk=!quickFilter || (quickFilter==="favorite" ? Boolean(g.favorite) : g.rating===quickFilter);
     const searchOk=!searchWords.length||searchWords.every(word=>row.name.includes(word));
-    if(quickOk && searchOk)rows.push(row);
+    if(quickOk && searchOk && inMode(g))rows.push(row);
   }
   filteredCache={games,key,rows};
   return rows;
@@ -273,14 +276,15 @@ function render(){
   const totalPages=Math.max(1,Math.ceil(filteredTotal/pageSize));
   if(currentPage>totalPages)currentPage=totalPages;
   const pageRows=allRows.slice((currentPage-1)*pageSize,currentPage*pageSize);
-  if(tableWrap) tableWrap.hidden=pageRows.length===0;
+  if(tableWrap) tableWrap.hidden=gameView==="cards" || pageRows.length===0;
+  renderView(pageRows);
   if(emptyResults) emptyResults.hidden=pageRows.length!==0;
 
   const dupKeys=duplicateNameSet;
   let identityKey="",tableKey="";
   for(const {g,i,name} of pageRows){
     identityKey+=(identityKey?"\u0001":"")+`${i}|${name}`;
-    tableKey+=(tableKey?"\u0001":"")+`${i}|${name}|${g.rating??""}|${g.favorite?1:0}`;
+    tableKey+=(tableKey?"\u0001":"")+`${i}|${name}|${g.rating??""}|${g.favorite?1:0}|${modesOf(g).join(",")}`;
   }
 
   const rowClassName=(g,name)=>{
@@ -318,6 +322,7 @@ function render(){
           select.value=g.rating||"";
           syncRatingMarker(select);
         }
+        tr.querySelector(".ig-modes").outerHTML=modeControls(i,modesOf(g));
         const fav=tr.querySelector(".favorite-btn");
         if(fav){
           fav.classList.toggle("on",Boolean(g.favorite));
@@ -337,7 +342,7 @@ function render(){
           const tr=document.createElement("tr");
           tr.className=rowClassName(g,name);
           tr.innerHTML=`
-        <td class="title"><input class="game-name" data-i="${i}" data-k="game" value="${esc(g.game)}" readonly ></td>
+        <td class="title"><div class="ig-name-line"><input class="game-name" data-i="${i}" data-k="game" value="${esc(g.game)}" readonly >${modeControls(i,modesOf(g))}</div></td>
         <td class="rating-cell"><div class="rating-center"><span class="rating-dot rating-dot-left" aria-hidden="true"></span><select class="rating-select ${clsForRating(g.rating)}" data-i="${i}" data-k="rating" aria-label="Оценка игры ${esc(g.game)}">${selectOptions(ratings,g.rating)}</select><span class="rating-dot rating-dot-right" aria-hidden="true"></span></div></td>
         <td><button type="button" class="favorite-btn ${g.favorite?"on":""}" data-fav="${i}" ${!g.favorite && g.rating!=="Понравилось"?"disabled":""} aria-label="${g.favorite?"Убрать из избранного":"Добавить в избранное"}">${g.favorite?"★":"☆"}</button></td>`;
           fragment.appendChild(tr);
@@ -357,6 +362,7 @@ function render(){
     const counts={"Понравилось":0,"Нормально":0,"Не понравилось":0,"Прохожу":0,"Запланировано":0,"Избранное":0,favorite:0};
     statTotal=0;
     for(const g of games){
+      if(!inMode(g))continue;
       const name=gameNorm(g);
       if(words.length && !words.every(word=>name.includes(word)))continue;
       const rating=String(g.rating??"").trim();
@@ -582,6 +588,7 @@ function animateContextDelete(row,index){
 }
 
 document.addEventListener("contextmenu",e=>{
+  if(e.target.closest(".ig-modes"))return;
   const row=e.target.closest("#tbody tr");
   if(!row || !tbody.contains(row) || !row.querySelector(".game-name"))return;
   e.preventDefault();
@@ -619,3 +626,183 @@ statCards.forEach(card=>{
 
 
 
+
+// Categories and local art use the existing optional SQLite metadata field.
+const modes=["solo","coop"];
+const modeNames={solo:"Соло",coop:"Кооператив"};
+const grid=$("gameGrid");
+const metaCache=new WeakMap();
+function gameMeta(g){
+  const cached=metaCache.get(g);
+  if(cached && cached.raw===g.extra_json)return cached.value;
+  let value;
+  try { value=JSON.parse(g.extra_json||"{}"); } catch {}
+  if(!value||typeof value!=="object"||Array.isArray(value))value={igLegacy:g.extra_json};
+  metaCache.set(g,{raw:g.extra_json,value});
+  return value;
+}
+function modesOf(g){
+  const list=gameMeta(g).igModes;
+  return Array.isArray(list)?modes.filter(m=>list.includes(m)):[];
+}
+function modeSuffix(g){return modesOf(g).map(m=>" · "+modeNames[m]).join("");}
+function inMode(g){return gameMode==="all"||modesOf(g).includes(gameMode);}
+function modeControls(i,selected){
+  return '<span class="ig-modes" role="group" aria-label="Режимы игры">'+modes.map(m=>
+    `<button type="button" data-tag="${m}" data-index="${i}" aria-pressed="${selected.includes(m)}">${modeNames[m]}</button>`
+  ).join("")+'</span>';
+}
+let editingMeta=false;
+async function changeMeta(g,changes){
+  if(editingMeta||!games.includes(g))return false;
+  editingMeta=true;
+  const previous=g.extra_json;
+  try{
+    g.extra_json=JSON.stringify({...gameMeta(g),...changes});
+    gamesDirty=true;
+    if(!await save()){
+      g.extra_json=previous;
+      filteredCache=sortedRowsCache=null;
+      gamesDirty=true;
+      return false;
+    }
+    return true;
+  }finally{editingMeta=false;render();}
+}
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("[data-tag]");
+  if(!b)return;
+  const mode=b.dataset.tag, i=Number(b.dataset.index);
+  if(!modes.includes(mode))return;
+  if(i===-1){
+    b.setAttribute("aria-pressed",String(b.getAttribute("aria-pressed")!=="true"));
+    return;
+  }
+  const g=games[i];
+  if(!g)return;
+  const selected=new Set(modesOf(g));
+  if(selected.has(mode))selected.delete(mode);else selected.add(mode);
+  await changeMeta(g,{igModes:[...selected]});
+});
+$("modeTabs").onclick=e=>{
+  const button=e.target.closest("[data-mode]");
+  if(!button)return;
+  gameMode=button.dataset.mode;
+  currentPage=1; saveUI();render();
+};
+$("viewTabs").onclick=e=>{
+  const button=e.target.closest("[data-view]");
+  if(!button)return;
+  gameView=button.dataset.view;
+  saveUI();render();
+};
+function coverKey(g){
+  const key=gameMeta(g).igCover;
+  return typeof key==="string" && /^local:game:[a-f0-9-]{36}$/.test(key)?key:null;
+}
+const artInvoke=(command,args)=>window.__TAURI__.core.invoke(command,args);
+async function loadCover(button){
+  const key=button.dataset.art;
+  if(!key)return;
+  try{
+    const result=await artInvoke("poster_get",{key});
+    if(!button.isConnected||!result.exists)return;
+    const image=new Image();
+    image.alt="";
+    image.onload=()=>button.classList.add("loaded");
+    image.onerror=()=>image.remove();
+    image.src=result.dataUrl;
+    button.append(image);
+  }catch{button.title="Не удалось прочитать обложку. Нажми для замены";}
+}
+const artObserver=typeof IntersectionObserver==="function"?new IntersectionObserver(entries=>{
+  for(const entry of entries)if(entry.isIntersecting){
+    artObserver.unobserve(entry.target);
+    void loadCover(entry.target);
+  }
+},{rootMargin:"200px"}):null;
+let gridKey="";
+function renderView(rows){
+  for(const b of $("modeTabs").children)b.setAttribute("aria-pressed",String(b.dataset.mode===gameMode));
+  for(const b of $("viewTabs").children)b.setAttribute("aria-pressed",String(b.dataset.view===gameView));
+  grid.hidden=gameView!=="cards"||!rows.length;
+  const key=grid.hidden?"":JSON.stringify(rows.map(({i,g})=>[i,g.game,g.rating,g.favorite,g.extra_json]));
+  if(key===gridKey)return;
+  gridKey=key;
+  artObserver?.disconnect();
+  grid.replaceChildren();
+  if(grid.hidden)return;
+  grid.innerHTML=rows.map(({i,g})=>{
+    const title=esc(g.game),cover=coverKey(g);
+    const hue=Array.from(g.game).reduce((a,c)=>(a*31+c.codePointAt(0))%6,0);
+    return `<article class="ig-card tone-${hue}" data-index="${i}">
+      <div class="ig-art-wrap">
+        <button type="button" class="ig-art" data-art="${cover||""}" aria-label="${cover?"Заменить":"Добавить"} обложку для ${title}">
+          <strong aria-hidden="true">${esc(Array.from(g.game)[0]?.toUpperCase())}</strong>
+          <span>${cover?"Заменить обложку":"+ Обложка"}</span>
+        </button>
+        <button type="button" class="ig-star" data-fav="${i}" aria-pressed="${!!g.favorite}" aria-label="Избранное" ${!g.favorite&&g.rating!=="Понравилось"?"disabled":""}>${g.favorite?"★":"☆"}</button>
+        ${cover?'<button type="button" class="ig-remove-art" aria-label="Убрать обложку" title="Убрать обложку">×</button>':""}
+      </div>
+      <button class="ig-card-name" type="button" title="${title}" aria-label="Скопировать название ${title}">${title}</button>
+      ${modeControls(i,modesOf(g))}
+      <select class="ig-card-rating ${clsForRating(g.rating)}" aria-label="Оценка игры ${title}">${selectOptions(ratings,g.rating)}</select>
+    </article>`;
+  }).join("");
+  for(const button of grid.querySelectorAll("[data-art]"))if(button.dataset.art){
+    if(artObserver)artObserver.observe(button);else void loadCover(button);
+  }
+}
+let artBusy=false;
+async function setCover(g,file){
+  if(artBusy||!file||!games.includes(g))return;
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5242880){
+    toastMsg("Выбери JPG, PNG или WebP до 5 МБ","error");return;
+  }
+  artBusy=true;
+  try{
+    const bitmap=await createImageBitmap(file);
+    const scale=Math.min(1,900/bitmap.width,1350/bitmap.height);
+    const canvas=document.createElement("canvas");
+    canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+    canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+    canvas.getContext("2d").drawImage(bitmap,0,0,canvas.width,canvas.height);
+    bitmap.close();
+    const key=coverKey(g)||"local:game:"+crypto.randomUUID();
+    await artInvoke("poster_set",{key,dataUrl:canvas.toDataURL("image/webp",0.9)});
+    if(!coverKey(g)){
+      if(!await changeMeta(g,{igCover:key}))await artInvoke("poster_remove",{key});
+    }else{gridKey="";render();}
+  }catch{toastMsg("Не удалось сохранить обложку","error");}
+  finally{artBusy=false;}
+}
+grid.addEventListener("click",async e=>{
+  const card=e.target.closest(".ig-card");
+  if(!card)return;
+  const i=+card.dataset.index,g=games[i];
+  if(!g)return;
+  if(e.target.closest(".ig-art")){
+    const input=document.createElement("input");
+    input.type="file";input.accept="image/png,image/jpeg,image/webp";
+    input.onchange=()=>setCover(g,input.files[0]);input.click();
+  }else if(e.target.closest(".ig-remove-art")){
+    const key=coverKey(g);
+    if(!key||artBusy||!await openConfirmDialog({title:"Убрать обложку?",message:g.game,confirmLabel:"Убрать",danger:true}))return;
+    if(key===coverKey(g)&&await changeMeta(g,{igCover:null}))
+      await artInvoke("poster_remove",{key}).catch(()=>toastMsg("Файл остался в папке обложек","error"));
+  }else if(e.target.closest(".ig-card-name")){
+    const tr=tbody.querySelector('.game-name[data-i="'+i+'"]')?.closest("tr");
+    if(tr)await copyGameNameFromRow(tr);
+  }
+});
+grid.addEventListener("change",e=>{
+  if(e.target.matches(".ig-card-rating"))void update(+e.target.closest(".ig-card").dataset.index,"rating",e.target.value);
+});
+grid.addEventListener("contextmenu",async e=>{
+  const card=e.target.closest(".ig-card");
+  if(!card)return;
+  e.preventDefault();
+  const g=games[+card.dataset.index];
+  if(g&&await openConfirmDialog({title:"Переместить игру в корзину?",message:g.game,confirmLabel:"В корзину",danger:true}))
+    await deleteGameAtIndex(games.indexOf(g));
+});

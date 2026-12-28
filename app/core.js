@@ -17,6 +17,7 @@ let games=[];
 let statActiveCache=null;
 let currentPage=1;
 let quickFilter="";
+let gameMode="all", gameView="table";
 const PAGE_SIZE=25;
 let pageSize=PAGE_SIZE;
 
@@ -112,7 +113,7 @@ async function save(){
     return false;
   }
 }
-function uiState(){return {search:search.value,sort:sort.value,quickFilter}}
+function uiState(){return {search:search.value,sort:sort.value,quickFilter,gameMode,gameView}}
 
 let saveUITimer=null;
 function saveUI(){
@@ -132,7 +133,10 @@ function scheduleSaveUI(){
   clearTimeout(saveUITimer);
   saveUITimer=setTimeout(()=>{saveUI();saveUITimer=null},250);
 }
-function loadUI(){try{const raw=db.getUISync();pageSize=PAGE_SIZE;quickFilter="";if(!raw)return;const u=JSON.parse(raw)||{};search.value=u.search||"";sort.value=u.sort||"game-asc"}catch(e){pageSize=PAGE_SIZE;quickFilter="";console.warn("Не удалось восстановить настройки интерфейса:",e)}}
+function loadUI(){try{const raw=db.getUISync();pageSize=PAGE_SIZE;quickFilter="";if(!raw)return;const u=JSON.parse(raw)||{};gameMode=["solo","coop"].includes(u.gameMode)?u.gameMode:"all";
+gameView=u.gameView==="cards"?"cards":"table";
+quickFilter=[...selectableRatings,"favorite"].includes(u.quickFilter)?u.quickFilter:"";
+search.value=u.search||"";sort.value=u.sort||"game-asc"}catch(e){pageSize=PAGE_SIZE;quickFilter="";console.warn("Не удалось восстановить настройки интерфейса:",e)}}
 
 function positionToastStack(stack){
   if(!stack) return;

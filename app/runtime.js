@@ -1,5 +1,5 @@
 function hasResettableState(){
-  return Boolean(search.value.trim()||quickFilter||sort.value!=="game-asc"||currentPage!==1);
+  return Boolean(gameMode!=="all"||search.value.trim()||quickFilter||sort.value!=="game-asc"||currentPage!==1);
 }
 function hasResetAnimation(){
   const button=$("reset");
@@ -70,6 +70,7 @@ if(resetButton){
     if(resetAnimationRunning||!playResetButtonAnimation())return;
     search.value="";
     quickFilter="";
+    gameMode="all";
     sort.value="game-asc";
     sort.dispatchEvent(new Event("change",{bubbles:true}));
     currentPage=1;
