@@ -2345,12 +2345,12 @@ tbody tr:hover td{background:rgba(21,22,25,.68)!important}
 #modal .game-entry-row:has(.game-entry-rating.rating-planned){--entry-accent:var(--planned)}
 #modal .game-entry-row:has(.game-entry-rating.rating-favorite){--entry-accent:var(--favorite)}
 #modal .game-entry-row:focus-within{background:rgba(17,18,20,.76)!important;border-color:color-mix(in srgb,var(--entry-accent) 48%,#303236 52%)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--entry-accent) 10%,transparent),0 0 14px color-mix(in srgb,var(--entry-accent) 8%,transparent)!important}
-#modal .unified-add-modal:has(.game-entry-row:focus-within .game-entry-rating.rating-liked){--add-modal-accent:var(--like)}
-#modal .unified-add-modal:has(.game-entry-row:focus-within .game-entry-rating.rating-normal){--add-modal-accent:var(--normal)}
-#modal .unified-add-modal:has(.game-entry-row:focus-within .game-entry-rating.rating-disliked){--add-modal-accent:var(--dislike)}
-#modal .unified-add-modal:has(.game-entry-row:focus-within .game-entry-rating.rating-in-progress){--add-modal-accent:var(--progress)}
-#modal .unified-add-modal:has(.game-entry-row:focus-within .game-entry-rating.rating-planned){--add-modal-accent:var(--planned)}
-#modal .unified-add-modal:has(.game-entry-row:focus-within .game-entry-rating.rating-favorite){--add-modal-accent:var(--favorite)}
+#modal .unified-add-modal:has(.game-entry-row.accent-row .game-entry-rating.rating-liked){--add-modal-accent:var(--like)}
+#modal .unified-add-modal:has(.game-entry-row.accent-row .game-entry-rating.rating-normal){--add-modal-accent:var(--normal)}
+#modal .unified-add-modal:has(.game-entry-row.accent-row .game-entry-rating.rating-disliked){--add-modal-accent:var(--dislike)}
+#modal .unified-add-modal:has(.game-entry-row.accent-row .game-entry-rating.rating-in-progress){--add-modal-accent:var(--progress)}
+#modal .unified-add-modal:has(.game-entry-row.accent-row .game-entry-rating.rating-planned){--add-modal-accent:var(--planned)}
+#modal .unified-add-modal:has(.game-entry-row.accent-row .game-entry-rating.rating-favorite){--add-modal-accent:var(--favorite)}
 #modal .game-entry-name,#modal .game-entry-rating{background:rgba(10,11,13,.68)!important;border-color:#303236!important;box-shadow:none!important}
 #modal .game-entry-name{color:#f1f1f1!important}
 #modal .game-entry-name:focus,#modal .game-entry-name:focus-visible,#modal .game-entry-rating:focus,#modal .game-entry-rating:focus-visible{outline:none!important;border-color:var(--entry-accent)!important;background:color-mix(in srgb,var(--entry-accent) 5%,rgba(10,11,13,.72) 95%)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--entry-accent) 14%,transparent),0 0 12px color-mix(in srgb,var(--entry-accent) 12%,transparent)!important}
@@ -2358,7 +2358,7 @@ tbody tr:hover td{background:rgba(21,22,25,.68)!important}
 #modal .game-entry-favorite:has(input:disabled){opacity:.52!important;cursor:not-allowed!important}
 #modal .game-entry-favorite:not(:has(input:disabled)):hover{border-color:color-mix(in srgb,var(--favorite) 62%,#303236 38%)!important;background:color-mix(in srgb,var(--favorite) 8%,#0c0d0f 92%)!important;color:var(--favorite)!important;box-shadow:0 0 12px color-mix(in srgb,var(--favorite) 16%,transparent)!important}
 #modal .game-entry-favorite:has(input:checked){border-color:var(--favorite)!important;background:color-mix(in srgb,var(--favorite) 10%,#0c0d0f 90%)!important;color:var(--favorite)!important;box-shadow:0 0 14px color-mix(in srgb,var(--favorite) 18%,transparent)!important}
-#modal .add-entry-btn{background:rgba(10,11,13,.68)!important;border-color:rgba(255,255,255,.18)!important;color:#d7dade!important;box-shadow:none!important}
+#modal .add-entry-btn{background:color-mix(in srgb,var(--add-modal-accent) 5%,#0b0c0e)!important;border-color:color-mix(in srgb,var(--add-modal-accent) 52%,#303236)!important;color:color-mix(in srgb,var(--add-modal-accent) 68%,white)!important;box-shadow:none!important}
 #modal .add-entry-btn:hover{border-color:var(--add-modal-accent)!important;background:color-mix(in srgb,var(--add-modal-accent) 10%,#0c0d0f 90%)!important;color:color-mix(in srgb,var(--add-modal-accent) 46%,white 54%)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--add-modal-accent) 12%,transparent),0 0 15px color-mix(in srgb,var(--add-modal-accent) 20%,transparent)!important}
 #modal #cancelAdd{border-color:rgba(255,255,255,.18)!important;background:rgba(10,11,13,.68)!important;color:#c6c9cd!important;box-shadow:none!important}
 #modal #cancelAdd:hover{border-color:rgba(255,255,255,.38)!important;background:rgba(255,255,255,.07)!important;color:#fff!important}
@@ -2426,31 +2426,36 @@ tbody tr:hover td{background:rgba(21,22,25,.68)!important}
   color:#fff;
 }
 #modeTabs button:hover:not([aria-pressed=true]){box-shadow:0 0 0 1px rgba(255,255,255,.025)}
-.ig-modes button:hover{background:#211b2b;border-color:#785596;color:#fff;transform:translateY(-1px)}
+.ig-modes button:hover{transform:translateY(-1px)}
 .ig-viewbar button:active,.ig-modes button:active{transform:scale(.96)}
-.ig-modes button[aria-pressed=true]{color:#f0dfff;background:#291c38;border-color:#8054aa}
-.ig-modes button[data-tag=coop][aria-pressed=true]{background:#10282b;color:#9bebdc;border-color:#367970}
 .ig-viewbar button:focus-visible,.ig-modes button:focus-visible,#gameGrid button:focus-visible{outline:2px solid #c78dff!important;outline-offset:2px}
 .ig-name-line .game-name{min-width:0;flex:1}
-#modal .ig-add-modes{grid-column:1/-1;flex-wrap:wrap;gap:8px 12px;color:#b1b2b8;font-size:13px}
+#modal .ig-add-modes{grid-column:1/-1;flex-wrap:wrap;gap:8px 12px;color:#d4d5da;font-size:13px}
 #modal .ig-add-modes .ig-modes{gap:8px}
-#modal .ig-add-modes button{
+:where(#modal) .ig-add-modes .ig-modes button{
   height:34px;min-width:78px;padding:0 14px;border-radius:8px;
   font-size:14px;font-weight:600;background:#0c0d0f;color:#c5c7ca;border-color:#303236;
 }
-#modal .ig-add-modes button:hover{
+tr.rating-liked .ig-modes,.ig-card:has(.ig-card-rating.rating-liked) .ig-modes{--entry-accent:var(--like)}
+tr.rating-normal .ig-modes,.ig-card:has(.ig-card-rating.rating-normal) .ig-modes{--entry-accent:var(--normal)}
+tr.rating-disliked .ig-modes,.ig-card:has(.ig-card-rating.rating-disliked) .ig-modes{--entry-accent:var(--dislike)}
+tr.rating-in-progress .ig-modes,.ig-card:has(.ig-card-rating.rating-in-progress) .ig-modes{--entry-accent:var(--progress)}
+tr.rating-planned .ig-modes,.ig-card:has(.ig-card-rating.rating-planned) .ig-modes{--entry-accent:var(--planned)}
+tr.rating-favorite .ig-modes,.ig-card:has(.ig-card-rating.rating-favorite) .ig-modes{--entry-accent:var(--favorite)}
+tr.favorite-row .ig-modes,#gameGrid .ig-card.favorite-row .ig-modes{--entry-accent:var(--favorite)}
+:is(#gameGrid,#modal,table) .ig-modes button:hover{
   border-color:color-mix(in srgb,var(--entry-accent) 60%,#303236);
   background:color-mix(in srgb,var(--entry-accent) 8%,#0c0d0f);color:#fff;
 }
-#modal .ig-add-modes button[aria-pressed=true]{
+:is(#gameGrid,#modal,table) .ig-modes button[aria-pressed=true]{
   border-color:var(--entry-accent);background:color-mix(in srgb,var(--entry-accent) 17%,#0c0d0f);
   color:color-mix(in srgb,var(--entry-accent) 65%,white);
 }
-#modal .ig-add-modes button[aria-pressed=true]:hover{
+:is(#gameGrid,#modal,table) .ig-modes button[aria-pressed=true]:hover{
   background:color-mix(in srgb,var(--entry-accent) 24%,#0c0d0f);
   border-color:color-mix(in srgb,var(--entry-accent) 76%,white);
 }
-#modal .ig-add-modes button:focus-visible{outline-color:var(--entry-accent)!important}
+:is(#gameGrid,#modal,table) .ig-modes button:focus-visible{outline-color:var(--entry-accent)!important}
 #modal .game-entry-row:has(.ig-add-modes){padding:10px!important;row-gap:10px!important;height:auto!important;max-height:none!important}
 .ig-modes{flex:none;gap:5px}
 .ig-modes button{height:25px;padding:0 9px;border-radius:7px;font-size:11px;letter-spacing:.1px}

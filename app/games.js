@@ -5,6 +5,14 @@ function addRowTemplate(index){
   const uid=++addRowUid;
   const row=document.createElement("div");
   row.className="game-entry-row";
+  // Keep the last edited row highlighted logically when focus moves to the footer.
+  function rememberRow(){
+    if(!row.isConnected || row.classList.contains("accent-row"))return;
+    row.parentElement.querySelector(".accent-row")?.classList.remove("accent-row");
+    row.classList.add("accent-row");
+  }
+  if(index===1)row.classList.add("accent-row");
+  for(const event of ["focusin","pointerdown","change"])row.addEventListener(event,rememberRow);
   row.dataset.rowUid=String(uid);
   row.innerHTML=`
     <div class="game-entry-main">
@@ -31,7 +39,10 @@ function addRowTemplate(index){
     }
   });
   const remove=row.querySelector('.game-entry-remove');
-  if(remove)remove.addEventListener('click',()=>{row.remove();renumberAddRows();validateAddRows(false);});
+  if(remove)remove.addEventListener('click',()=>{
+    const fallback=row.previousElementSibling||row.nextElementSibling;
+    if(row.classList.contains("accent-row"))fallback?.classList.add("accent-row");
+    row.remove();renumberAddRows();validateAddRows(false);});
   const favorite=row.querySelector('.game-entry-favorite-input');
   if(favorite)favorite.addEventListener('change',()=>{
     if(favorite.checked){
@@ -745,7 +756,7 @@ function renderView(rows){
   grid.innerHTML=rows.map(({i,g})=>{
     const title=esc(g.game),cover=coverKey(g);
     const hue=Array.from(g.game).reduce((a,c)=>(a*31+c.codePointAt(0))%6,0);
-    return `<article class="ig-card tone-${hue}" data-index="${i}">
+    return `<article class="ig-card tone-${hue} ${g.favorite?"favorite-row":""}" data-index="${i}">
       <div class="ig-art-wrap">
         <button type="button" class="ig-art" data-art="${cover||""}" aria-label="${cover?"Заменить":"Добавить"} обложку для ${title}">
           <strong aria-hidden="true">${esc(Array.from(g.game)[0]?.toUpperCase())}</strong>
