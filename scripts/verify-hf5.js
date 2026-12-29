@@ -122,7 +122,7 @@ const configs = {
 };
 for (const [rel, baseline] of Object.entries(configs)) {
   const conf = JSON.parse(fs.readFileSync(path.join(root,rel),'utf8'));
-  assert.equal(conf.version,'1.2.0',`v1.1 Tauri version mismatch: ${rel}`);
+  assert.equal(conf.version,'1.2.1',`v1.1 Tauri version mismatch: ${rel}`);
   const withoutVersion = {...conf,version:baseline.version};
   assert.deepEqual(withoutVersion,baseline,`v1.1 rejected native config/geometry change: ${rel}`);
 }

@@ -1,6 +1,6 @@
 # Игротека (Igroteka) 🎮
 
-**v1.2.0 Stable — Clean Data Edition** · Windows 11 x64 · Tauri 2 / Rust / SQLite
+**v1.2.1 Stable — Clean Data Edition** · Windows 11 x64 · Tauri 2 / Rust / SQLite
 
 Настольное приложение для ведения личной библиотеки игр: список игр, оценки, избранное и корзина. Интерфейс выполнен в тёмной теме *Cinema Mono* с анимированными частицами.
 
@@ -20,11 +20,11 @@
 ## Установка
 
 1. Откройте раздел [Releases](https://github.com/TraurigerEngel/Igroteka/releases).
-2. Скачайте **`Igroteka_v1.2.0_Clean_Portable.zip`**.
+2. Скачайте **`Igroteka_v1.2.1_Clean_Portable.zip`**.
 3. Распакуйте архив в постоянную папку и запустите **`Igroteka.exe`**.
 4. Не удаляйте каталог **`data`**, если вы уже добавили игры: там находится ваша рабочая библиотека.
 
-**Обновление с 1.1.x или 1.2.0 Preview.** Закройте приложение, сделайте резервную копию папки и замените только Igroteka.exe из архива [Igroteka_v1.2.0_Update.zip](https://github.com/TraurigerEngel/Igroteka/releases/download/v1.2.0/Igroteka_v1.2.0_Update.zip). Не заменяйте свою базу пустой.
+**Обновление с 1.1.x или 1.2.0, включая Fix 01–04.** Закройте приложение, сделайте резервную копию папки и замените только Igroteka.exe из архива [Igroteka_v1.2.1_Update.zip](https://github.com/TraurigerEngel/Igroteka/releases/download/v1.2.1/Igroteka_v1.2.1_Update.zip). Не заменяйте свою базу пустой.
 
 ## Данные
 
@@ -67,11 +67,11 @@ SVG-иконки Lucide/Feather имеют собственные условия
 ## Документация
 
 - [CHANGELOG.md](CHANGELOG.md) — история разработки.
-- [Изменения версии 1.2.0](RELEASE_NOTES_v1.2.0_STABLE.md)
+- [Изменения версии 1.2.1](RELEASE_NOTES_v1.2.1_STABLE.md)
 - [RELEASE_NOTES_v1.1_STABLE.md](RELEASE_NOTES_v1.1_STABLE.md) — изменения версии 1.1.
 - [RELEASE-CHECKLIST.md](RELEASE-CHECKLIST.md) — техническая и визуальная приёмка.
 - [GITHUB_PRIVACY_RU.md](GITHUB_PRIVACY_RU.md) — описание очищенной базы.
 
 ---
 
-**Платформа:** Windows 11 x64 · **Версия:** 1.2.0 Stable (Clean Data Edition)
+**Платформа:** Windows 11 x64 · **Версия:** 1.2.1 Stable (Clean Data Edition)
