@@ -2586,3 +2586,12 @@ tr.favorite-row .ig-modes,#gameGrid .ig-card.favorite-row .ig-modes{--entry-acce
 :is(#tbody,#gameGrid) .ig-modes button:disabled{
   pointer-events:none;opacity:1!important;filter:none!important;
 }
+
+#modeTabs,.ig-add-modes .ig-modes{flex-wrap:wrap;max-width:100%}
+#gameGrid .ig-card .ig-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#gameGrid .ig-card [data-tag=multiplayer]{grid-column:1/-1}
+@media(max-width:850px){
+  #tbody .ig-name-line{flex-wrap:wrap}
+  #tbody .ig-name-line .game-name{flex-basis:100%}
+  #tbody .ig-name-line .ig-modes{max-width:100%;flex-wrap:wrap}
+}

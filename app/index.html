@@ -129,8 +129,9 @@ main.wrap{position:relative;z-index:2;}
       <button type="button" data-mode="all" aria-pressed="true">Все</button>
       <button type="button" data-mode="solo" aria-pressed="false">Соло</button>
       <button type="button" data-mode="coop" aria-pressed="false">Кооп</button>
+      <button type="button" data-mode="multiplayer" aria-pressed="false">Мультиплеер</button>
     </div>
-    <button id="modeEdit" type="button" aria-label="Редактирование меток Соло и Кооп" aria-pressed="false" title="Разрешить изменение меток «Соло» и «Кооп»">
+    <button id="modeEdit" type="button" aria-label="Редактирование режимов игры" aria-pressed="false" title="Разрешить изменение меток режимов игры">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/><path d="M7 11V7a5 5 0 0 1 10-1"/></svg>
       <span>Метки</span>
     </button>
@@ -170,7 +171,7 @@ main.wrap{position:relative;z-index:2;}
 
 <div class="modal-backdrop" id="modal">
   <div class="modal add-game-modal unified-add-modal" role="dialog" aria-modal="true" aria-labelledby="addGameTitle">
-    <div class="modal-head"><div><h2 id="addGameTitle">Добавить игру</h2><div class="trash-subtitle">Можно выбрать оба режима игры</div></div><button type="button" id="closeAdd" class="icon-close" aria-label="Закрыть окно добавления игры"><svg class="lucide lucide-x lucide-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></div>
+    <div class="modal-head"><div><h2 id="addGameTitle">Добавить игру</h2><div class="trash-subtitle">Можно выбрать несколько режимов игры</div></div><button type="button" id="closeAdd" class="icon-close" aria-label="Закрыть окно добавления игры"><svg class="lucide lucide-x lucide-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></div>
     <div id="gameEntries" class="game-entry-list" aria-live="polite"></div>
     <button type="button" id="addGameRow" class="add-entry-btn" aria-label="Добавить ещё одну игру"><svg class="lucide lucide-plus lucide-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg></button>
     <div class="dup-box" id="dupBox"></div>

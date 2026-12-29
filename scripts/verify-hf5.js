@@ -7,10 +7,10 @@ const root = path.resolve(__dirname, '..');
 const sha = rel => crypto.createHash('sha256').update(fs.readFileSync(path.join(root,rel))).digest('hex');
 const expected = {
   "src-tauri/src/posters.rs": "fe3506adbaa9453991419515963b347e1975038a98b2462e0ffbd25ad1f516a0",
-  "app/core.js": "34ff1fab98b51f36bf10f361bace420e9785e82f3ceacb5fab42feaf5a007b61",
+  "app/core.js": "b51a4d216d340d2b947a39bfb1b83115cf25c4f94ce92511df591c758fb52e9f",
   "app/favicon.ico": "5ebb4ded9afce831918599f03bb6a4e59a5bb221d0974aa60122a748757dfd1f",
-  "app/games.js": "66bf37319b0e081797fd2c33f1ad7630f95da057c87e22ccd0e2ff1bfe2688b6",
-  "app/index.html": "a4960d142288d8a1a621afe46508eaca86e9e766462bea79ffaba8344a5c61e9",
+  "app/games.js": "c7abee467a8304285650ab48d590a20a4f7360da7b4b76b6ddeb27d92392978a",
+  "app/index.html": "ee6456fbd0218bd12b7529dbd44697c3a799542c2534c18ace5e4b2d27ee429c",
   "app/runtime.js": "72fb5358b0557dd490f86cee4e7881bff49a4b872ff976f616a98b9a1e697b1d",
   "app/shared/browser-guard.js": "29af1be55af2623f956e7fbf65bcb3d20e541f4cc1749564a5a2c87310dc157f",
   "app/shared/fonts.css": "d4aa16c655671cef39b0c51c7f66e52b85911bcc4e58f161f8ffaaf2f206d1b1",
@@ -24,7 +24,7 @@ const expected = {
   "app/shared/tauri-titlebar.css": "54b422ed569f0e840654bdb95b05e94fac3e7e595e2cb2c066fe5f2c80133f5a",
   "app/shared/themed-select.css": "a3968641ad0c7c61c1950bd6662ac262063caa924669a6220792756804bb1253",
   "app/shared/themed-select.js": "5a2698671b7f3069f5f0690a2ec5a1bffb738a6670e6c5428f8b8954edb0ec52",
-  "app/styles.css": "b6eca06ba587135719448f2f07329017775fd4e4e28479c3e75e1df91f8b0004",
+  "app/styles.css": "e4a057261284809e19e91272d4b99bd12822ecfd079ce7c11061c35049823c70",
   "app/trash.js": "a9399c4d70dd0abe6110a5bedb5fc85f2925404b8f7129535516b1e4da749afa",
   "data/igroteka.sqlite3": "64699fdff58356482ab93effe6f3601d267b442306a0e10d8a0c29a5091d78c4",
   "seed-data/igroteka.sqlite3": "64699fdff58356482ab93effe6f3601d267b442306a0e10d8a0c29a5091d78c4",

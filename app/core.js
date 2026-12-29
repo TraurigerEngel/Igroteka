@@ -133,7 +133,7 @@ function scheduleSaveUI(){
   clearTimeout(saveUITimer);
   saveUITimer=setTimeout(()=>{saveUI();saveUITimer=null},250);
 }
-function loadUI(){try{const raw=db.getUISync();pageSize=PAGE_SIZE;quickFilter="";if(!raw)return;const u=JSON.parse(raw)||{};gameMode=["solo","coop"].includes(u.gameMode)?u.gameMode:"all";
+function loadUI(){try{const raw=db.getUISync();pageSize=PAGE_SIZE;quickFilter="";if(!raw)return;const u=JSON.parse(raw)||{};gameMode=["solo","coop","multiplayer"].includes(u.gameMode)?u.gameMode:"all";
 gameView=u.gameView==="cards"?"cards":"table";
 quickFilter=[...selectableRatings,"favorite"].includes(u.quickFilter)?u.quickFilter:"";
 search.value=u.search||"";sort.value=u.sort||"game-asc"}catch(e){pageSize=PAGE_SIZE;quickFilter="";console.warn("Не удалось восстановить настройки интерфейса:",e)}}

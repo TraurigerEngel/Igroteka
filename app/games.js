@@ -649,8 +649,8 @@ statCards.forEach(card=>{
 
 
 // Categories and local art use the existing optional SQLite metadata field.
-const modes=["solo","coop"];
-const modeNames={solo:"Соло",coop:"Кооп"};
+const modes=["solo","coop","multiplayer"];
+const modeNames={solo:"Соло",coop:"Кооп",multiplayer:"Мультиплеер"};
 const grid=$("gameGrid");
 const metaCache=new WeakMap();
 function gameMeta(g){
@@ -671,12 +671,12 @@ function inMode(g){return gameMode==="all"||modesOf(g).includes(gameMode);}
 // This permission belongs to the current window only. New games stay editable.
 const modeEdit=$("modeEdit");
 let modesEditable=false;
-const lockedHint="Чтобы изменить режимы, нажмите «Метки» рядом с фильтром «Кооп»";
+const lockedHint="Чтобы изменить режимы, нажмите «Метки» рядом с фильтром «Мультиплеер»";
 modeEdit.addEventListener("click",()=>{
   modesEditable=!modesEditable;
   modeEdit.setAttribute("aria-pressed",String(modesEditable));
   modeEdit.querySelector("span").textContent=modesEditable?"Готово":"Метки";
-  modeEdit.title=modesEditable?"Завершить редактирование меток":"Разрешить изменение меток «Соло» и «Кооп»";
+  modeEdit.title=modesEditable?"Завершить редактирование меток":"Разрешить изменение меток режимов игры";
   for(const group of document.querySelectorAll("#tbody .ig-modes, #gameGrid .ig-modes")){
     group.title=modesEditable?"":lockedHint;
     for(const button of group.querySelectorAll("[data-tag]"))button.disabled=!modesEditable;
