@@ -871,6 +871,18 @@ const artObserver=typeof IntersectionObserver==="function"?new IntersectionObser
     void loadCover(entry.target);
   }
 },{rootMargin:"200px"}):null;
+// Keep a short first row centered without widening the individual covers.
+let gridWidth=0;
+function alignCards(){
+  if(!gridWidth||grid.hidden||!grid.childElementCount)return;
+  const capacity=Math.max(1,Math.floor((gridWidth+16)/(186+16)));
+  const count=Math.min(capacity,grid.childElementCount);
+  grid.style.gridTemplateColumns=count===capacity?"":`repeat(${count},minmax(0,calc((100% + 16px) / ${capacity} - 16px)))`;
+}
+new ResizeObserver(([entry])=>{
+  gridWidth=entry.contentRect.width;
+  alignCards();
+}).observe(grid);
 let gridKey="";
 function renderView(rows){
   for(const b of $("modeTabs").children)b.setAttribute("aria-pressed",String(b.dataset.mode===gameMode));
@@ -889,7 +901,7 @@ function renderView(rows){
       <div class="ig-art-wrap">
         <button type="button" class="ig-art" data-art="${cover||""}" aria-label="${cover?"Заменить":"Добавить"} обложку для ${title}">
           <strong aria-hidden="true">${esc(Array.from(g.game)[0]?.toUpperCase())}</strong>
-          <span>${cover?"Заменить обложку":"+ Обложка"}</span>
+          <span>${cover?"Заменить":"+ Обложка"}</span>
         </button>
         <button type="button" class="ig-star" data-fav="${i}" aria-pressed="${!!g.favorite}" aria-label="Избранное" ${!g.favorite&&g.rating!=="Понравилось"?"disabled":""}>${g.favorite?"★":"☆"}</button>
         ${cover?'<button type="button" class="ig-remove-art" aria-label="Убрать обложку" title="Убрать обложку">×</button>':""}
@@ -899,6 +911,7 @@ function renderView(rows){
       <select class="ig-card-rating ${clsForRating(g.rating)}" aria-label="Оценка игры ${title}">${selectOptions(ratings,g.rating)}</select>
     </article>`;
   }).join("");
+  alignCards();
   for(const button of grid.querySelectorAll("[data-art]"))if(button.dataset.art){
     if(artObserver)artObserver.observe(button);else void loadCover(button);
   }
