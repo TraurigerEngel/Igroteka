@@ -2488,7 +2488,7 @@ tr.favorite-row .ig-modes,#gameGrid .ig-card.favorite-row .ig-modes{--entry-acce
 #gameGrid .ig-art.loaded img{z-index:1}
 #gameGrid .ig-art span{z-index:2}
 #gameGrid .ig-art-wrap>button:not(.ig-art){z-index:3;font-size:19px!important}
-#gameGrid .ig-modes button,.ig-name-line .ig-modes button{font-size:12px!important;font-weight:500!important}
+#gameGrid .ig-modes button{font-size:12px!important;font-weight:500!important}
 #gameGrid .ig-card .ig-modes{gap:4px}
 #gameGrid .ig-card .ig-modes button{padding-inline:7px}
 
@@ -2564,3 +2564,17 @@ tr.favorite-row .ig-modes,#gameGrid .ig-card.favorite-row .ig-modes{--entry-acce
   box-shadow:0 0 0 1px color-mix(in srgb,var(--active-filter-color) 12%,transparent),0 0 15px color-mix(in srgb,var(--active-filter-color) 18%,transparent)!important;
 }
 .ig-viewbar button:focus-visible{outline-color:var(--active-filter-color)!important}
+
+/* Table only. Keep the rating and favorite columns fixed. */
+#tbody .ig-name-line .ig-modes{gap:8px}
+#tbody .ig-name-line .ig-modes button{
+  height:30px;padding-inline:10px;font-size:13px!important;font-weight:500!important;
+  transition:background .18s,border-color .18s,color .18s,transform .15s,box-shadow .18s;
+}
+#tbody .ig-name-line .ig-modes button[aria-pressed=true]{
+  border-color:color-mix(in srgb,var(--entry-accent) 65%,#36343e);
+  box-shadow:0 0 8px color-mix(in srgb,var(--entry-accent) 14%,transparent);
+}
+#tbody .ig-name-line .ig-modes button[aria-pressed=true]:hover{
+  border-color:color-mix(in srgb,var(--entry-accent) 85%,#36343e);
+}
