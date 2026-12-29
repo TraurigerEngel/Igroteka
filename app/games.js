@@ -674,6 +674,9 @@ const modeEdit=$("modeEdit");
 let modesEditable=false;
 const lockedHint="Чтобы изменить игру, нажмите «Правка» рядом с фильтром «Мультиплеер»";
 function syncEditLock(){
+  for(const button of grid.querySelectorAll(".ig-art,.ig-remove-art")){
+    button.disabled=!modesEditable;
+  }
   for(const el of document.querySelectorAll("#tbody .rating-center,#tbody .favorite-btn,#gameGrid .ig-star,#gameGrid .ig-card-rating,#gameGrid .igroteka-select-shell")){
     el.inert=!modesEditable;
   }
@@ -860,7 +863,7 @@ async function loadCover(button){
     image.onerror=()=>image.remove();
     image.src=result.dataUrl;
     button.append(image);
-  }catch{button.title="Не удалось прочитать обложку. Нажми для замены";}
+  }catch{button.title="Не удалось прочитать обложку. Для замены включите правку";}
 }
 const artObserver=typeof IntersectionObserver==="function"?new IntersectionObserver(entries=>{
   for(const entry of entries)if(entry.isIntersecting){
@@ -902,13 +905,14 @@ function renderView(rows){
 }
 let artBusy=false;
 async function setCover(g,file){
-  if(artBusy||!file||!games.includes(g))return;
+  if(!modesEditable||artBusy||!file||!games.includes(g))return;
   if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5242880){
     toastMsg("Выбери JPG, PNG или WebP до 5 МБ","error");return;
   }
   artBusy=true;
   try{
     const bitmap=await createImageBitmap(file);
+    if(!modesEditable||!games.includes(g)){bitmap.close();return;}
     const scale=Math.min(1,900/bitmap.width,1350/bitmap.height);
     const canvas=document.createElement("canvas");
     canvas.width=Math.max(1,Math.round(bitmap.width*scale));
@@ -928,6 +932,7 @@ grid.addEventListener("click",async e=>{
   if(!card)return;
   const i=+card.dataset.index,g=games[i];
   if(!g)return;
+  if(!modesEditable&&e.target.closest(".ig-art,.ig-remove-art"))return;
   if(e.target.closest(".ig-art")){
     const input=document.createElement("input");
     input.type="file";input.accept="image/png,image/jpeg,image/webp";
@@ -935,7 +940,7 @@ grid.addEventListener("click",async e=>{
   }else if(e.target.closest(".ig-remove-art")){
     const key=coverKey(g);
     if(!key||artBusy||!await openConfirmDialog({title:"Убрать обложку?",message:g.game,confirmLabel:"Убрать",danger:true}))return;
-    if(key===coverKey(g)&&await changeMeta(g,{igCover:null}))
+    if(modesEditable&&key===coverKey(g)&&await changeMeta(g,{igCover:null}))
       await artInvoke("poster_remove",{key}).catch(()=>toastMsg("Файл остался в папке обложек","error"));
   }else if(e.target.closest(".ig-card-name")){
     const tr=tbody.querySelector('.game-name[data-i="'+i+'"]')?.closest("tr");

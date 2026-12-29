@@ -2436,13 +2436,13 @@ tbody tr:hover td{background:rgba(21,22,25,.68)!important}
   height:34px;min-width:78px;padding:0 14px;border-radius:8px;
   font-size:14px;font-weight:600;background:#0c0d0f;color:#c5c7ca;border-color:#303236;
 }
-tr.rating-liked .ig-modes,.ig-card:has(.ig-card-rating.rating-liked) .ig-modes{--entry-accent:var(--like)}
-tr.rating-normal .ig-modes,.ig-card:has(.ig-card-rating.rating-normal) .ig-modes{--entry-accent:var(--normal)}
-tr.rating-disliked .ig-modes,.ig-card:has(.ig-card-rating.rating-disliked) .ig-modes{--entry-accent:var(--dislike)}
-tr.rating-in-progress .ig-modes,.ig-card:has(.ig-card-rating.rating-in-progress) .ig-modes{--entry-accent:var(--progress)}
-tr.rating-planned .ig-modes,.ig-card:has(.ig-card-rating.rating-planned) .ig-modes{--entry-accent:var(--planned)}
-tr.rating-favorite .ig-modes,.ig-card:has(.ig-card-rating.rating-favorite) .ig-modes{--entry-accent:var(--favorite)}
-tr.favorite-row .ig-modes,#gameGrid .ig-card.favorite-row .ig-modes{--entry-accent:var(--favorite)}
+tr.rating-liked .ig-modes,.ig-card:has(.ig-card-rating.rating-liked){--entry-accent:var(--like)}
+tr.rating-normal .ig-modes,.ig-card:has(.ig-card-rating.rating-normal){--entry-accent:var(--normal)}
+tr.rating-disliked .ig-modes,.ig-card:has(.ig-card-rating.rating-disliked){--entry-accent:var(--dislike)}
+tr.rating-in-progress .ig-modes,.ig-card:has(.ig-card-rating.rating-in-progress){--entry-accent:var(--progress)}
+tr.rating-planned .ig-modes,.ig-card:has(.ig-card-rating.rating-planned){--entry-accent:var(--planned)}
+tr.rating-favorite .ig-modes,.ig-card:has(.ig-card-rating.rating-favorite){--entry-accent:var(--favorite)}
+tr.favorite-row .ig-modes,#gameGrid .ig-card.favorite-row{--entry-accent:var(--favorite)}
 :is(#gameGrid,#modal,table) .ig-modes button:hover{
   border-color:color-mix(in srgb,var(--entry-accent) 60%,#303236);
   background:color-mix(in srgb,var(--entry-accent) 8%,#0c0d0f);color:#fff;
@@ -2597,7 +2597,18 @@ tr.favorite-row .ig-modes,#gameGrid .ig-card.favorite-row .ig-modes{--entry-acce
 }
 :is(#tbody,#gameGrid) .ig-modes:has([data-tag=""]:disabled){display:none}
 #gameGrid .ig-card .ig-modes{display:flex;flex-wrap:wrap;justify-content:center}
-#gameGrid .ig-card .ig-modes button{flex:1 0 auto}
+#gameGrid .ig-card .ig-modes button[data-tag]{flex:0 0 auto;min-width:50px;padding-inline:8px}
+#gameGrid .ig-card .ig-modes{align-items:center;justify-content:center;gap:6px;margin-top:auto}
+#gameGrid .ig-card :is(.ig-card-rating,.igroteka-select-trigger,.igroteka-select-label){
+  color:var(--entry-accent,var(--text))!important;
+}
+#gameGrid .ig-card .igroteka-select-shell{margin-top:auto}
+#gameGrid .ig-card .igroteka-select-trigger{
+  border-color:color-mix(in srgb,var(--entry-accent) 32%,#313237)!important;
+  background:color-mix(in srgb,var(--entry-accent) 6%,#0b0c0e)!important;
+}
+#gameGrid .ig-art:disabled{opacity:1!important;filter:none!important;pointer-events:none;transform:none!important}
+#gameGrid .ig-art:disabled span,#gameGrid .ig-remove-art:disabled{display:none!important}
 #modal .ig-modes button:enabled:last-child::after{content:"⌄";margin-left:5px}
 #modePicker{position:fixed;inset:auto;margin:0;padding:0;width:254px;max-width:94vw;max-height:92vh;overflow:auto;background:#101115;color:#efeff1;border:1px solid #393a42;border-radius:14px;box-shadow:0 12px 40px #000b}
 #modePicker::backdrop{background:#0002}
