@@ -2578,3 +2578,11 @@ tr.favorite-row .ig-modes,#gameGrid .ig-card.favorite-row .ig-modes{--entry-acce
 #tbody .ig-name-line .ig-modes button[aria-pressed=true]:hover{
   border-color:color-mix(in srgb,var(--entry-accent) 85%,#36343e);
 }
+
+.mode-tools{flex-wrap:wrap}
+#modeTabs,#modeEdit{display:flex;align-items:center;gap:8px}
+#modeEdit{width:108px;justify-content:center;padding-inline:8px}
+#modeEdit[aria-pressed=false] path:last-child,#modeEdit[aria-pressed=true] path:first-of-type{display:none}
+:is(#tbody,#gameGrid) .ig-modes button:disabled{
+  pointer-events:none;opacity:1!important;filter:none!important;
+}

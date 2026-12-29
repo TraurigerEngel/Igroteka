@@ -668,9 +668,24 @@ function modesOf(g){
 }
 function modeSuffix(g){return modesOf(g).map(m=>" · "+modeNames[m]).join("");}
 function inMode(g){return gameMode==="all"||modesOf(g).includes(gameMode);}
+// This permission belongs to the current window only. New games stay editable.
+const modeEdit=$("modeEdit");
+let modesEditable=false;
+const lockedHint="Чтобы изменить режимы, нажмите «Метки» рядом с фильтром «Кооп»";
+modeEdit.addEventListener("click",()=>{
+  modesEditable=!modesEditable;
+  modeEdit.setAttribute("aria-pressed",String(modesEditable));
+  modeEdit.querySelector("span").textContent=modesEditable?"Готово":"Метки";
+  modeEdit.title=modesEditable?"Завершить редактирование меток":"Разрешить изменение меток «Соло» и «Кооп»";
+  for(const group of document.querySelectorAll("#tbody .ig-modes, #gameGrid .ig-modes")){
+    group.title=modesEditable?"":lockedHint;
+    for(const button of group.querySelectorAll("[data-tag]"))button.disabled=!modesEditable;
+  }
+});
 function modeControls(i,selected){
-  return '<span class="ig-modes" role="group" aria-label="Режимы игры">'+modes.map(m=>
-    `<button type="button" data-tag="${m}" data-index="${i}" aria-pressed="${selected.includes(m)}">${modeNames[m]}</button>`
+  const locked=i!==-1&&!modesEditable;
+  return `<span class="ig-modes" role="group" aria-label="Режимы игры" title="${locked?lockedHint:""}">`+modes.map(m=>
+    `<button type="button" ${locked?"disabled":""} data-tag="${m}" data-index="${i}" aria-pressed="${selected.includes(m)}">${modeNames[m]}</button>`
   ).join("")+'</span>';
 }
 let editingMeta=false;
@@ -695,10 +710,11 @@ document.addEventListener("click",async e=>{
   if(!b)return;
   const mode=b.dataset.tag, i=Number(b.dataset.index);
   if(!modes.includes(mode))return;
-  if(i===-1){
+  if(i===-1&&b.closest("#gameEntries")){
     b.setAttribute("aria-pressed",String(b.getAttribute("aria-pressed")!=="true"));
     return;
   }
+  if(!modesEditable||b.disabled)return;
   const g=games[i];
   if(!g)return;
   const selected=new Set(modesOf(g));
@@ -820,6 +836,7 @@ grid.addEventListener("change",e=>{
   if(e.target.matches(".ig-card-rating"))void update(+e.target.closest(".ig-card").dataset.index,"rating",e.target.value);
 });
 grid.addEventListener("contextmenu",async e=>{
+  if(e.target.closest(".ig-modes")){e.preventDefault();return;}
   const card=e.target.closest(".ig-card");
   if(!card)return;
   e.preventDefault();
