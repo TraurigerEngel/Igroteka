@@ -28,7 +28,7 @@ const expected = {
   "app/shared/tauri-titlebar.css": "54b422ed569f0e840654bdb95b05e94fac3e7e595e2cb2c066fe5f2c80133f5a",
   "app/shared/themed-select.css": "e4cd613b03244cab7cb115b0b19800ac1e9bcdc0dbcfa6a51574de877370d694",
   "app/shared/themed-select.js": "0910d91227fcb16b6381b54152e574bce5eb7edecd16ad37bea4c99d18b6eb1a",
-  "app/styles.css": "8f4d0d2107bfa9ca9b1f76cbfc07d26469cc580067534b67f8e1348897264e1f",
+  "app/styles.css": "d9d61aaf9aa576527c63de0e875f4208b4d3c99946568c6a1e9bea9d3f186c98",
   "app/trash.js": "96392bafd0a5ae476ea0caa7e79c6bd17f52b6b1be1a0cb1f3d83319e0cd0032",
   "data/igroteka.sqlite3": "64699fdff58356482ab93effe6f3601d267b442306a0e10d8a0c29a5091d78c4",
   "seed-data/igroteka.sqlite3": "64699fdff58356482ab93effe6f3601d267b442306a0e10d8a0c29a5091d78c4",

@@ -29,7 +29,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
        await page.setViewportSize({width:1920,height:1080});
        await page.evaluate(()=>{
          games[0].extra_json=JSON.stringify({igScore10:10,igModes:['solo','coop','multiplayer']});
-         games.push(...[['solo'],['coop','multiplayer'],[]].map((igModes,j)=>({id:12+j,game:'Я '+j,rating:['Не понравилось','Нормально','Запланировано'][j],extra_json:JSON.stringify({igModes})})));
+         games.push(...[['solo'],['coop','multiplayer'],[],['solo','multiplayer'],['solo','coop'],['coop'],['multiplayer']].map((igModes,j)=>({id:12+j,game:'Я '+j,rating:['Не понравилось','Нормально','Запланировано'][j%3],extra_json:JSON.stringify({igModes})})));
          filteredCache=sortedRowsCache=null;refreshDuplicateSet();render();
        });
        const subject=page.locator('#tbody tr[data-entry-id="11"]');
@@ -39,7 +39,24 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
        const before=await positions();
        await page.click('#modeEdit');
        assert.deepEqual(await positions(),before);
-       await page.screenshot({path:'forms/table-edit.png'});
+       for(const width of [1920,1040,820,680]){
+         await page.setViewportSize({width,height:1080});
+         const groups=await page.locator('#tbody .table-modes').evaluateAll(nodes=>nodes.map(node=>
+           [...node.querySelectorAll('[data-tag]')].map(tag=>{const r=tag.getBoundingClientRect();return [r.left,r.right]})
+         ));
+         assert.equal(groups.length,8);
+         const edge=groups.find(g=>g.length).at(-1)[1];
+         for(const group of groups){
+           if(!group.length)continue;
+           assert.ok(Math.abs(group.at(-1)[1]-edge)<1);
+           for(let j=1;j<group.length;j++){
+             if(width>700)assert.ok(Math.abs(group[j][0]-group[j-1][1]-(width>860?16:12))<1);
+             else assert.ok(Math.abs(group[j-1][1]-edge)<1);
+           }
+         }
+         if(width===1920)await page.screenshot({path:'forms/table-edit.png'});
+       }
+       await page.setViewportSize({width:1920,height:1080});
        await subject.locator('[data-tag=coop]').click();
        assert.equal(await page.evaluate(()=>copied.length),0);
        await pencil.click();

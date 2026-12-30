@@ -2984,12 +2984,9 @@ body .library-context-menu button.danger:is(:hover,:focus-visible){background:#3
 .table-wrap col.modes-col{width:var(--modes-width)}
 #tbody td.modes-cell{padding-inline:0;color:var(--entry-accent)}
 #tbody .table-modes{
-  display:grid;grid-template-columns:1fr 1fr 2fr;align-items:center;
-  text-align:center;padding-right:46px;font-size:15px;font-weight:600;line-height:1.2;
+  display:flex;justify-content:flex-end;align-items:center;gap:16px;
+  text-align:right;padding-right:52px;font-size:15px;font-weight:600;line-height:1.2;
 }
-.table-modes [data-tag=solo]{grid-column:1}
-.table-modes [data-tag=coop]{grid-column:2}
-.table-modes [data-tag=multiplayer]{grid-column:3}
 #tbody .edit-game:not([hidden]){
   position:absolute;right:var(--pencil-inset);top:calc(50% - 15px);z-index:5;
   display:grid;place-items:center;width:30px;height:30px;padding:0;
@@ -3004,9 +3001,9 @@ body .library-context-menu button.danger:is(:hover,:focus-visible){background:#3
 @media(max-width:1050px){.table-wrap table{--pencil-inset:8px;--modes-width:280px}}
 @media(max-width:860px){
   .table-wrap table{--pencil-inset:10px;--modes-width:260px}
-  #tbody .table-modes{font-size:14px}
+  #tbody .table-modes{gap:12px;font-size:14px}
 }
 @media(max-width:700px){
   .table-wrap table{--modes-width:160px}
-  #tbody .table-modes{display:flex;flex-direction:column;align-items:center;font-size:13px}
+  #tbody .table-modes{flex-direction:column;align-items:flex-end;gap:2px;font-size:13px}
 }
