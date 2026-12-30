@@ -232,3 +232,55 @@
 .igroteka-select-menu-rating-entry .igroteka-select-option.rating-favorite,.igroteka-select-menu-rating-table .igroteka-select-option.rating-favorite,.igroteka-select-menu-rating-entry .igroteka-select-option[value="Избранное"],.igroteka-select-menu-rating-table .igroteka-select-option[value="Избранное"]{--igroteka-rating-option-accent:var(--favorite,#FFC94D)}
 .igroteka-select-menu-rating-entry .igroteka-select-option:hover,.igroteka-select-menu-rating-entry .igroteka-select-option:focus-visible,.igroteka-select-menu-rating-entry .igroteka-select-option[data-active="1"],.igroteka-select-menu-rating-table .igroteka-select-option:hover,.igroteka-select-menu-rating-table .igroteka-select-option:focus-visible,.igroteka-select-menu-rating-table .igroteka-select-option[data-active="1"]{background:color-mix(in srgb,var(--igroteka-rating-option-accent) 9%,#0b0c0e 91%)!important}
 .igroteka-select-menu-rating-entry .igroteka-select-option[aria-selected="true"],.igroteka-select-menu-rating-table .igroteka-select-option[aria-selected="true"]{background:color-mix(in srgb,var(--igroteka-rating-option-accent) 18%,#0b0c0e 82%)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--igroteka-rating-option-accent) 44%,transparent) inset,0 0 12px color-mix(in srgb,var(--igroteka-rating-option-accent) 8%,transparent)!important}
+
+.igroteka-select-menu-sort{
+  /* 8 complete 29px rows + 5px padding above/below + 1px borders. */
+  max-height:min(244px,calc(100vh - 20px));
+  scroll-snap-type:y mandatory;
+  scroll-padding-top:5px;
+  padding:5px 4px 5px 5px;
+  overflow-x:hidden;
+  overflow-y:auto;
+  border:1px solid #363039;
+  border-radius:9px;
+  background:#0c0d0f;
+  box-shadow:0 14px 32px rgba(0,0,0,.48),0 0 0 1px rgba(255,255,255,.018) inset;
+  scrollbar-width:thin;
+  scrollbar-color:#47404e #121216;
+  color-scheme:dark;
+}
+.igroteka-select-menu-sort::-webkit-scrollbar{width:5px;height:5px}
+.igroteka-select-menu-sort::-webkit-scrollbar-track{
+  background:#121216;
+  border-radius:6px;
+}
+.igroteka-select-menu-sort::-webkit-scrollbar-thumb{
+  background:#47404e;
+  border-radius:6px;
+}
+.igroteka-select-menu-sort::-webkit-scrollbar-thumb:hover{background:#65556e}
+.igroteka-select-menu-sort .igroteka-select-option{
+  /* Scroll stops on full rows rather than leaving a clipped line at the bottom. */
+  scroll-snap-align:start;
+  min-height:29px;
+  padding:5px 8px;
+  border-radius:6px;
+  line-height:1.15;
+  font-size:12.5px;
+  letter-spacing:0;
+  transition:background-color .12s ease,color .12s ease;
+}
+.igroteka-select-menu-sort .igroteka-select-option:hover,
+.igroteka-select-menu-sort .igroteka-select-option:focus-visible,
+.igroteka-select-menu-sort .igroteka-select-option[data-active="1"]{
+  background:#211927;
+  color:#f1eaf6;
+}
+.igroteka-select-menu-sort .igroteka-select-option[aria-selected="true"]{
+  background:#2c1c36;
+  color:#f4e9ff;
+}
+.igroteka-select-menu-sort .igroteka-select-option[aria-selected="true"]:hover,
+.igroteka-select-menu-sort .igroteka-select-option[aria-selected="true"]:focus-visible{
+  background:#382143;
+}

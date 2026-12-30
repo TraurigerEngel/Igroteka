@@ -101,6 +101,7 @@ if(e.key==="Escape"){if($("trashModal").classList.contains("show"))closeTrash();
 
 async function load(){
   loadUI();
+  sort.dispatchEvent(new Event('sort-restored'));
   updateResetButtonState();
   let restoredFromDb=null;
   try{

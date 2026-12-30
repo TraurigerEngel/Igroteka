@@ -142,11 +142,19 @@ main.wrap{position:relative;z-index:2;}
     </div>
   </div>
   <div class="toolbar">
-    <div class="search-wrap"><input id="search" type="search" aria-label="Поиск игры" placeholder="Поиск игры…" autocomplete="off"></div>
-    <select id="sort" aria-label="Сортировка игр" hidden tabindex="-1">
-      <option value="game-asc">Название А → Я</option>
-      <option value="game-desc">Название Я → А</option>
-    </select>
+    <div class="search-wrap"><input id="search" type="search" aria-label="Поиск по названию" placeholder="Поиск по названию…" autocomplete="off"><button type="button" id="searchClear" aria-label="Очистить поиск" title="Очистить поиск"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>
+    <div class="igroteka-sort-control" role="group" aria-label="Управление сортировкой"><select id="sort" aria-label="Сортировка игр">
+      <option value="game-asc">Название: А → Я</option>
+      <option value="game-desc">Название: Я → А</option>
+      <option value="score-desc">Оценка: 10 → 1</option>
+      <option value="score-asc">Оценка: 1 → 10</option>
+      <option value="added-desc">Недавно добавленные</option>
+      <option value="added-asc">Сначала добавленные</option>
+      <option value="status">По статусу</option>
+      <option value="favorite-first">Избранное сначала</option>
+      <option value="score-missing">Без оценки сначала</option>
+      <option value="poster-missing">Без обложки сначала</option>
+    </select></div>
     <button type="button" class="smallBtn resetFilters" id="reset" aria-label="Сбросить фильтры" disabled><span aria-hidden="true"><svg class="lucide lucide-rotate-ccw lucide-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg></span></button>
   </div>
   

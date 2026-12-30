@@ -162,7 +162,7 @@ async function addGame(){
   const addedItems=rows.map((item,index)=>({
     id:nextProvisionalGameId(index),
     game:item.name,
-    extra_json:item.modes.length||item.score10?JSON.stringify({igModes:item.modes,igScore10:item.score10}):null,
+    extra_json:JSON.stringify({igModes:item.modes,igScore10:item.score10,igAddedAt:new Date().toISOString()}),
     rating:item.favorite?"Избранное":item.rating,
     favorite:item.favorite,
     lastModified:new Date().toISOString(),
@@ -181,17 +181,45 @@ async function addGame(){
 }
 
 
+$('searchClear').addEventListener('click',()=>{
+  search.value='';
+  search.dispatchEvent(new Event('input',{bubbles:true}));
+  search.focus({preventScroll:true});
+});
+
 function getSortedRows(){
   const sortKey=sort.value;
   if(sortedRowsCache && sortedRowsCache.games===games && sortedRowsCache.sort===sortKey)return sortedRowsCache.rows;
   const rows=games.map((g,i)=>({g,i,name:gameNorm(g)}));
+  const byName=(a,b)=>a.name.localeCompare(b.name,'ru')||a.i-b.i;
+  const desc=sortKey.endsWith('-desc');
+  if(sortKey.startsWith('score-'))for(const row of rows)row.score=points(row.g);
+  if(sortKey.startsWith('added-'))for(const row of rows){
+    const stamp=Date.parse(gameMeta(row.g).igAddedAt);
+    row.stamp=Number.isFinite(stamp)?stamp:0;
+    row.sequence=Number(row.g.id)||row.i;
+  }
   rows.sort((a,b)=>{
-    if(sortKey==="rating")return (ratingOrder[a.g.rating]??90)-(ratingOrder[b.g.rating]??90)||a.name.localeCompare(b.name,"ru");
-    return (sortKey==="game-desc"?-1:1)*a.name.localeCompare(b.name,"ru");
+    switch(sortKey){
+      case 'game-desc':return -byName(a,b);
+      case 'added-desc':case 'added-asc':
+        return (desc?-1:1)*(a.stamp-b.stamp||a.sequence-b.sequence||a.i-b.i);
+      case 'score-desc':case 'score-asc':
+        return Number(!a.score)-Number(!b.score)||(desc?-1:1)*(a.score-b.score)||byName(a,b);
+      case 'score-missing':return Number(!!a.score)-Number(!!b.score)||byName(a,b);
+      case 'favorite-first':return Number(!!b.g.favorite)-Number(!!a.g.favorite)||byName(a,b);
+      case 'poster-missing':return Number(!!coverKey(a.g))-Number(!!coverKey(b.g))||byName(a,b);
+      case 'status':return (a.g.favorite?0:ratingOrder[a.g.rating]??99)-(b.g.favorite?0:ratingOrder[b.g.rating]??99)||byName(a,b);
+      default:return byName(a,b);
+    }
   });
   sortedRowsCache={games,sort:sortKey,rows};
   return rows;
 }
+sort.addEventListener('change',()=>{
+  currentPage=1;filteredCache=null;sortedRowsCache=null;
+  saveUI();render();
+});
 function filtered(){
   const rawSearch=search.value;
   let q,searchWords;

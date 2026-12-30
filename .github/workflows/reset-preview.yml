@@ -1,0 +1,81 @@
+name: Search and sort preview
+on:
+  push:
+    branches: [preview/reset-button]
+permissions:
+  contents: read
+jobs:
+  interface:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+      - run: npm install --ignore-scripts --no-save --no-audit --no-fund playwright-core@1.55.0
+      - run: node scripts/check-reset.cjs
+      - run: node scripts/check-ui-hf5.cjs
+      - run: mkdir forms; node scripts/check-forms.cjs
+      - run: node scripts/check-pagination.cjs
+      - run: node scripts/check-sort-search.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: forms-check
+          path: forms/*
+          retention-days: 1
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+      - name: Validate clean source and versions
+        run: |
+          if (Test-Path data/igroteka.sqlite3) {throw 'Working database in Git'}
+          New-Item -ItemType Directory -Force data | Out-Null
+          Copy-Item seed-data/igroteka.sqlite3 data/
+          npm run verify
+      - run: npm ci --ignore-scripts --include=dev --include=optional --no-audit --no-fund
+      - run: cargo fetch --locked --manifest-path src-tauri/Cargo.toml --target x86_64-pc-windows-msvc
+      - run: cargo test --locked --offline --manifest-path src-tauri/Cargo.toml --lib
+      - name: Build and verify all archives
+        env:
+          CARGO_NET_OFFLINE: 'true'
+        run: ./MAKE-FINAL-RELEASE.ps1 -SkipNpmCi
+      - name: Smoke test standalone startup with only the executable
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path FirstStart/data/backups -Force | Out-Null
+          Copy-Item Release/Igroteka_Standalone_v1.3.1_Stable/Igroteka.exe FirstStart/
+          $p = Start-Process -FilePath (Resolve-Path FirstStart/Igroteka.exe) -WorkingDirectory (Resolve-Path FirstStart) -PassThru
+          try {
+            for ($n=0; $n -lt 80; $n++) {
+              if (Test-Path FirstStart/data/igroteka.sqlite3) { break }
+              Start-Sleep -Milliseconds 250
+            }
+            Start-Sleep -Seconds 2
+            if ($p.HasExited) { throw 'Application stopped during first launch' }
+            node --no-warnings -e "const db=new (require('node:sqlite').DatabaseSync)('FirstStart/data/igroteka.sqlite3',{readOnly:true}); if(db.prepare('pragma integrity_check').get().integrity_check!=='ok'||db.prepare('select count(*) n from games').get().n!==0)throw Error('First launch failed'); db.close()"
+            if ($LASTEXITCODE) {throw 'Failed first launch verification'}
+          } finally {
+            if (!$p.HasExited) { Stop-Process -Id $p.Id -Force }
+          }
+      - name: Verify published file set
+        shell: bash
+        run: |
+          cd Artifacts
+          test "$(ls *.zip | wc -l)" -eq 3
+          sha256sum -c SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Igroteka_Sort_Fix08
+          path: Release/*/Igroteka.exe
+          if-no-files-found: error
+          retention-days: 14

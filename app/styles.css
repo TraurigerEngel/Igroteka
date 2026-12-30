@@ -907,7 +907,7 @@ body.modal-open{
 .toolbar{grid-template-columns:minmax(0,1fr) max-content!important;align-items:center!important;}
 .toolbar .search-wrap{grid-column:1!important;width:100%!important;min-width:0!important;}
 .toolbar .resetFilters{grid-column:2!important;}
-/* The A–Я control is intentionally removed from the toolbar. */
+
 
 /* Three-column table: name, rating, favourite. */
 .game-col{width:auto!important;}
@@ -2842,3 +2842,78 @@ dialog:is(#modePicker.editing,#movieEdit) footer button[type=submit]{color:var(-
  box-shadow:0 0 15px color-mix(in srgb,var(--active-filter-color) 18%,transparent)!important;
 }
 #pagination .pageJump[aria-invalid=true]:focus{border-color:var(--dislike)!important}
+
+.toolbar{grid-template-columns:minmax(0,1fr) 225px 42px!important}
+.toolbar #reset{grid-column:3!important;grid-row:1!important}
+.toolbar > .igroteka-sort-control{
+  grid-column:2!important;grid-row:1!important;
+  width:225px!important;min-width:0!important;height:42px!important;
+  display:flex!important;align-items:stretch!important;gap:7px!important;
+  position:relative!important;box-sizing:border-box!important;
+}
+.toolbar > .igroteka-sort-control > .igroteka-select-shell{
+  flex:1 1 auto!important;width:auto!important;min-width:0!important;
+  min-height:42px!important;align-self:stretch!important;
+}
+.toolbar > .igroteka-sort-control > .igroteka-select-shell .igroteka-select-trigger,
+.toolbar > .igroteka-sort-control > #sort:not(.igroteka-native-select-source){
+  display:block!important;width:100%!important;height:42px!important;
+  min-width:0!important;min-height:42px!important;
+  box-sizing:border-box!important;padding:0 12px!important;
+  background:rgba(10,11,13,.64)!important;color:#e9e6ef!important;
+  border:1px solid rgba(186,171,204,.24)!important;border-radius:10px!important;
+  text-overflow:ellipsis!important;white-space:nowrap!important;
+}
+.toolbar > .igroteka-sort-control > #sort:not(.igroteka-native-select-source){
+  flex:1 1 auto!important;appearance:auto!important;cursor:pointer!important;
+}
+.toolbar > .igroteka-sort-control > .igroteka-select-shell .igroteka-select-trigger:hover,
+.toolbar > .igroteka-sort-control > #sort:not(.igroteka-native-select-source):hover{
+  border-color:rgba(186,171,204,.50)!important;
+}
+/* HF60 — center sorting label and highlight non-default sort, matching active filters.
+   The neutral/default A→Я state is not an active filter; reset restores it.
+   Keep all changes scoped to sort, not the adjacent Reset control or popup. */
+.toolbar > .igroteka-sort-control > .igroteka-select-shell .igroteka-select-trigger{
+  text-align:center!important;
+}
+.toolbar > .igroteka-sort-control > .igroteka-select-shell .igroteka-select-label{
+  width:100%!important;
+  text-align:center!important;
+}
+.toolbar > .igroteka-sort-control > #sort:not(.igroteka-native-select-source){
+  text-align:center!important;
+  text-align-last:center!important;
+}
+/* Chromium/WebView2 updates :checked when the native select changes, including
+   JS-driven restores and reset, with no new state or persisted preferences. */
+.toolbar > .igroteka-sort-control:has(> #sort > option:checked:not([value="game-asc"]))
+> .igroteka-select-shell .igroteka-select-trigger,
+.toolbar > .igroteka-sort-control:has(> #sort > option:checked:not([value="game-asc"]))
+> #sort:not(.igroteka-native-select-source){
+  border:1px solid var(--active-filter-color,var(--total))!important;
+  background:linear-gradient(180deg,
+    color-mix(in srgb,var(--active-filter-color,var(--total)) 18%,transparent),
+    color-mix(in srgb,var(--active-filter-color,var(--total)) 6%,transparent))!important;
+  color:color-mix(in srgb,var(--active-filter-color,var(--total)) 72%,white 28%)!important;
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--active-filter-color,var(--total)) 20%,transparent),
+    0 0 18px color-mix(in srgb,var(--active-filter-color,var(--total)) 18%,transparent),
+    0 8px 22px color-mix(in srgb,var(--active-filter-color,var(--total)) 10%,transparent),
+    inset 0 0 14px color-mix(in srgb,var(--active-filter-color,var(--total)) 5.5%,transparent)!important;
+  text-shadow:0 0 8px color-mix(in srgb,var(--active-filter-color,var(--total)) 34%,transparent)!important;
+}
+
+/* Clear just the query, keeping active filters and sort. */
+.toolbar .search-wrap{position:relative!important}
+.toolbar .search-wrap #search{padding-right:40px!important}
+.toolbar .search-wrap #search::-webkit-search-cancel-button{appearance:none!important;display:none!important}
+.toolbar #searchClear{
+ position:absolute!important;right:5px!important;top:50%!important;transform:translateY(-50%)!important;
+ display:grid!important;place-items:center!important;z-index:2;
+ width:32px!important;height:32px!important;min-width:0!important;min-height:0!important;
+ padding:0!important;margin:0!important;border:0!important;border-radius:8px!important;
+ background:transparent!important;color:#aaaab4!important;cursor:pointer!important;box-shadow:none!important;
+}
+.toolbar #search:placeholder-shown + #searchClear{display:none!important}
+.toolbar #searchClear:is(:hover,:focus-visible){color:var(--active-filter-color,var(--total))!important;background:#ffffff0d!important}
+.toolbar #searchClear:focus-visible{outline:1px solid currentColor!important}
