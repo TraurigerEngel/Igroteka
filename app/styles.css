@@ -2359,8 +2359,8 @@ tbody tr:hover td{background:rgba(21,22,25,.68)!important}
 #modal .add-entry-btn:hover{border-color:var(--add-modal-accent)!important;background:color-mix(in srgb,var(--add-modal-accent) 10%,#0c0d0f 90%)!important;color:color-mix(in srgb,var(--add-modal-accent) 46%,white 54%)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--add-modal-accent) 12%,transparent),0 0 15px color-mix(in srgb,var(--add-modal-accent) 20%,transparent)!important}
 #modal #cancelAdd{border-color:rgba(255,255,255,.18)!important;background:rgba(10,11,13,.68)!important;color:#c6c9cd!important;box-shadow:none!important}
 #modal #cancelAdd:hover{border-color:rgba(255,255,255,.38)!important;background:rgba(255,255,255,.07)!important;color:#fff!important}
-#modal #saveAdd{border-color:color-mix(in srgb,var(--add-modal-accent) 62%,#303236 38%)!important;background:color-mix(in srgb,var(--add-modal-accent) 10%,#0b0c0e 90%)!important;color:color-mix(in srgb,var(--add-modal-accent) 48%,white 52%)!important;box-shadow:none!important}
-#modal #saveAdd:hover:not(:disabled){border-color:var(--add-modal-accent)!important;background:color-mix(in srgb,var(--add-modal-accent) 17%,#0b0c0e 83%)!important;color:color-mix(in srgb,var(--add-modal-accent) 34%,white 66%)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--add-modal-accent) 16%,transparent),0 0 18px color-mix(in srgb,var(--add-modal-accent) 24%,transparent)!important}
+#modal #saveAdd{border-color:color-mix(in srgb,var(--add-modal-accent) 62%,#303236 38%)!important;background:color-mix(in srgb,var(--add-modal-accent) 18%,#0b0c0e 82%)!important;color:color-mix(in srgb,var(--add-modal-accent) 48%,white 52%)!important;box-shadow:none!important}
+#modal #saveAdd:hover:not(:disabled){border-color:var(--add-modal-accent)!important;background:color-mix(in srgb,var(--add-modal-accent) 25%,#0b0c0e 75%)!important;color:color-mix(in srgb,var(--add-modal-accent) 34%,white 66%)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--add-modal-accent) 16%,transparent),0 0 18px color-mix(in srgb,var(--add-modal-accent) 24%,transparent)!important}
 #modal #saveAdd:disabled{opacity:.48!important;filter:none!important;box-shadow:none!important}
 
 /* Confirmation dialog follows the same monochrome chrome; danger remains semantic red. */
@@ -2732,6 +2732,7 @@ tr.favorite-row,#gameGrid .ig-card.favorite-row{--entry-accent:var(--favorite)}
  display:flex!important;flex-direction:column;gap:12px!important;overflow-y:auto!important;min-height:0!important;
  max-height:calc(94vh - 218px)!important;width:100%!important;padding:0!important;margin:0!important;
 }
+#modal #gameEntries .entry-panel:only-child{border-color:transparent!important;background:transparent!important}
 #modal #gameEntries .entry-panel{
  position:relative!important;display:grid!important;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)!important;
  grid-template-rows:none!important;grid-auto-rows:auto!important;gap:12px!important;flex:none!important;
@@ -2763,7 +2764,7 @@ tr.favorite-row,#gameGrid .ig-card.favorite-row{--entry-accent:var(--favorite)}
 }
 :is(#modal .entry-panel,#movieEdit form,#modePicker.editing .game-fields) option{color:#eee;background:#19191f}
 :is(#modal .entry-panel,#movieEdit form,#modePicker.editing .game-fields) :is(input,select):focus-visible{outline:1px solid var(--form-tone)!important;outline-offset:1px}
-:is(#modal .entry-panel,#movieEdit form,#modePicker.editing .game-fields) select.status-field{color:var(--form-tone)!important}
+:is(#modal .entry-panel,#movieEdit form,#modePicker.editing .game-fields) select.status-field{color:var(--form-tone)!important;border-color:color-mix(in srgb,currentColor 48%,#393940)!important;background:color-mix(in srgb,currentColor 10%,#101014)!important}
 :is(#modal .entry-panel,#movieEdit form,#modePicker.editing .game-fields) .entry-star{
  position:relative!important;align-self:end;width:39px!important;height:39px!important;display:grid!important;place-items:center;cursor:pointer;
 }
@@ -2784,6 +2785,7 @@ tr.favorite-row,#gameGrid .ig-card.favorite-row{--entry-accent:var(--favorite)}
 }
 #modal .entry-panel .status-row:has(.entry-star input:enabled),dialog:is(#modePicker.editing,#movieEdit) section:has(.entry-star input:enabled){grid-template-columns:minmax(0,calc((100% - 12px)*.59184)) minmax(0,1fr) 39px!important}
 #modal .unified-add-modal .add-entry-btn{
+ border-style:solid!important;
  width:auto!important;min-width:0!important;max-width:none!important;align-self:flex-start!important;
  margin:12px 0 0!important;display:inline-flex!important;justify-content:center!important;align-items:center!important;
  gap:6px!important;height:35px!important;padding:0 12px!important;font-size:14px!important;white-space:nowrap
@@ -2800,7 +2802,7 @@ tr.favorite-row,#gameGrid .ig-card.favorite-row{--entry-accent:var(--favorite)}
  font-size:14px!important;border-radius:8px!important;font-weight:500!important;cursor:pointer
 }
 dialog:is(#modePicker.editing,#movieEdit) form{display:grid!important;gap:14px!important}
-dialog:is(#modePicker.editing,#movieEdit) footer button[type=submit]{color:var(--form-tone)!important;border-color:currentColor!important;background:color-mix(in srgb,currentColor 9%,#101014)!important}
+dialog:is(#modePicker.editing,#movieEdit) footer button[type=submit]{color:var(--form-tone)!important;border-color:currentColor!important;background:color-mix(in srgb,currentColor 18%,#101014)!important}
 :is(#modal .entry-panel,#movieEdit form,#modePicker.editing form){--form-tone:var(--planned)}
 :is(#modal .entry-panel,#movieEdit form,#modePicker.editing form):has(.status-field option:nth-child(1):checked){--form-tone:var(--like)}
 :is(#modal .entry-panel,#movieEdit form,#modePicker.editing form):has(.status-field option:nth-child(2):checked){--form-tone:var(--normal)}
@@ -2810,8 +2812,8 @@ dialog:is(#modePicker.editing,#movieEdit) footer button[type=submit]{color:var(-
 :is(#modal .entry-panel,#movieEdit form,#modePicker.editing form):has(.entry-star input[type=checkbox]:checked){--form-tone:var(--favorite)}
 
 #modePicker.editing .game-fields{display:grid;gap:14px}
-:is(#modePicker.editing,#modal .entry-panel) .mode-pills{display:flex;flex-wrap:wrap;gap:8px}
+:is(#modePicker.editing,#modal .entry-panel) .mode-pills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:8px}
 :is(#modePicker.editing,#modal .entry-panel) .mode-pills label{position:relative!important;cursor:pointer!important}
-:is(#modePicker.editing,#modal .entry-panel) .mode-pills span{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:34px;padding:0 14px;border:1px solid #393940;color:#c5c5ce;background:#19191f;border-radius:8px;font-size:14px}
+:is(#modePicker.editing,#modal .entry-panel) .mode-pills span{width:100%;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:34px;padding:0 2px;border:1px solid #393940;color:#c5c5ce;background:#19191f;border-radius:8px;font-size:14px}
 :is(#modePicker.editing,#modal .entry-panel) .mode-pills label:hover span{border-color:var(--form-tone)}
 :is(#modePicker.editing,#modal .entry-panel) .mode-pills input:checked+span{color:var(--form-tone);background:color-mix(in srgb,var(--form-tone) 12%,#101014);border-color:var(--form-tone)}
