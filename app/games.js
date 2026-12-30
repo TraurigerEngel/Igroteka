@@ -347,6 +347,7 @@ function goToPage(page){
 }
 
 function render(){
+  closeCardContextMenu();
   const allRows=filtered();
   const filteredTotal=allRows.length;
   const pageSize=gameView==="cards"?CARD_PAGE_SIZE:PAGE_SIZE;
@@ -412,6 +413,7 @@ function render(){
         const fragment=document.createDocumentFragment();
         for(const {g,i,name} of pageRows){
           const tr=document.createElement("tr");
+          tr.tabIndex=0;tr.dataset.entryId=String(g.id);
           tr.className=rowClassName(g,name);
           tr.innerHTML=`
         <td class="title"><div class="ig-name-line"><input class="game-name" data-i="${i}" data-k="game" value="${esc(g.game)}" readonly >${modeControls(i,modesOf(g))}</div></td>
@@ -614,6 +616,8 @@ tbody.addEventListener("click",async e=>{
 
 function animateContextDelete(row,index){
   if(!row || row.dataset.deleting === "1" || !tbody.contains(row) || !row.querySelector(".game-name"))return;
+  const target=games[index];
+  if(!target||Number(target.id)!==Number(row.dataset.entryId))return;
   row.dataset.deleting="1";
   const rows=[...tbody.querySelectorAll("tr")];
   const positions=new Map();
@@ -637,6 +641,8 @@ function animateContextDelete(row,index){
 
   Promise.all(animations.map(a=>a.finished.catch(()=>null))).then(async()=>{
     if(!row.isConnected)return;
+    index=games.indexOf(target);
+    if(index<0){animations.forEach(a=>a.cancel());row.classList.remove("row-context-delete");delete row.dataset.deleting;return;}
     const ok=typeof deleteGameAtIndex==="function" ? await deleteGameAtIndex(index) : false;
     if(!ok){
       animations.forEach(a=>a.cancel());
@@ -667,20 +673,100 @@ function animateContextDelete(row,index){
   });
 }
 
-document.addEventListener("contextmenu",e=>{
-  if(e.target.closest(".ig-modes"))return;
-  const row=e.target.closest("#tbody tr");
-  if(!row || !tbody.contains(row) || !row.querySelector(".game-name"))return;
-  e.preventDefault();
-  e.stopPropagation();
-  const active=document.activeElement;
-  if(active && active instanceof HTMLElement && active.closest("#tbody tr"))active.blur();
-  const selection=window.getSelection();
-  if(selection)selection.removeAllRanges();
-  const input=row.querySelector(".game-name");
-  const index=Number(input?.dataset.i);
-  if(Number.isInteger(index))animateContextDelete(row,index);
+let cardContextMenu=null,cardContextBusy=false;
+function cardEntryById(id){return Number.isSafeInteger(id)&&id>0?games.find(g=>Number(g.id)===id):null;}
+function cardCopyLabel(entry){return entry.game;}
+async function moveCardToTrash(entryId,row=null){
+  if(cardContextBusy)return false;
+  const item=cardEntryById(entryId);
+  if(!item)return false;
+  const label=cardCopyLabel(item);
+  cardContextBusy=true;
+  try{
+    const accepted=await openConfirmDialog({
+      title:'Переместить в корзину?', subtitle:'Из корзины можно будет восстановить', message:'«'+label+'»',
+      confirmLabel:'В корзину',danger:true
+    });
+    if(!accepted)return false;
+    const currentIndex=games.findIndex(g=>Number(g.id)===entryId);
+    if(currentIndex<0)return false;
+    if(row){
+      if(!row.isConnected||Number(row.dataset.entryId)!==entryId)return false;
+      animateContextDelete(row,currentIndex);
+      return true;
+    }
+    return await deleteGameAtIndex(currentIndex);
+  }finally{cardContextBusy=false;}
+}
+function closeCardContextMenu(){
+  cardContextMenu?.remove();
+  cardContextMenu=null;
+}
+function openCardContextMenu(card,x,y,row=null){
+  const origin=row||card;
+  if(!origin?.isConnected||cardContextBusy||origin.dataset.deleting)return;
+  const entryId=Number(origin.dataset.entryId);
+  const entry=cardEntryById(entryId);
+  if(!entry)return;
+  closeCardContextMenu();closeGameMenu();
+  if(row)selectGameRow(row);
+  else selectCard(card);
+  const menu=document.createElement('div');
+  menu.className='library-context-menu';
+  menu.setAttribute('role','menu');
+  menu.setAttribute('aria-label','Действия с записью');
+  menu.innerHTML='<button type="button" role="menuitem" data-card-context-action="copy">Скопировать название</button><div class="library-context-line" aria-hidden="true"></div><button type="button" role="menuitem" class="danger" data-card-context-action="trash">Переместить в корзину</button>';
+  document.body.appendChild(menu);
+  cardContextMenu=menu;
+  const box=menu.getBoundingClientRect();
+  menu.style.left=Math.max(8,Math.min(x,window.innerWidth-box.width-8))+'px';
+  menu.style.top=Math.max(48,Math.min(y,window.innerHeight-box.height-8))+'px';
+  menu.addEventListener('keydown',event=>{
+    const key=event.key;
+    if(key==='Escape'||key==='Tab'){
+      event.stopPropagation();
+      if(key==='Escape')event.preventDefault();
+      closeCardContextMenu();
+      origin.focus({preventScroll:true});
+      return;
+    }
+    if(!['ArrowDown','ArrowUp','Home','End'].includes(key))return;
+    event.preventDefault();event.stopPropagation();
+    const items=[...menu.querySelectorAll('button')];
+    const index=items.indexOf(document.activeElement);
+    const next=key==='Home'?0:key==='End'?items.length-1:(index+(key==='ArrowDown'?1:-1)+items.length)%items.length;
+    items[next].focus({preventScroll:true});
+  });
+  menu.addEventListener('click',async event=>{
+    const action=event.target.closest('[data-card-context-action]')?.dataset.cardContextAction;
+    if(!action||cardContextBusy||menu!==cardContextMenu)return;
+    closeCardContextMenu();
+    if(!origin.isConnected||cardEntryById(entryId)!==entry)return;
+    origin.focus({preventScroll:true});
+    if(action==='copy')await copyCardTitle(entry);
+    else if(action==='trash')await moveCardToTrash(entryId,row);
+  });
+  menu.querySelector('button')?.focus({preventScroll:true});
+}
+tbody.addEventListener('contextmenu',event=>{
+  const row=event.target.closest('tr[data-entry-id]');
+  if(!row)return;
+  event.preventDefault();event.stopPropagation();
+  openCardContextMenu(null,event.clientX,event.clientY,row);
 });
+document.addEventListener('keydown',event=>{
+  if(event.defaultPrevented||event.repeat||!(event.key==='ContextMenu'||(event.shiftKey&&event.key==='F10')))return;
+  const row=event.target.closest('#tbody tr[data-entry-id]');
+  const card=event.target.closest('.ig-card');
+  if(!row&&!card)return;
+  event.preventDefault();event.stopPropagation();
+  const r=(row||card).getBoundingClientRect();
+  openCardContextMenu(card,r.left+20,r.top+(row?18:42),row);
+},true);
+window.addEventListener('blur',closeCardContextMenu);
+window.addEventListener('scroll',closeCardContextMenu,true);
+window.addEventListener('resize',closeCardContextMenu);
+
 
 
 statCards.forEach(card=>{
@@ -944,7 +1030,7 @@ function renderView(rows){
   grid.innerHTML=rows.map(({i,g})=>{
     const title=esc(g.game),cover=coverKey(g);
     const hue=Array.from(g.game).reduce((a,c)=>(a*31+c.codePointAt(0))%6,0);
-    return `<article class="ig-card tone-${hue} ${g.favorite?"favorite-row":""}" data-index="${i}" tabindex="0" aria-label="${title}">
+    return `<article class="ig-card tone-${hue} ${g.favorite?"favorite-row":""}" data-index="${i}" data-entry-id="${Number(g.id)}" tabindex="0" aria-label="${title}">
       <div class="ig-art-wrap">
         <div class="ig-art" data-art="${cover||""}">
           <strong aria-hidden="true">${esc(Array.from(g.game)[0]?.toUpperCase())}</strong>
@@ -1003,7 +1089,9 @@ function selectCard(card){
 }
 async function copyCardTitle(g){
   try{
-    await navigator.clipboard.writeText(g.game);
+    if(window.igrotekaRuntime?.copyText){
+      if(await window.igrotekaRuntime.copyText(g.game)!==true)throw Error('Clipboard unavailable');
+    }else await navigator.clipboard.writeText(g.game);
     toastMsg(`«${g.game}» скопировано.`,"success");
   }catch{toastMsg("Не удалось скопировать название","error");}
 }
@@ -1020,7 +1108,7 @@ async function pasteGameCover(card,g){
     toastMsg("В буфере обмена нет изображения","info");
   }catch{toastMsg("Не удалось прочитать изображение. Выберите файл с ПК.","error");}
 }
-function openGameMenu(card,x,y,trigger=null){
+function openGameMenu(card,x,y,trigger){
   closeGameMenu();
   const g=games[+card.dataset.index];
   if(!g||(trigger&&!modesEditable))return;
@@ -1056,14 +1144,6 @@ function openGameMenu(card,x,y,trigger=null){
       if(modesEditable&&games.includes(g)&&key===coverKey(g)&&await changeMeta(g,{igCover:null}))
         await artInvoke("poster_remove",{key}).catch(()=>toastMsg("Файл остался в папке обложек","error"));
     },true);
-  }else{
-    action("Скопировать название",()=>copyCardTitle(g));
-    action("Переместить в корзину",async()=>{
-      if(await openConfirmDialog({title:"Переместить игру в корзину?",message:g.game,confirmLabel:"В корзину",danger:true})){
-        const index=games.indexOf(g);
-        if(index>=0)await deleteGameAtIndex(index);
-      }
-    },true);
   }
   document.body.append(menu);
   if(trigger){
@@ -1089,16 +1169,18 @@ grid.addEventListener("contextmenu",e=>{
   const card=e.target.closest(".ig-card");
   if(!card)return;
   e.preventDefault();e.stopPropagation();
-  openGameMenu(card,e.clientX,e.clientY);
+  openCardContextMenu(card,e.clientX,e.clientY);
 });
 document.addEventListener("pointerdown",e=>{
+  if(cardContextMenu?.contains(e.target))return;
+  closeCardContextMenu();
   if(grid.hidden||gameMenu?.contains(e.target))return;
   if(!coverTrigger?.contains(e.target))closeGameMenu();
   if(!e.target.closest(".ig-card,dialog,.modal-backdrop"))selectCard(null);
 },true);
 for(const event of ["resize","scroll","blur"])window.addEventListener(event,closeGameMenu);
 document.addEventListener("keydown",e=>{
-  if(grid.hidden||e.defaultPrevented||e.repeat||e.target.closest("input,textarea,select,[contenteditable]")||document.querySelector("dialog[open],.modal-backdrop.show,.igroteka-native-dialog-layer.open"))return;
+  if(cardContextMenu||grid.hidden||e.defaultPrevented||e.repeat||e.target.closest("input,textarea,select,[contenteditable]")||document.querySelector("dialog[open],.modal-backdrop.show,.igroteka-native-dialog-layer.open"))return;
   if(e.key==="Escape"){
     if(gameMenu)closeGameMenu();
     else{selectCard(null);if(grid.contains(document.activeElement))document.activeElement.blur();}
