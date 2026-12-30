@@ -29,7 +29,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22.x'
-      - name: Validate source and clean data
+      - name: Validate Fix03 source hashes and clean data
         run: |
           New-Item -ItemType Directory -Force data | Out-Null
           if(Test-Path data/igroteka.sqlite3){throw 'Working database in Git'}
