@@ -136,7 +136,7 @@ function scheduleSaveUI(){
 function loadUI(){try{const raw=db.getUISync();quickFilter="";if(!raw)return;const u=JSON.parse(raw)||{};gameMode=["solo","coop","multiplayer"].includes(u.gameMode)?u.gameMode:"all";
 gameView=u.gameView==="cards"?"cards":"table";
 quickFilter=[...selectableRatings,"favorite"].includes(u.quickFilter)?u.quickFilter:"";
-search.value=u.search||"";sort.value=[...sort.options].some(o=>o.value===u.sort)?u.sort:"game-asc"}catch(e){quickFilter="";console.warn("Не удалось восстановить настройки интерфейса:",e)}}
+search.value=u.search||"";sort.value=[...sort.options].some(o=>o.value===u.sort)?u.sort:"game-asc";sort.dispatchEvent(new Event('sort-restored'))}catch(e){quickFilter="";console.warn("Не удалось восстановить настройки интерфейса:",e)}}
 
 function positionToastStack(stack){
   if(!stack) return;
