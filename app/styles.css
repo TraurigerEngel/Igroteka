@@ -1362,14 +1362,11 @@ body.modal-open{
 /* v1.8.32 — reset animation is triggered by the post-release click event; slower timing. */
 .toolbar .resetFilters.reset-press:not(:disabled){animation:resetFilterButtonV832 .94s cubic-bezier(.22,.61,.36,1) both!important;}
 .toolbar .resetFilters.reset-press:not(:disabled)::after{animation:resetFilterRippleV832 .82s cubic-bezier(.22,.61,.36,1) .05s both!important;}
-.toolbar .resetFilters.reset-press:not(:disabled)>span{animation:resetFilterIconV832 .82s cubic-bezier(.22,.61,.36,1) both!important;}
+.toolbar .resetFilters.reset-press:not(:disabled)>span{animation:resetFilterIconPauseFixV100 .82s cubic-bezier(.22,.61,.36,1) both!important;}
 @keyframes resetFilterButtonV832{
-0%{transform:translateY(0) scale(1);filter:brightness(1);box-shadow:none}
-12%{transform:translateY(1px) scale(.965);filter:brightness(1.06);box-shadow:0 0 0 1px rgba(255,255,255,.10),0 0 12px rgba(255,255,255,.12)}
-30%{transform:translateY(0) scale(1.01);filter:brightness(1.12);box-shadow:0 0 0 3px rgba(255,255,255,.08),0 0 24px rgba(255,255,255,.20)}
-56%{transform:translateY(0) scale(1);filter:brightness(1.055);box-shadow:0 0 0 2px rgba(255,255,255,.05),0 0 18px rgba(255,255,255,.13)}
-80%{filter:brightness(1.018);box-shadow:0 0 0 1px rgba(255,255,255,.025),0 0 8px rgba(255,255,255,.06)}
-100%{transform:translateY(0) scale(1);filter:brightness(1);box-shadow:none}
+  0%,56%,100%{translate:0 0;scale:1}
+  12%{translate:0 1px;scale:.955}
+  30%{translate:0 0;scale:1.025}
 }
 @keyframes resetFilterRippleV832{
 0%{transform:translate(-50%,-50%) scale(.25);opacity:0;border-color:rgba(255,255,255,0)}
@@ -1377,12 +1374,12 @@ body.modal-open{
 50%{opacity:.26;border-color:rgba(255,255,255,.18)}
 100%{transform:translate(-50%,-50%) scale(2.8);opacity:0;border-color:rgba(255,255,255,0)}
 }
-@keyframes resetFilterIconV832{
-0%{transform:rotate(0deg) scale(1);filter:drop-shadow(0 0 0 rgba(255,255,255,0))}
-22%{transform:rotate(-55deg) scale(1.07);filter:drop-shadow(0 0 4px rgba(255,255,255,.22))}
-56%{transform:rotate(305deg) scale(1.13);filter:drop-shadow(0 0 7px rgba(255,255,255,.34))}
-84%{transform:rotate(355deg) scale(1.025);filter:drop-shadow(0 0 3px rgba(255,255,255,.14))}
-100%{transform:rotate(360deg) scale(1);filter:drop-shadow(0 0 0 rgba(255,255,255,0))}
+@keyframes resetFilterIconPauseFixV100{
+  0%{rotate:0deg;scale:1;filter:drop-shadow(0 0 0 rgba(255,255,255,0))}
+  22%{rotate:-55deg;scale:1.07;filter:drop-shadow(0 0 4px rgba(255,255,255,.22))}
+  56%{rotate:126deg;scale:1.13;filter:drop-shadow(0 0 7px rgba(255,255,255,.34))}
+  84%{rotate:275deg;scale:1.025;filter:drop-shadow(0 0 3px rgba(255,255,255,.14))}
+  100%{rotate:360deg;scale:1;filter:drop-shadow(0 0 0 rgba(255,255,255,0))}
 }
 
 /* v1.8.33 — pagination is a resettable UI state, so reset animation also plays when currentPage !== 1. */
@@ -2362,8 +2359,8 @@ tbody tr:hover td{background:rgba(21,22,25,.68)!important}
 #modal .add-entry-btn:hover{border-color:var(--add-modal-accent)!important;background:color-mix(in srgb,var(--add-modal-accent) 10%,#0c0d0f 90%)!important;color:color-mix(in srgb,var(--add-modal-accent) 46%,white 54%)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--add-modal-accent) 12%,transparent),0 0 15px color-mix(in srgb,var(--add-modal-accent) 20%,transparent)!important}
 #modal #cancelAdd{border-color:rgba(255,255,255,.18)!important;background:rgba(10,11,13,.68)!important;color:#c6c9cd!important;box-shadow:none!important}
 #modal #cancelAdd:hover{border-color:rgba(255,255,255,.38)!important;background:rgba(255,255,255,.07)!important;color:#fff!important}
-#modal #saveAdd{border-color:color-mix(in srgb,var(--add-modal-accent) 62%,#303236 38%)!important;background:color-mix(in srgb,var(--add-modal-accent) 10%,#0b0c0e 90%)!important;color:color-mix(in srgb,var(--add-modal-accent) 48%,white 52%)!important;box-shadow:none!important}
-#modal #saveAdd:hover:not(:disabled){border-color:var(--add-modal-accent)!important;background:color-mix(in srgb,var(--add-modal-accent) 17%,#0b0c0e 83%)!important;color:color-mix(in srgb,var(--add-modal-accent) 34%,white 66%)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--add-modal-accent) 16%,transparent),0 0 18px color-mix(in srgb,var(--add-modal-accent) 24%,transparent)!important}
+#modal #saveAdd{border-color:color-mix(in srgb,var(--add-modal-accent) 62%,#303236 38%)!important;background:color-mix(in srgb,var(--add-modal-accent) 18%,#0b0c0e 82%)!important;color:color-mix(in srgb,var(--add-modal-accent) 48%,white 52%)!important;box-shadow:none!important}
+#modal #saveAdd:hover:not(:disabled){border-color:var(--add-modal-accent)!important;background:color-mix(in srgb,var(--add-modal-accent) 25%,#0b0c0e 75%)!important;color:color-mix(in srgb,var(--add-modal-accent) 34%,white 66%)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--add-modal-accent) 16%,transparent),0 0 18px color-mix(in srgb,var(--add-modal-accent) 24%,transparent)!important}
 #modal #saveAdd:disabled{opacity:.48!important;filter:none!important;box-shadow:none!important}
 
 /* Confirmation dialog follows the same monochrome chrome; danger remains semantic red. */
@@ -2590,7 +2587,7 @@ tr.favorite-row,#gameGrid .ig-card.favorite-row{--entry-accent:var(--favorite)}
 #gameGrid .ig-card .ig-modes{display:flex;flex-wrap:wrap;justify-content:center}
 #gameGrid .ig-card .ig-modes button[data-tag]{flex:0 0 auto;min-width:50px;padding-inline:8px}
 #gameGrid .ig-card .ig-modes{align-items:center;justify-content:center;gap:6px;margin-top:auto}
-#modal .ig-modes button:enabled:last-child::after{content:"⌄";margin-left:5px}
+
 #modePicker{position:fixed;inset:auto;margin:0;padding:0;width:254px;max-width:94vw;max-height:92vh;overflow:auto;background:#101115;color:#efeff1;border:1px solid #393a42;border-radius:14px;box-shadow:0 12px 40px #000b}
 #modePicker::backdrop{background:#0002}
 #modePicker form{display:grid;gap:4px;padding:12px}
@@ -2617,7 +2614,7 @@ tr.favorite-row,#gameGrid .ig-card.favorite-row{--entry-accent:var(--favorite)}
 #modePicker button:focus-visible,#modePicker input:focus-visible{outline:2px solid var(--pick)}
 
 #gameGrid .ig-card{position:relative}
-#gameGrid .ig-card-name{margin-top:5px}
+#gameGrid .ig-card-name{margin-top:0}
 #gameGrid .ig-card .ig-modes:not(:has([data-tag])){display:contents!important}
 /* Cards: a single, stationary selection outline covers the full entry. */
 #gameGrid .ig-card{isolation:isolate;outline:none;transition:opacity .17s ease,filter .17s ease;user-select:none}
@@ -2692,4 +2689,132 @@ tr.favorite-row,#gameGrid .ig-card.favorite-row{--entry-accent:var(--favorite)}
 #modePicker.editing .game-fields select{cursor:pointer}
 :is(#gameGrid,#tbody) .ig-modes span[data-tag]{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:50px;height:28px;padding:0 8px;border-radius:7px;border:1px solid color-mix(in srgb,var(--entry-accent) 48%,#373840);background:color-mix(in srgb,var(--entry-accent) 9%,#101014);color:color-mix(in srgb,var(--entry-accent) 75%,white);font-size:13px;font-weight:500;pointer-events:none}
 #tbody .ig-modes span[data-tag]{height:25px;font-size:12px}
-#gameGrid .ig-score{position:absolute;bottom:10px;right:10px;box-sizing:border-box;z-index:3;display:grid;place-items:center;width:29px;height:29px;border:1px solid currentColor;border-radius:7px;background:#0c0c10de;font-size:13px;font-weight:700;pointer-events:none}
+#gameGrid .ig-score{position:absolute;bottom:10px;right:10px;box-sizing:border-box;z-index:3;display:grid;place-items:center;width:29px;height:29px;color:var(--entry-accent);border:1px solid color-mix(in srgb,currentColor 58%,#49434b);border-radius:8px;background:rgba(12,12,16,.87);font-size:13px;font-weight:700;pointer-events:none}
+
+/* Reset control: synchronized press, rotation, ripple and fade. */
+.toolbar #reset.resetFilters{
+  width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;
+  box-sizing:border-box!important;border-radius:10px!important;padding:0!important;
+  isolation:isolate;position:relative;
+}
+.toolbar #reset.resetFilters>span>svg{width:22px!important;height:22px!important;transform:scaleX(-1)!important}
+.toolbar #reset.resetFilters:focus-visible{outline:2px solid var(--active-filter-color)!important;outline-offset:2px}
+.toolbar #reset.resetFilters.reset-press:not(:disabled){
+  animation:resetFilterButtonV832 .82s cubic-bezier(.22,.61,.36,1) both!important;
+}
+.toolbar #reset.resetFilters.reset-press:not(:disabled)>span{
+  position:relative;z-index:1;transform-origin:center!important;
+  animation:resetFilterIconPauseFixV100 .82s linear both!important;
+}
+.toolbar #reset.resetFilters.reset-press:not(:disabled)::after{
+  z-index:0!important;animation:resetFilterRippleV832 .74s cubic-bezier(.22,.61,.36,1) .03s both!important;
+}
+.toolbar #reset.resetFilters:is(:disabled,.reset-fade-out){
+  border-color:rgba(255,255,255,.08)!important;background:rgba(255,255,255,.018)!important;
+  color:rgba(255,255,255,.48)!important;box-shadow:none!important;opacity:.65!important;filter:none!important;
+}
+
+/* Add and edit forms */
+#modal .unified-add-modal .entry-panel label>:is(input:not([type=checkbox]),select){grid-area:auto!important;order:1!important;align-self:stretch!important;transform:none!important}
+#modal .unified-add-modal .entry-panel:focus-within{box-shadow:none!important;border-color:#ffffff21!important}
+#modal .unified-add-modal .entry-panel .entry-star input{grid-area:auto!important}
+
+#modal .unified-add-modal,dialog:is(#modePicker.editing,#movieEdit){
+  box-sizing:border-box!important;width:min(584px,94vw)!important;max-width:94vw!important;
+  max-height:94vh!important;background:#101014!important;border:1px solid #ffffff24!important;border-radius:16px!important;
+  color:#eee!important;color-scheme:dark;box-shadow:0 20px 70px #000b!important;
+}
+#modal .unified-add-modal,dialog:is(#modePicker.editing,#movieEdit) form{padding:20px!important}
+#modal .unified-add-modal{display:flex!important;flex-direction:column;overflow:auto!important}
+#modal .unified-add-modal .modal-head{margin:0 0 14px!important;padding:0!important}
+#modal .unified-add-modal h2,dialog:is(#modePicker.editing,#movieEdit) :is(h2,strong){font-size:21px!important;line-height:28px!important;font-weight:650!important;margin:0!important}
+#modal #gameEntries{
+ display:flex!important;flex-direction:column;gap:12px!important;overflow-y:auto!important;min-height:0!important;
+ max-height:calc(94vh - 218px)!important;width:100%!important;padding:0!important;margin:0!important;
+}
+#modal #gameEntries .entry-panel:only-child{border:0!important;background:transparent!important;padding:0!important;border-radius:0!important}
+#modal .entry-panel:only-child :is(input,select):focus-visible{outline-offset:-1px!important}
+#modal #gameEntries .entry-panel{
+ position:relative!important;display:grid!important;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)!important;
+ grid-template-rows:none!important;grid-auto-rows:auto!important;gap:12px!important;flex:none!important;
+ border:1px solid #ffffff14!important;background:#0d0d11!important;border-radius:12px!important;
+ width:100%!important;min-width:0!important;height:auto!important;max-height:none!important;
+ padding:14px!important;box-sizing:border-box!important;
+}
+#modal #gameEntries .entry-panel.has-error{border-color:var(--dislike)!important}
+#modal .entry-panel .wide,#modal #gameEntries .entry-panel>[class$="-error"],#modal #gameEntries .entry-panel>.show{grid-column:1/-1!important;grid-row:auto!important}
+#modal .entry-panel>[aria-live]:empty{display:none!important}
+#modal #gameEntries .entry-panel>button{
+ position:absolute!important;right:10px!important;top:7px!important;grid-area:auto!important;z-index:4!important;display:grid!important;place-items:center!important;
+ width:28px!important;height:26px!important;min-height:0!important;line-height:1!important;
+ color:#aaa!important;font-size:20px!important;background:transparent!important;border:none!important;padding:0!important;cursor:pointer
+}
+#modal .entry-panel>button:hover{color:var(--dislike)!important}
+:is(#modal .entry-panel,#movieEdit form,#modePicker.editing .game-fields) :is(label,.mode-line){
+ min-width:0!important;display:grid!important;gap:6px!important;background:none!important;
+ padding:0!important;margin:0!important;color:#c5c5ce!important;font-size:13px!important;font-weight:500!important;line-height:18px!important;text-align:left!important;
+}
+:is(#modal .entry-panel,#movieEdit form,#modePicker.editing .game-fields) :is(input:not([type=checkbox]),select){
+ display:block!important;box-sizing:border-box!important;position:static!important;opacity:1!important;
+ width:100%!important;max-width:none!important;min-width:0!important;height:39px!important;
+ font:500 14px/normal Inter,"Segoe UI",sans-serif!important;padding:0 11px!important;
+ border:1px solid #393940!important;border-radius:8px!important;background:#19191f!important;color:#eee!important;
+}
+:is(#modal .entry-panel,#movieEdit form,#modePicker.editing .game-fields) select{
+ cursor:pointer!important;text-align:center!important;text-align-last:center!important;appearance:none!important;
+}
+:is(#modal .entry-panel,#movieEdit form,#modePicker.editing .game-fields) option{color:#eee;background:#19191f}
+:is(#modal .entry-panel,#movieEdit form,#modePicker.editing .game-fields) :is(input,select):focus-visible{outline:1px solid var(--form-tone)!important;outline-offset:1px}
+:is(#modal .entry-panel,#movieEdit form,#modePicker.editing .game-fields) select.status-field{color:var(--form-tone)!important;border-color:color-mix(in srgb,currentColor 48%,#393940)!important;background:color-mix(in srgb,currentColor 10%,#101014)!important}
+:is(#modal .entry-panel,#movieEdit form,#modePicker.editing .game-fields) .entry-star{
+ position:relative!important;align-self:end;width:39px!important;height:39px!important;display:grid!important;place-items:center;cursor:pointer;
+}
+:is(#modal .entry-panel,#movieEdit form,#modePicker.editing .game-fields) .entry-star:has(:disabled){display:none!important}
+:is(#modal .entry-panel,#movieEdit form,#modePicker.editing .game-fields) .entry-star>span{
+ display:grid;place-items:center;box-sizing:border-box;width:39px;height:39px;border-radius:8px;background:#19191f;border:1px solid #393940;font-size:22px;color:#ccc
+}
+.entry-star>span::before{content:"☆"}
+.entry-star>input:checked+span::before{content:"★"}
+:is(#modal .entry-panel,#movieEdit form,#modePicker.editing .game-fields) .entry-star>input:checked+span{color:var(--favorite);border-color:currentColor;background:#ffc94d12}
+:is(#modal .entry-panel,#movieEdit form,#modePicker.editing .game-fields) :is(.entry-star,.mode-pills label)>input[type=checkbox]{
+ display:block!important;position:absolute!important;inset:0!important;opacity:0!important;width:100%!important;height:100%!important;
+ cursor:pointer!important;margin:0!important;z-index:2;pointer-events:auto!important;
+}
+:is(.entry-star,.mode-pills label)>input:focus-visible+span{outline:2px solid var(--form-tone)}
+#modal .entry-panel .status-row,dialog:is(#modePicker.editing,#movieEdit) section{
+ grid-column:1/-1!important;display:grid!important;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)!important;gap:12px!important;align-items:end
+}
+#modal .entry-panel .status-row:has(.entry-star input:enabled),dialog:is(#modePicker.editing,#movieEdit) section:has(.entry-star input:enabled){grid-template-columns:minmax(0,calc((100% - 12px)*.59184)) minmax(0,1fr) 39px!important}
+#modal .unified-add-modal .add-entry-btn{
+ border-style:solid!important;
+ width:auto!important;min-width:0!important;max-width:none!important;align-self:flex-start!important;
+ margin:12px 0 0!important;display:inline-flex!important;justify-content:center!important;align-items:center!important;
+ gap:6px!important;height:35px!important;padding:0 12px!important;font-size:14px!important;white-space:nowrap
+}
+#modal .unified-add-modal .add-entry-btn::after,.mode-pills label::after{content:none!important}
+#modal .unified-add-modal .add-entry-btn svg{width:16px;height:16px}
+#modal .unified-add-modal .form-actions,dialog:is(#modePicker.editing,#movieEdit) footer{
+ display:flex!important;gap:9px!important;justify-content:flex-end!important;padding-top:14px!important;
+ border-top:1px solid #ffffff1c!important;margin:0!important
+}
+#modal .unified-add-modal .form-actions{margin-top:14px!important}
+#modal .unified-add-modal .form-actions button,dialog:is(#modePicker.editing,#movieEdit) footer button{
+ box-sizing:border-box!important;padding:0 15px!important;height:37px!important;min-height:37px!important;
+ font-size:14px!important;border-radius:8px!important;font-weight:500!important;cursor:pointer
+}
+dialog:is(#modePicker.editing,#movieEdit) form{display:grid!important;gap:14px!important}
+dialog:is(#modePicker.editing,#movieEdit) footer button[type=submit]{color:var(--form-tone)!important;border-color:currentColor!important;background:color-mix(in srgb,currentColor 18%,#101014)!important}
+:is(#modal .entry-panel,#movieEdit form,#modePicker.editing form){--form-tone:var(--planned)}
+:is(#modal .entry-panel,#movieEdit form,#modePicker.editing form):has(.status-field option:nth-child(1):checked){--form-tone:var(--like)}
+:is(#modal .entry-panel,#movieEdit form,#modePicker.editing form):has(.status-field option:nth-child(2):checked){--form-tone:var(--normal)}
+:is(#modal .entry-panel,#movieEdit form,#modePicker.editing form):has(.status-field option:nth-child(3):checked){--form-tone:var(--dislike)}
+:is(#modal .entry-panel,#movieEdit form,#modePicker.editing form):has(.status-field option:nth-child(4):checked){--form-tone:var(--progress)}
+:is(#modal .entry-panel,#movieEdit form,#modePicker.editing form):has(.status-field option:nth-child(5):checked){--form-tone:var(--planned)}
+:is(#modal .entry-panel,#movieEdit form,#modePicker.editing form):has(.entry-star input[type=checkbox]:checked){--form-tone:var(--favorite)}
+
+#modePicker.editing .game-fields{display:grid;gap:14px}
+:is(#modePicker.editing,#modal .entry-panel) .mode-pills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:8px}
+:is(#modePicker.editing,#modal .entry-panel) .mode-pills label{position:relative!important;cursor:pointer!important}
+:is(#modePicker.editing,#modal .entry-panel) .mode-pills span{width:100%;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:39px;padding:0 2px;border:1px solid #393940;color:#c5c5ce;background:#19191f;border-radius:8px;font-size:14px}
+:is(#modePicker.editing,#modal .entry-panel) .mode-pills label:hover span{border-color:var(--form-tone)}
+:is(#modePicker.editing,#modal .entry-panel) .mode-pills input:checked+span{color:var(--form-tone);background:color-mix(in srgb,var(--form-tone) 12%,#101014);border-color:var(--form-tone)}
