@@ -388,6 +388,7 @@ function render(){
     if(pageRows.length && previousIdentity===identityKey && previousRows.length===pageRows.length){
       pageRows.forEach(({g,i,name},index)=>{
         const tr=previousRows[index];
+        tr.dataset.entryId=String(g.id);
         tr.className=rowClassName(g,name);
         const input=tr.querySelector(".game-name");
         if(input){
@@ -413,7 +414,7 @@ function render(){
         const fragment=document.createDocumentFragment();
         for(const {g,i,name} of pageRows){
           const tr=document.createElement("tr");
-          tr.tabIndex=0;tr.dataset.entryId=String(g.id);
+          tr.dataset.entryId=String(g.id);
           tr.className=rowClassName(g,name);
           tr.innerHTML=`
         <td class="title"><div class="ig-name-line"><input class="game-name" data-i="${i}" data-k="game" value="${esc(g.game)}" readonly >${modeControls(i,modesOf(g))}</div></td>
@@ -542,7 +543,7 @@ function points(g){const n=g&&gameMeta(g).igScore10;return Number.isInteger(n)&&
 function pointStatus(n){return n>=7?"Понравилось":n>=5?"Нормально":"Не понравилось"}
 function gameStatus(g){
   const rating=g.favorite?"Избранное":g.rating||"Запланировано";
-  return `<div class="rating-center ${clsForRating(rating).replace("rating-","rating-dot-")}"><span class="rating-dot rating-dot-left" aria-hidden="true"></span><span class="game-status ${clsForRating(rating)}">${esc(rating)}${points(g)?" · "+points(g):""}</span><span class="rating-dot rating-dot-right" aria-hidden="true"></span></div>`;
+  return `<div class="rating-center ${clsForRating(rating).replace("rating-","rating-dot-")}"><span class="rating-dot rating-dot-left" aria-hidden="true"></span><span class="game-status ${clsForRating(rating)}" data-points="${points(g)||''}">${esc(rating)}</span><span class="rating-dot rating-dot-right" aria-hidden="true"></span></div>`;
 }
 
 tbody.addEventListener("mousedown",e=>{
@@ -676,7 +677,7 @@ function animateContextDelete(row,index){
 let cardContextMenu=null,cardContextBusy=false;
 function cardEntryById(id){return Number.isSafeInteger(id)&&id>0?games.find(g=>Number(g.id)===id):null;}
 function cardCopyLabel(entry){return entry.game;}
-async function moveCardToTrash(entryId,row=null){
+async function moveCardToTrash(entryId){
   if(cardContextBusy)return false;
   const item=cardEntryById(entryId);
   if(!item)return false;
@@ -690,11 +691,6 @@ async function moveCardToTrash(entryId,row=null){
     if(!accepted)return false;
     const currentIndex=games.findIndex(g=>Number(g.id)===entryId);
     if(currentIndex<0)return false;
-    if(row){
-      if(!row.isConnected||Number(row.dataset.entryId)!==entryId)return false;
-      animateContextDelete(row,currentIndex);
-      return true;
-    }
     return await deleteGameAtIndex(currentIndex);
   }finally{cardContextBusy=false;}
 }
@@ -702,15 +698,14 @@ function closeCardContextMenu(){
   cardContextMenu?.remove();
   cardContextMenu=null;
 }
-function openCardContextMenu(card,x,y,row=null){
-  const origin=row||card;
+function openCardContextMenu(card,x,y){
+  const origin=card;
   if(!origin?.isConnected||cardContextBusy||origin.dataset.deleting)return;
   const entryId=Number(origin.dataset.entryId);
   const entry=cardEntryById(entryId);
   if(!entry)return;
   closeCardContextMenu();closeGameMenu();
-  if(row)selectGameRow(row);
-  else selectCard(card);
+  selectCard(card);
   const menu=document.createElement('div');
   menu.className='library-context-menu';
   menu.setAttribute('role','menu');
@@ -744,15 +739,23 @@ function openCardContextMenu(card,x,y,row=null){
     if(!origin.isConnected||cardEntryById(entryId)!==entry)return;
     origin.focus({preventScroll:true});
     if(action==='copy')await copyCardTitle(entry);
-    else if(action==='trash')await moveCardToTrash(entryId,row);
+    else if(action==='trash')await moveCardToTrash(entryId);
   });
   menu.querySelector('button')?.focus({preventScroll:true});
 }
-tbody.addEventListener('contextmenu',event=>{
-  const row=event.target.closest('tr[data-entry-id]');
-  if(!row)return;
-  event.preventDefault();event.stopPropagation();
-  openCardContextMenu(null,event.clientX,event.clientY,row);
+document.addEventListener("contextmenu",e=>{
+  if(e.target.closest(".ig-modes"))return;
+  const row=e.target.closest("#tbody tr");
+  if(!row || !tbody.contains(row) || !row.querySelector(".game-name"))return;
+  e.preventDefault();
+  e.stopPropagation();
+  const active=document.activeElement;
+  if(active && active instanceof HTMLElement && active.closest("#tbody tr"))active.blur();
+  const selection=window.getSelection();
+  if(selection)selection.removeAllRanges();
+  const input=row.querySelector(".game-name");
+  const index=Number(input?.dataset.i);
+  if(Number.isInteger(index))animateContextDelete(row,index);
 });
 window.addEventListener('keydown',event=>{
   if(cardContextMenu){
@@ -761,13 +764,13 @@ window.addEventListener('keydown',event=>{
   }
   if(event.defaultPrevented||event.repeat||!(event.key==='ContextMenu'||(event.shiftKey&&event.key==='F10')))return;
   const target=event.target===document.body
-    ? [...document.querySelectorAll('#tbody tr[data-selected="1"],.ig-card.is-selected')].find(el=>el.getClientRects().length) : event.target;
-  const row=target?.closest('#tbody tr[data-entry-id]');
+    ? [...document.querySelectorAll('.ig-card.is-selected')].find(el=>el.getClientRects().length) : event.target;
+  if(target?.closest('#tbody tr')){event.preventDefault();return;}
   const card=target?.closest('.ig-card');
-  if(!row&&!card)return;
+  if(!card)return;
   event.preventDefault();event.stopPropagation();
-  const r=(row||card).getBoundingClientRect();
-  openCardContextMenu(card,r.left+20,r.top+(row?18:42),row);
+  const r=card.getBoundingClientRect();
+  openCardContextMenu(card,r.left+20,r.top+42);
 },true);
 window.addEventListener('blur',closeCardContextMenu);
 window.addEventListener('scroll',closeCardContextMenu,true);
