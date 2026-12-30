@@ -29,7 +29,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
        await page.setViewportSize({width:1920,height:1080});
        await page.evaluate(()=>{
          games[0].extra_json=JSON.stringify({igScore10:10,igModes:['solo','coop','multiplayer']});
-         games.push(...[['solo'],['coop','multiplayer'],[]].map((igModes,j)=>({id:12+j,game:'Я '+j,rating:['Не понравилось','Нормально','Запланировано'][j],extra_json:JSON.stringify({igModes})})));
+         games.push(...[['solo'],['coop','multiplayer'],[],['solo','multiplayer'],['solo','coop'],['coop'],['multiplayer']].map((igModes,j)=>({id:12+j,game:'Я '+j,rating:['Не понравилось','Нормально','Запланировано'][j%3],extra_json:JSON.stringify({igModes})})));
          filteredCache=sortedRowsCache=null;refreshDuplicateSet();render();
        });
        const subject=page.locator('#tbody tr[data-entry-id="11"]');
@@ -39,7 +39,24 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
        const before=await positions();
        await page.click('#modeEdit');
        assert.deepEqual(await positions(),before);
-       await page.screenshot({path:'forms/table-edit.png'});
+       for(const width of [1920,1040,820,680]){
+         await page.setViewportSize({width,height:1080});
+         const groups=await page.locator('#tbody .table-modes').evaluateAll(nodes=>nodes.map(node=>
+           [...node.querySelectorAll('[data-tag]')].map(tag=>{const r=tag.getBoundingClientRect();return [r.left,r.right]})
+         ));
+         assert.equal(groups.length,8);
+         const edge=groups.find(g=>g.length).at(-1)[1];
+         for(const group of groups){
+           if(!group.length)continue;
+           assert.ok(Math.abs(group.at(-1)[1]-edge)<1);
+           for(let j=1;j<group.length;j++){
+             if(width>700)assert.ok(Math.abs(group[j][0]-group[j-1][1]-(width>860?16:12))<1);
+             else assert.ok(Math.abs(group[j-1][1]-edge)<1);
+           }
+         }
+         if(width===1920)await page.screenshot({path:'forms/table-edit.png'});
+       }
+       await page.setViewportSize({width:1920,height:1080});
        await subject.locator('[data-tag=coop]').click();
        assert.equal(await page.evaluate(()=>copied.length),0);
        await pencil.click();
@@ -52,24 +69,40 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
      }
      await item.locator(ig?'.game-name':'.entry-name').click();
      assert.deepEqual(await page.evaluate(()=>copied.splice(0)),['Контекст']);
-     assert.equal(await item.locator('.title-score').innerText(),'10');
+     assert.equal(await item.locator('.rating-dot-left').innerText(),'');
+     assert.equal(await item.locator('.rating-dot-right').innerText(),'10');
      const checkScore=async value=>{
        await page.evaluate(value=>{
          games[0].score10=value;games[0].extra_json=JSON.stringify({igScore10:value});
          filteredCache=sortedRowsCache=null;render();
        },value);
        return item.evaluate(row=>{
-         const cell=row.querySelector('td.title'),score=cell.querySelector('.title-score');
-         return [score.textContent,getComputedStyle(cell,'::after').display==='none',
-           row.querySelector('input').getBoundingClientRect().left,row.querySelector('.rating-dot-right').getBoundingClientRect().left];
+         const cell=row.querySelector('td.title'),dots=row.querySelectorAll('.rating-center .rating-dot');
+         for(const dot of dots){
+           const ring=getComputedStyle(dot);
+           const bounds=dot.getBoundingClientRect(),cellBounds=dot.closest('td').getBoundingClientRect();
+           if(bounds.left<cellBounds.left-0.1||bounds.right>cellBounds.right+0.1)throw Error('Clipped marker');
+           if(dot.textContent){
+             if(ring.borderTopWidth!=='0px'||ring.backgroundColor!=='rgba(0, 0, 0, 0)'||ring.boxShadow!=='none'||ring.borderRadius!=='0px')throw Error('Unexpected score decoration');
+           }else if(parseFloat(ring.width)>8)throw Error('Unexpected circle');
+         }
+         return [dots[0].textContent,dots[1].textContent,getComputedStyle(cell,'::after').display,
+           dots[0].nextElementSibling.getBoundingClientRect().left,row.querySelector('input').getBoundingClientRect().left,dots[1].getBoundingClientRect().left+dots[1].getBoundingClientRect().width/2];
        });
      };
      const ten=await checkScore(10);
-     assert.deepEqual(ten.slice(0,2),['10',true]);
-     assert.deepEqual(await checkScore(null),['',false,...ten.slice(2)]);
-     assert.deepEqual(await checkScore(4),['4',true,...ten.slice(2)]);
+     assert.deepEqual(ten.slice(0,2),['','10']);
+     assert.notEqual(ten[2],'none');
+     assert.deepEqual(await checkScore(null),['','',...ten.slice(2)]);
+     assert.deepEqual(await checkScore(4),['','4',...ten.slice(2)]);
      await checkScore(10);
      await page.screenshot({path:'forms/table-score.png'});
+     for(const width of [820,1920]){
+       await page.setViewportSize({width,height:1080});
+       await checkScore(10);
+       await page.screenshot({path:'forms/score-'+width+'.png'});
+     }
+     await page.setViewportSize({width:1040,height:820});
      await item.click({button:'right'});
      assert.equal(await page.locator(menu).count(),0);
      await page.waitForFunction(()=>removed.length>0);
