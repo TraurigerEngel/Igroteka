@@ -25,6 +25,24 @@ const url=require('node:url').pathToFileURL(require('node:path').resolve('app/in
   await page.setViewportSize({width:1920,height:1080});
   await page.waitForSelector('#tbody tr');
   assert.equal(await page.textContent('#totalCount'),'1');
+  const colors=await page.evaluate(()=>{
+    const saved=games,view=gameView;
+    try{
+      gameView='cards';
+      games=['Избранное','Понравилось','Нормально','Не понравилось','Прохожу','Запланировано','Избранное'].map((rating,i)=>({game:'Test '+i,rating,favorite:rating==='Избранное',extra_json:JSON.stringify({igScore10:[8,8,6,3,8,8,null][i]})}));
+      renderView(games.map((g,i)=>({g,i})));
+      return [...grid.children].map(card=>{
+        const el=card.querySelector('.ig-score');
+        if(!el)return null;
+        const css=getComputedStyle(el),ref=document.createElement('span');
+        ref.style.color=css.color;ref.style.borderColor='color-mix(in srgb,currentColor 58%,#49434b)';
+        card.append(ref);
+        return [css.color,css.borderTopColor===getComputedStyle(ref).borderTopColor];
+      });
+    }finally{games=saved;gameView=view;render()}
+  });
+  console.log('Score colors',colors);
+  assert.deepEqual(colors,[...[ [255,201,77],[255,95,184],[175,169,189],[255,95,109],[169,112,255],[91,140,255] ].map(rgb=>['rgb('+rgb.join(', ')+')',true]),null]);
   await page.fill('#search','test');
   await page.click('#reset');
   await page.waitForFunction(()=>getComputedStyle(document.querySelector('#reset span')).animationName.includes('resetFilterIcon'));

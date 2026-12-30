@@ -2689,7 +2689,7 @@ tr.favorite-row,#gameGrid .ig-card.favorite-row{--entry-accent:var(--favorite)}
 #modePicker.editing .game-fields select{cursor:pointer}
 :is(#gameGrid,#tbody) .ig-modes span[data-tag]{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:50px;height:28px;padding:0 8px;border-radius:7px;border:1px solid color-mix(in srgb,var(--entry-accent) 48%,#373840);background:color-mix(in srgb,var(--entry-accent) 9%,#101014);color:color-mix(in srgb,var(--entry-accent) 75%,white);font-size:13px;font-weight:500;pointer-events:none}
 #tbody .ig-modes span[data-tag]{height:25px;font-size:12px}
-#gameGrid .ig-score{position:absolute;bottom:10px;right:10px;box-sizing:border-box;z-index:3;display:grid;place-items:center;width:29px;height:29px;border:1px solid currentColor;border-radius:7px;background:#0c0c10de;font-size:13px;font-weight:700;pointer-events:none}
+#gameGrid .ig-score{position:absolute;bottom:10px;right:10px;box-sizing:border-box;z-index:3;display:grid;place-items:center;width:29px;height:29px;color:var(--entry-accent);border:1px solid color-mix(in srgb,currentColor 58%,#49434b);border-radius:8px;background:rgba(12,12,16,.87);font-size:13px;font-weight:700;pointer-events:none}
 
 /* Reset control: synchronized press, rotation, ripple and fade. */
 .toolbar #reset.resetFilters{

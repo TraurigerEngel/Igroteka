@@ -66,7 +66,7 @@ jobs:
           sha256sum -c SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: Igroteka_Reset_Fix01
+          name: Igroteka_Score_Fix02
           path: Release/*/Igroteka.exe
           if-no-files-found: error
           retention-days: 14

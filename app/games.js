@@ -898,7 +898,7 @@ function renderView(rows){
           <strong aria-hidden="true">${esc(Array.from(g.game)[0]?.toUpperCase())}</strong>
         </div>
         ${gamePencil(i)}
-        ${points(g)?`<span class="ig-score" aria-label="Оценка ${points(g)} из 10" style="color:var(--${points(g)>=7?'like':points(g)>=5?'normal':'dislike'})">${points(g)}</span>`:""}
+        ${points(g)?`<span class="ig-score" aria-label="Оценка ${points(g)} из 10">${points(g)}</span>`:""}
         <button type="button" class="ig-cover-action" aria-haspopup="true" aria-expanded="false" ${modesEditable?"":"hidden"}>${cover?"Изменить":"Обложка"}</button>
         <button type="button" class="ig-star" data-fav="${i}" aria-pressed="${!!g.favorite}" aria-label="Избранное" ${!g.favorite&&(g.rating!=="Понравилось"||(points(g)>0&&points(g)<7))?"disabled":""}>${g.favorite?"★":"☆"}</button>
       </div>
