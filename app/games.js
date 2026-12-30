@@ -19,7 +19,7 @@ ${index>1?'<button type="button" class="game-entry-remove" aria-label="Удал�
   title.oninput=()=>validateAddRows(false);
   for(const input of row.querySelectorAll(".mode-pills input"))input.checked=input.value===gameMode;
   function focusRow(){
-    row.parentElement?.querySelector(".accent-row")?.classList.remove("accent-row");
+    row.parentElement?.querySelectorAll(".accent-row").forEach(el=>el.classList.remove("accent-row"));
     row.classList.add("accent-row");
     
   }
@@ -175,9 +175,7 @@ async function addGame(){
     gamesDirty=true;
     return;
   }
-  refreshDuplicateSet();
-  currentPage=1;
-  closeModal();
+  refreshDuplicateSet();filteredCache=sortedRowsCache=null; currentPage=1;closeModal();
   render();
   toastMsg(addedItems.length===1?`«${addedItems[0].game}» добавлена.`:`Добавлено игр: ${addedItems.length}.`);
 }
