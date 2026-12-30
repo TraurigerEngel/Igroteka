@@ -390,7 +390,6 @@ function render(){
         const tr=previousRows[index];
         tr.dataset.entryId=String(g.id);
         tr.className=rowClassName(g,name);
-        tr.querySelector(".title-score").textContent=points(g)||'';
         const input=tr.querySelector(".game-name");
         if(input){
           input.value=g.game;
@@ -418,7 +417,7 @@ function render(){
           tr.dataset.entryId=String(g.id);
           tr.className=rowClassName(g,name);
           tr.innerHTML=`
-        <td class="title"><span class="title-score">${points(g)||''}</span><input class="game-name" data-i="${i}" data-k="game" value="${esc(g.game)}" readonly></td>
+        <td class="title"><input class="game-name" data-i="${i}" data-k="game" value="${esc(g.game)}" readonly></td>
         <td class="modes-cell">${modeControls(i,modesOf(g))}</td>
         <td class="rating-cell">${gameStatus(g)}</td>
         <td><button type="button" class="favorite-btn ${g.favorite?"on":""}" data-fav="${i}" ${!g.favorite&&(g.rating!=="Понравилось"||(points(g)>0&&points(g)<7))?"disabled":""} aria-label="${g.favorite?"Убрать из избранного":"Добавить в избранное"}">${g.favorite?"★":"☆"}</button></td>`;
@@ -545,7 +544,7 @@ function points(g){const n=g&&gameMeta(g).igScore10;return Number.isInteger(n)&&
 function pointStatus(n){return n>=7?"Понравилось":n>=5?"Нормально":"Не понравилось"}
 function gameStatus(g){
   const rating=g.favorite?"Избранное":g.rating||"Запланировано";
-  return `<div class="rating-center ${clsForRating(rating).replace("rating-","rating-dot-")}"><span class="rating-dot rating-dot-left" aria-hidden="true"></span><span class="game-status ${clsForRating(rating)}">${esc(rating)}</span><span class="rating-dot rating-dot-right" aria-hidden="true"></span></div>`;
+  return `<div class="rating-center ${clsForRating(rating).replace("rating-","rating-dot-")}"><span class="rating-dot rating-dot-left">${points(g)||''}</span><span class="game-status ${clsForRating(rating)}">${esc(rating)}</span><span class="rating-dot rating-dot-right" aria-hidden="true">${points(g)||''}</span></div>`;
 }
 
 tbody.addEventListener("mousedown",e=>{
