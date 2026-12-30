@@ -24,7 +24,7 @@
 3. Распакуйте архив в постоянную папку и запустите **`Igroteka.exe`**.
 4. Не удаляйте каталог **`data`**, если вы уже добавили игры: там находится ваша рабочая библиотека.
 
-**Обновление с 1.1.x или 1.2.x.** Закройте приложение, сделайте резервную копию папки и замените только Igroteka.exe из архива [Igroteka_v1.3.1_Update.zip](https://github.com/TraurigerEngel/Igroteka/releases/download/v1.3.1/Igroteka_v1.3.1_Update.zip). Не заменяйте свою базу пустой.
+**Обновление с 1.1.x, 1.2.x или 1.3.0.** Закройте приложение, сделайте резервную копию папки и замените только Igroteka.exe из архива [Igroteka_v1.3.1_Update.zip](https://github.com/TraurigerEngel/Igroteka/releases/download/v1.3.1/Igroteka_v1.3.1_Update.zip). Не заменяйте свою базу пустой.
 
 ## Данные
 

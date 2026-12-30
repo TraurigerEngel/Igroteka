@@ -1,3 +1,4 @@
+param([switch]$SkipNpmCi)
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath $PSScriptRoot
@@ -53,8 +54,8 @@ $releaseName = 'Igroteka_Standalone_v1.3.1_Stable'
 $portable = Join-Path $PSScriptRoot ('Release\' + $releaseName)
 $artifacts = Join-Path $PSScriptRoot 'Artifacts'
 $artifactsStage = Join-Path $PSScriptRoot ('.release-artifacts-stage-' + [guid]::NewGuid().ToString('N'))
-$portableZip = Join-Path $artifactsStage ($releaseName + '_Portable.zip')
-$sourceZip = Join-Path $artifactsStage ($releaseName + '_Source.zip')
+$portableZip = Join-Path $artifactsStage 'Igroteka_v1.3.1_Clean_Portable.zip'
+$sourceZip = Join-Path $artifactsStage 'Igroteka_v1.3.1_Source.zip'
 $sourceStage = Join-Path $PSScriptRoot ('.release-source-stage-' + [guid]::NewGuid().ToString('N'))
 $verifyStage = Join-Path $PSScriptRoot ('.release-verify-stage-' + [guid]::NewGuid().ToString('N'))
 $sourceVerifyStage = Join-Path $PSScriptRoot ('.release-source-verify-stage-' + [guid]::NewGuid().ToString('N'))
@@ -63,7 +64,7 @@ if (Test-Path -LiteralPath $portable) { throw "Refusing to overwrite existing Re
 if (Test-Path -LiteralPath $artifacts) { throw 'Refusing to overwrite existing Artifacts; use a fresh source folder.' }
 Write-Host '=== IGROTEKA STANDALONE v1.3.1 Stable / FINAL RELEASE ===' -ForegroundColor Magenta
 
-& (Join-Path $PSScriptRoot 'BUILD-RELEASE.ps1')
+& (Join-Path $PSScriptRoot 'BUILD-RELEASE.ps1') -SkipNpmCi:$SkipNpmCi
 if ($LASTEXITCODE -ne 0) { throw "BUILD-RELEASE failed: $LASTEXITCODE" }
 
 New-Item -ItemType Directory -Force -Path $artifactsStage | Out-Null
@@ -72,20 +73,27 @@ New-ZipFromDirectory -SourceDir $portable -DestinationZip $portableZip
 
 Write-Host "`n[2/4] Packing clean source ZIP..." -ForegroundColor Cyan
 New-Item -ItemType Directory -Force -Path $sourceStage | Out-Null
-foreach ($dir in @('app','scripts','data','seed-data')) {
+foreach ($dir in @('app','scripts')) {
   Copy-Item -LiteralPath (Join-Path $PSScriptRoot $dir) -Destination (Join-Path $sourceStage $dir) -Recurse -Force
+}
+foreach ($dir in @('data','seed-data')) {
+  $dst = Join-Path $sourceStage $dir
+  New-Item -ItemType Directory -Path $dst | Out-Null
+  Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'seed-data/igroteka.sqlite3') -Destination $dst
 }
 $srcTauriStage = Join-Path $sourceStage 'src-tauri'
 New-Item -ItemType Directory -Force -Path $srcTauriStage | Out-Null
 foreach ($file in @('build.rs','Cargo.toml','Cargo.lock','tauri.conf.json','tauri.release.conf.json')) {
   Copy-Item -LiteralPath (Join-Path $PSScriptRoot ('src-tauri\' + $file)) -Destination (Join-Path $srcTauriStage $file) -Force
 }
-foreach ($dir in @('src','icons','gen')) {
+foreach ($dir in @('src','icons')) {
   $src = Join-Path $PSScriptRoot ('src-tauri\' + $dir)
   if (Test-Path -LiteralPath $src) { Copy-Item -LiteralPath $src -Destination (Join-Path $srcTauriStage $dir) -Recurse -Force }
 }
 
 $rootFiles = @(
+  'LICENSE','THIRD_PARTY_NOTICES.md','GITHUB_PRIVACY_RU.md','RELEASE_NOTES_v1.3.1_STABLE.md',
+  'INIT-DEMO-DATA.cmd','INIT-DEMO-DATA.ps1','.gitattributes',
   '.gitignore','package.json','package-lock.json',
   'BUILD-DEV.cmd','BUILD-DEV.ps1','BUILD-RELEASE.cmd','BUILD-RELEASE.ps1',
   'MAKE-FINAL-RELEASE.cmd','MAKE-FINAL-RELEASE.ps1',
@@ -110,9 +118,23 @@ node --no-warnings (Join-Path $sourceVerifyStage 'scripts\verify-standalone.js')
 if ($LASTEXITCODE -ne 0) { throw "re-extracted source verification failed: $LASTEXITCODE" }
 
 Write-Host "`n[4/4] Writing hashes and metadata..." -ForegroundColor Cyan
+$updateDir = Join-Path $verifyStage 'Update'
+New-Item -ItemType Directory -Path $updateDir | Out-Null
+Copy-Item -LiteralPath (Join-Path $portable 'Igroteka.exe') -Destination $updateDir
+$updateZip = Join-Path $artifactsStage 'Igroteka_v1.3.1_Update.zip'
+New-ZipFromDirectory -SourceDir $updateDir -DestinationZip $updateZip
+$check = Join-Path $verifyStage 'UpdateCheck'
+Expand-ZipToDirectory -ZipPath $updateZip -DestinationDir $check
+$exeHash = Get-Sha256Hex -Path (Join-Path $portable 'Igroteka.exe')
+if (@(Get-ChildItem -LiteralPath $check -Force).Count -ne 1) {throw 'Unexpected update contents'}
+foreach ($folder in @($verifyStage,$check)) {
+  if ((Get-Sha256Hex -Path (Join-Path $folder 'Igroteka.exe')) -ne $exeHash) {throw 'EXE mismatch'}
+}
+$updateHash = Get-Sha256Hex -Path $updateZip
 $portableHash = Get-Sha256Hex -Path $portableZip
 $sourceHash = Get-Sha256Hex -Path $sourceZip
 @(
+  "$updateHash  $([IO.Path]::GetFileName($updateZip))",
   "$portableHash  $([IO.Path]::GetFileName($portableZip))",
   "$sourceHash  $([IO.Path]::GetFileName($sourceZip))"
 ) | Set-Content -LiteralPath (Join-Path $artifactsStage 'SHA256SUMS.txt') -Encoding ASCII
@@ -123,6 +145,7 @@ $meta = [ordered]@{
   channel = 'Stable'
   release = 'v1.3.1 Stable'
   generated_at = (Get-Date).ToString('o')
+  update_sha256 = $updateHash
   portable_sha256 = $portableHash
   source_sha256 = $sourceHash
 }
@@ -134,9 +157,10 @@ foreach ($tmp in @($sourceStage,$verifyStage,$sourceVerifyStage)) {
 
 if (Test-Path -LiteralPath $artifacts) { throw 'Refusing to overwrite existing Artifacts.' }
 Move-Item -LiteralPath $artifactsStage -Destination $artifacts
-$portableZip = Join-Path $artifacts ($releaseName + '_Portable.zip')
-$sourceZip = Join-Path $artifacts ($releaseName + '_Source.zip')
+$portableZip = Join-Path $artifacts 'Igroteka_v1.3.1_Clean_Portable.zip'
+$sourceZip = Join-Path $artifacts 'Igroteka_v1.3.1_Source.zip'
 Write-Host "`n=== FINAL RELEASE READY ===" -ForegroundColor Green
+Write-Host "Update ZIP: $(Join-Path $artifacts 'Igroteka_v1.3.1_Update.zip')"
 Write-Host "Portable ZIP: $portableZip"
 Write-Host "Source ZIP:   $sourceZip"
 Write-Host "SHA256SUMS:   $(Join-Path $artifacts 'SHA256SUMS.txt')"

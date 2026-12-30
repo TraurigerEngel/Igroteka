@@ -12,6 +12,5 @@ The personal data/igroteka.sqlite3 is NOT tracked by Git.
 6. Before publishing Release, check particle edge wraps and persistence.
 7. Only after verification, run MAKE-FINAL-RELEASE.cmd.
 
-The built EXE from the original Portable archive has NOT been modified.
 GitHub sources use installed Windows Inter font / fallback rather than bundled font files.
 README.md and GITHUB_PRIVACY_RU.md provide the complete instructions.

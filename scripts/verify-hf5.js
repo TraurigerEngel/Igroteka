@@ -33,7 +33,7 @@ const expected = {
   "src-tauri/src/storage.rs": "39f187ffc369c87b4827289f29d79d35879ed38c1ec93360c982edc0dd5b2a0b"
 };
 for (const [rel, hash] of Object.entries(expected)) {
-  assert.equal(sha(rel),hash,`v1.1 freeze violation: ${rel}`);
+  assert.equal(sha(rel),hash,`Igroteka freeze violation: ${rel}`);
 }
 const configs = {
   "src-tauri/tauri.conf.json": {
@@ -122,9 +122,9 @@ const configs = {
 };
 for (const [rel, baseline] of Object.entries(configs)) {
   const conf = JSON.parse(fs.readFileSync(path.join(root,rel),'utf8'));
-  assert.equal(conf.version,'1.3.1',`v1.1 Tauri version mismatch: ${rel}`);
+  assert.equal(conf.version,'1.3.1',`Igroteka Tauri version mismatch: ${rel}`);
   const withoutVersion = {...conf,version:baseline.version};
-  assert.deepEqual(withoutVersion,baseline,`v1.1 rejected native config/geometry change: ${rel}`);
+  assert.deepEqual(withoutVersion,baseline,`Igroteka rejected native config/geometry change: ${rel}`);
 }
 assert.ok(!fs.existsSync(path.join(root,'PREVIEW-ONLY.txt')),'Preview marker must not exist in Preview release source');
 assert.ok(!fs.existsSync(path.join(root,'BUILD-PREVIEW.ps1')),'Preview build script must not exist in Preview release source');

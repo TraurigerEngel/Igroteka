@@ -20,3 +20,5 @@ Artifacts/
 .env.*
 !.env.example
 /data/covers/
+/src-tauri/gen/schemas/
+/.stable-release-*/
