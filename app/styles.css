@@ -2922,3 +2922,11 @@ dialog:is(#modePicker.editing,#movieEdit) footer button[type=submit]{color:var(-
 .toolbar #search:placeholder-shown + #searchClear{display:none!important}
 .toolbar #searchClear:is(:hover,:focus-visible){color:var(--active-filter-color,var(--total))!important;background:#ffffff0d!important}
 .toolbar #searchClear:focus-visible{outline:1px solid currentColor!important}
+
+/* Match neutral library tabs without touching selected filters or card badges. */
+.ig-viewbar button[aria-pressed=false]{
+  background:rgba(10,11,13,.65);border-color:#2a2c2f;color:#c5c7ca;box-shadow:none;
+  padding-inline:12px;
+}
+#viewTabs button[aria-pressed=false]{border-radius:8px}
+#modeEdit[aria-pressed=false]{padding-inline:8px}

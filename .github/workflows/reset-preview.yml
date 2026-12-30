@@ -1,4 +1,4 @@
-name: Inter preview
+name: Appearance preview
 on:
   push:
     branches: [preview/reset-button]
@@ -75,7 +75,7 @@ jobs:
           sha256sum -c SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: Igroteka_Inter_Fix08b
+          name: Igroteka_Style_Fix08c
           path: Release/*/Igroteka.exe
           if-no-files-found: error
           retention-days: 14
