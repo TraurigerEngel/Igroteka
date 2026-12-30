@@ -219,14 +219,14 @@ function filtered(){
 }
 let tableRenderCacheKey="";
 let viewAnchor = null;
-function pageForView(oldSize, newSize){
+function firstVisibleIndex(oldSize){
   const rows=filtered();
   const start=(currentPage-1)*oldSize;
   if(!viewAnchor || viewAnchor.index<start || viewAnchor.index>=start+oldSize ||
      rows[viewAnchor.index]?.g!==viewAnchor.record){
     viewAnchor={index:start,record:rows[start]?.g};
   }
-  return Math.floor(viewAnchor.index/newSize)+1;
+  return viewAnchor.index;
 }
 function editPageNumber(button){
   const total=Number(button.dataset.total);
@@ -238,6 +238,7 @@ function editPageNumber(button){
   input.value=String(currentPage);
   input.setAttribute('aria-label','Номер страницы от 1 до '+total);
   const cancel=()=>{
+    input.removeEventListener('blur',cancel);
     if(input.isConnected)input.replaceWith(button);
   };
   input.addEventListener('blur',cancel);
@@ -262,7 +263,7 @@ function editPageNumber(button){
       input.select();
       return;
     }
-    cancel();
+    input.removeEventListener('blur',cancel);
     goToPage(page);
     pagination.querySelector('.pageIndicator')?.focus({preventScroll:true});
   });
@@ -863,7 +864,9 @@ $("modeTabs").onclick=e=>{
 $("viewTabs").onclick=e=>{
   const button=e.target.closest("[data-view]");
   if(!button||gameView===button.dataset.view)return;
-  currentPage=pageForView(gameView==="cards"?CARD_PAGE_SIZE:PAGE_SIZE,button.dataset.view==="cards"?CARD_PAGE_SIZE:PAGE_SIZE);
+  const firstVisible=firstVisibleIndex(gameView==="cards"?CARD_PAGE_SIZE:PAGE_SIZE);
+  const newPageSize=button.dataset.view==="cards"?CARD_PAGE_SIZE:PAGE_SIZE;
+  currentPage=Math.floor(firstVisible/newPageSize)+1;
   gameView=button.dataset.view;
   saveUI();render();
 };

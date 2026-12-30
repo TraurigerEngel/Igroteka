@@ -9,7 +9,7 @@ const expected = {
   "src-tauri/src/posters.rs": "fe3506adbaa9453991419515963b347e1975038a98b2462e0ffbd25ad1f516a0",
   "app/core.js": "7e72fffd57c19b251efac5b728ae4dfbb44799a75c643907c7ad3156a4417be2",
   "app/favicon.ico": "5ebb4ded9afce831918599f03bb6a4e59a5bb221d0974aa60122a748757dfd1f",
-  "app/games.js": "ebfcb243b59c41cd408a97bbfaad4836c22079aee46eae33b5f97c771c7d21e2",
+  "app/games.js": "02d2c05df8f4a32c0648126a15da9efda63436dbf974199961af2f4b5808bccc",
   "app/index.html": "5807ea4b656ce8600571f8609cab68db21b2016b16da0874557afc5610c8d9ac",
   "app/runtime.js": "c378a810678fe460a2a96ace27d072add1ee4eb94b6ad78c7dfbda12c5036281",
   "app/shared/browser-guard.js": "29af1be55af2623f956e7fbf65bcb3d20e541f4cc1749564a5a2c87310dc157f",
