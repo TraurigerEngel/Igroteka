@@ -2614,7 +2614,7 @@ tr.favorite-row,#gameGrid .ig-card.favorite-row{--entry-accent:var(--favorite)}
 #modePicker button:focus-visible,#modePicker input:focus-visible{outline:2px solid var(--pick)}
 
 #gameGrid .ig-card{position:relative}
-#gameGrid .ig-card-name{margin-top:5px}
+#gameGrid .ig-card-name{margin-top:0}
 #gameGrid .ig-card .ig-modes:not(:has([data-tag])){display:contents!important}
 /* Cards: a single, stationary selection outline covers the full entry. */
 #gameGrid .ig-card{isolation:isolate;outline:none;transition:opacity .17s ease,filter .17s ease;user-select:none}
@@ -2711,7 +2711,7 @@ tr.favorite-row,#gameGrid .ig-card.favorite-row{--entry-accent:var(--favorite)}
 }
 .toolbar #reset.resetFilters:is(:disabled,.reset-fade-out){
   border-color:rgba(255,255,255,.08)!important;background:rgba(255,255,255,.018)!important;
-  color:rgba(255,255,255,.38)!important;box-shadow:none!important;opacity:.42!important;filter:none!important;
+  color:rgba(255,255,255,.48)!important;box-shadow:none!important;opacity:.65!important;filter:none!important;
 }
 
 /* Add and edit forms */
@@ -2732,7 +2732,8 @@ tr.favorite-row,#gameGrid .ig-card.favorite-row{--entry-accent:var(--favorite)}
  display:flex!important;flex-direction:column;gap:12px!important;overflow-y:auto!important;min-height:0!important;
  max-height:calc(94vh - 218px)!important;width:100%!important;padding:0!important;margin:0!important;
 }
-#modal #gameEntries .entry-panel:only-child{border-color:transparent!important;background:transparent!important}
+#modal #gameEntries .entry-panel:only-child{border:0!important;background:transparent!important;padding:0!important;border-radius:0!important}
+#modal .entry-panel:only-child :is(input,select):focus-visible{outline-offset:-1px!important}
 #modal #gameEntries .entry-panel{
  position:relative!important;display:grid!important;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)!important;
  grid-template-rows:none!important;grid-auto-rows:auto!important;gap:12px!important;flex:none!important;
@@ -2814,6 +2815,6 @@ dialog:is(#modePicker.editing,#movieEdit) footer button[type=submit]{color:var(-
 #modePicker.editing .game-fields{display:grid;gap:14px}
 :is(#modePicker.editing,#modal .entry-panel) .mode-pills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:8px}
 :is(#modePicker.editing,#modal .entry-panel) .mode-pills label{position:relative!important;cursor:pointer!important}
-:is(#modePicker.editing,#modal .entry-panel) .mode-pills span{width:100%;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:34px;padding:0 2px;border:1px solid #393940;color:#c5c5ce;background:#19191f;border-radius:8px;font-size:14px}
+:is(#modePicker.editing,#modal .entry-panel) .mode-pills span{width:100%;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:39px;padding:0 2px;border:1px solid #393940;color:#c5c5ce;background:#19191f;border-radius:8px;font-size:14px}
 :is(#modePicker.editing,#modal .entry-panel) .mode-pills label:hover span{border-color:var(--form-tone)}
 :is(#modePicker.editing,#modal .entry-panel) .mode-pills input:checked+span{color:var(--form-tone);background:color-mix(in srgb,var(--form-tone) 12%,#101014);border-color:var(--form-tone)}
