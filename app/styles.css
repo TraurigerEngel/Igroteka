@@ -1846,7 +1846,7 @@ tr.rating-favorite .favorite-btn{color:var(--favorite)!important;}
 .rating-cell .rating-center .rating-dot-right{grid-column:3!important;}
 /* v1.8.94 — add a little breathing room between the centered rating group and the favorite star. */
 .favorite-col{width:64px!important;}
-.table-wrap tbody td:nth-child(3){padding-left:16px!important;padding-right:16px!important;}
+
 /* legacy v1.8.95/v1.8.96 zoom removed: interface now uses explicit CSS sizing. */
 /* v1.8.96 — unified add-game row: favorite is selectable only through the star,
    remains hidden from the dropdown, and the rating field uses symmetric dots. */
@@ -2186,8 +2186,8 @@ body{background:transparent!important;background-color:transparent!important;col
   backdrop-filter:none!important;
   -webkit-backdrop-filter:none!important;
 }
-tbody td{border-bottom-color:rgba(255,255,255,.075)!important}
-tbody tr:hover td{background:rgba(21,22,25,.68)!important}
+tbody td{border-bottom-color:#202123!important}
+tbody tr:hover td{background:#151619!important}
 .title input{color:#f4f4f4!important}
 .title input:focus{background:rgba(21,22,25,.74)!important}
 .empty-results{background:rgba(12,13,15,.68)!important;border-color:rgba(255,255,255,.11)!important;color:#a2a5aa!important}
@@ -2658,7 +2658,7 @@ tr.favorite-row,#gameGrid .ig-card.favorite-row{--entry-accent:var(--favorite)}
 .table-wrap col.favorite-col{width:58px!important}
 .table-wrap tbody td.rating-cell{padding-inline:4px!important}
 .table-wrap tbody td:last-child{padding-inline:8px!important}
-#tbody .rating-center{display:flex!important;gap:7px!important}
+#tbody .rating-center{display:flex!important;gap:8px!important}
 #tbody .rating-cell .game-status{flex:0 0 var(--status-width);font-size:15px;font-weight:600;line-height:38px;text-align:center}
 #tbody .game-name[readonly]{cursor:pointer}
 @media(max-width:1050px){
@@ -2978,3 +2978,35 @@ body .library-context-menu button.danger:is(:hover,:focus-visible){background:#3
 #tbody .rating-planned .title-score{color:var(--planned)}
 #tbody .rating-in-progress .title-score{color:var(--progress)}
 #tbody :is(.rating-favorite,.favorite-row) .title-score{color:var(--favorite)}
+
+/* Table metadata follows the film library; reserve the pencil slot in both modes. */
+.table-wrap table{--pencil-inset:5px;--modes-width:294px}
+.table-wrap col.modes-col{width:var(--modes-width)}
+#tbody td.modes-cell{padding-inline:0;color:var(--entry-accent)}
+#tbody .table-modes{
+  display:grid;grid-template-columns:1fr 1fr 2fr;align-items:center;
+  text-align:center;padding-right:46px;font-size:15px;font-weight:600;line-height:1.2;
+}
+.table-modes [data-tag=solo]{grid-column:1}
+.table-modes [data-tag=coop]{grid-column:2}
+.table-modes [data-tag=multiplayer]{grid-column:3}
+#tbody .edit-game:not([hidden]){
+  position:absolute;right:var(--pencil-inset);top:calc(50% - 15px);z-index:5;
+  display:grid;place-items:center;width:30px;height:30px;padding:0;
+  color:inherit;background:#101014ea;border:1px solid color-mix(in srgb,currentColor 60%,#22222b);
+  border-radius:8px;cursor:pointer;transition:box-shadow .16s,background-color .16s,border-color .16s;
+}
+#tbody .edit-game:is(:hover,:focus-visible){
+  border-color:currentColor;background-color:color-mix(in srgb,currentColor 14%,#101014);
+  box-shadow:0 0 11px color-mix(in srgb,currentColor 35%,transparent)
+}
+#tbody .game-name{text-overflow:ellipsis}
+@media(max-width:1050px){.table-wrap table{--pencil-inset:8px;--modes-width:280px}}
+@media(max-width:860px){
+  .table-wrap table{--pencil-inset:10px;--modes-width:260px}
+  #tbody .table-modes{font-size:14px}
+}
+@media(max-width:700px){
+  .table-wrap table{--modes-width:160px}
+  #tbody .table-modes{display:flex;flex-direction:column;align-items:center;font-size:13px}
+}

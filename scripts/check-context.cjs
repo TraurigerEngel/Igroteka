@@ -25,6 +25,31 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
    await page.click(view);
    const item=page.locator(view===table?'#tbody tr':ig?'.ig-card':'.kinoteka-film-card').first();
    if(view===table){
+     if(ig){
+       await page.setViewportSize({width:1920,height:1080});
+       await page.evaluate(()=>{
+         games[0].extra_json=JSON.stringify({igScore10:10,igModes:['solo','coop','multiplayer']});
+         games.push(...[['solo'],['coop','multiplayer'],[]].map((igModes,j)=>({id:12+j,game:'Я '+j,rating:['Не понравилось','Нормально','Запланировано'][j],extra_json:JSON.stringify({igModes})})));
+         filteredCache=sortedRowsCache=null;refreshDuplicateSet();render();
+       });
+       const subject=page.locator('#tbody tr[data-entry-id="11"]');
+       const pencil=subject.locator('.edit-game');
+       assert.equal(await pencil.isVisible(),false);
+       const positions=()=>subject.evaluate(row=>['.game-name','[data-tag=solo]','.rating-dot-left','.favorite-btn'].map(sel=>row.querySelector(sel).getBoundingClientRect().x));
+       const before=await positions();
+       await page.click('#modeEdit');
+       assert.deepEqual(await positions(),before);
+       await page.screenshot({path:'forms/table-edit.png'});
+       await subject.locator('[data-tag=coop]').click();
+       assert.equal(await page.evaluate(()=>copied.length),0);
+       await pencil.click();
+       await page.waitForSelector('#modePicker[open]');
+       await page.keyboard.press('Escape');
+       await page.click('#modeEdit');
+       assert.equal(await pencil.isVisible(),false);
+       await page.evaluate(()=>{games=games.filter(g=>g.id===11);filteredCache=sortedRowsCache=null;refreshDuplicateSet();render()});
+       await page.setViewportSize({width:1040,height:820});
+     }
      await item.locator(ig?'.game-name':'.entry-name').click();
      assert.deepEqual(await page.evaluate(()=>copied.splice(0)),['Контекст']);
      assert.equal(await item.locator('.title-score').innerText(),'10');

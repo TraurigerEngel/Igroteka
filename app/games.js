@@ -397,7 +397,7 @@ function render(){
           input.removeAttribute("title");
         }
         tr.querySelector(".rating-center").outerHTML=gameStatus(g);
-        tr.querySelector(".ig-modes").outerHTML=modeControls(i,modesOf(g));
+        tr.querySelector(".table-modes").outerHTML=modeControls(i,modesOf(g));
         const fav=tr.querySelector(".favorite-btn");
         if(fav){
           fav.classList.toggle("on",Boolean(g.favorite));
@@ -410,7 +410,7 @@ function render(){
     }else{
       tbody.innerHTML="";
       if(!pageRows.length){
-        tbody.innerHTML='<tr><td colspan="3" class="empty">Ничего не найдено</td></tr>';
+        tbody.innerHTML='<tr><td colspan="4" class="empty">Ничего не найдено</td></tr>';
       }else{
         const fragment=document.createDocumentFragment();
         for(const {g,i,name} of pageRows){
@@ -418,7 +418,8 @@ function render(){
           tr.dataset.entryId=String(g.id);
           tr.className=rowClassName(g,name);
           tr.innerHTML=`
-        <td class="title"><span class="title-score">${points(g)||''}</span><div class="ig-name-line"><input class="game-name" data-i="${i}" data-k="game" value="${esc(g.game)}" readonly >${modeControls(i,modesOf(g))}</div></td>
+        <td class="title"><span class="title-score">${points(g)||''}</span><input class="game-name" data-i="${i}" data-k="game" value="${esc(g.game)}" readonly></td>
+        <td class="modes-cell">${modeControls(i,modesOf(g))}</td>
         <td class="rating-cell">${gameStatus(g)}</td>
         <td><button type="button" class="favorite-btn ${g.favorite?"on":""}" data-fav="${i}" ${!g.favorite&&(g.rating!=="Понравилось"||(points(g)>0&&points(g)<7))?"disabled":""} aria-label="${g.favorite?"Убрать из избранного":"Добавить в избранное"}">${g.favorite?"★":"☆"}</button></td>`;
           fragment.appendChild(tr);
@@ -493,7 +494,7 @@ function render(){
 
 function triggerRowShine(row){
   if(!row || !tbody.contains(row) || !tableWrap)return;
-  tableWrap.querySelectorAll(".row-shine-layer").forEach(node=>node.remove());
+  tableWrap.querySelectorAll(".row-shine-js-layer").forEach(node=>node.remove());
   const rowRect=row.getBoundingClientRect();
   const wrapRect=tableWrap.getBoundingClientRect();
   const layer=document.createElement("div");
@@ -548,12 +549,10 @@ function gameStatus(g){
 }
 
 tbody.addEventListener("mousedown",e=>{
-  if(e.button===2&&e.target.closest(".game-name"))e.preventDefault();
-  if(e.button!==0)return;
+  if(e.button!==0 && e.button!==2)return;
   const row=e.target.closest("tr");
   const nameInput=e.target.closest(".game-name");
   if(row && tbody.contains(row) && nameInput && tbody.contains(nameInput)){
-    triggerRowShine(row);
     e.preventDefault();
     nameInput.blur();
     const selection=window.getSelection();
@@ -573,7 +572,7 @@ async function copyGameNameFromRow(row){
   const text=String(nameInput.value||"");
   try{
     if(typeof window.igrotekaRuntime?.copyText === "function") {
-      const copied=window.igrotekaRuntime.copyText(text);
+      const copied=await window.igrotekaRuntime.copyText(text);
       if(copied!==true)throw new Error("native clipboard write failed");
     } else if(navigator.clipboard?.writeText) await navigator.clipboard.writeText(text);
     else {
@@ -588,6 +587,7 @@ async function copyGameNameFromRow(row){
     const selection=window.getSelection();
     if(selection)selection.removeAllRanges();
     selectGameRow(row);
+    triggerRowShine(row);
     toastMsg(`«${text}» скопировано.`,"info");
     return true;
   }catch(err){
@@ -602,17 +602,9 @@ async function copyGameNameFromRow(row){
 tbody.addEventListener("click",async e=>{
   const row=e.target.closest("tr");
   if(!row || !tbody.contains(row))return;
-  const nameInput=e.target.closest(".game-name");
-  if(nameInput){
-    e.preventDefault();
-    e.stopPropagation();
-    await copyGameNameFromRow(row);
-    return;
-  }
-  if(e.target.closest("button,select,textarea,a,.ig-modes,.rating-cell,td:last-child"))return;
+  if(!e.target.closest("td.title") || e.target.closest("button,select,textarea,a"))return;
   e.preventDefault();
   e.stopPropagation();
-  selectGameRow(row);
   await copyGameNameFromRow(row);
 });
 
@@ -745,7 +737,6 @@ function openCardContextMenu(card,x,y){
   menu.querySelector('button')?.focus({preventScroll:true});
 }
 document.addEventListener("contextmenu",e=>{
-  if(e.target.closest(".ig-modes"))return;
   const row=e.target.closest("#tbody tr");
   if(!row || !tbody.contains(row) || !row.querySelector(".game-name"))return;
   e.preventDefault();
@@ -826,7 +817,6 @@ function inMode(g){return gameMode==="all"||modesOf(g).includes(gameMode);}
 // This permission belongs to the current window only. New games stay editable.
 const modeEdit=$("modeEdit");
 let modesEditable=false;
-const lockedHint="Чтобы изменить игру, нажмите «Правка» рядом с фильтром «Мультиплеер»";
 function syncEditLock(){
   for(const el of document.querySelectorAll("#tbody .favorite-btn,#gameGrid .ig-star"))el.inert=!modesEditable;
   for(const el of grid.querySelectorAll(".ig-cover-action,.edit-game"))el.hidden=!modesEditable;
@@ -838,23 +828,18 @@ modeEdit.addEventListener("click",()=>{
   modeEdit.setAttribute("aria-pressed",String(modesEditable));
   modeEdit.querySelector("span").textContent=modesEditable?"Готово":"Правка";
   modeEdit.title=modesEditable?"Завершить редактирование игр":"Включить редактирование игр";
-  for(const group of document.querySelectorAll("#tbody .ig-modes")){
-    group.title=modesEditable?"Изменить режимы":lockedHint;
-    group.querySelector(".edit-game").hidden=!modesEditable;
-  }
+  for(const button of tbody.querySelectorAll(".edit-game"))button.hidden=!modesEditable;
 });
-function gamePencil(i){
+function gamePencil(i,table=false){
   const locked=!modesEditable;
   return `<button type="button" class="edit-game" aria-haspopup="dialog" data-index="${i}" ${locked?"hidden":""} title="Редактировать" aria-label="Редактировать — ${esc(games[i].game)}">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 4 4M4 16 17 3a2.83 2.83 0 0 1 4 4L8 20l-5 1Z"/></svg></button>`;
+    ${table?`<svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><path d="m4 16 13-13 4 4-13 13-5 1zM14 6l4 4"/></svg>`:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 4 4M4 16 17 3a2.83 2.83 0 0 1 4 4L8 20l-5 1Z"/></svg>`}</button>`;
 }
 function modeControls(i,selected,card=false){
-  const locked=i!==-1&&!modesEditable;
   const labels=modes.filter(m=>selected.includes(m));
-  const buttons=labels.map(m=>`<span data-tag="${m}">${modeNames[m]}</span>`).join("");
-  if(card&&!labels.length)return "";
-  const pencil=i===-1||card?"":gamePencil(i);
-  return `<span class="ig-modes" role="group" aria-label="Режимы игры" title="${locked&&!card?lockedHint:""}">${buttons}${pencil}</span>`;
+  const tags=labels.map(m=>`<span data-tag="${m}">${modeNames[m]}</span>`).join("");
+  if(card)return labels.length?`<span class="ig-modes" role="group" aria-label="Режимы игры">${tags}</span>`:"";
+  return `<span class="table-modes" role="group" aria-label="Режимы игры">${tags}${gamePencil(i,true)}</span>`;
 }
 const picker=document.createElement("dialog");
 picker.id="modePicker";
@@ -876,7 +861,7 @@ window.addEventListener("keydown",e=>{
 },true);
 function openModes(button){
   if(picker.open||button.disabled||editingMeta)return;
-  const group=button.closest(".ig-modes,.ig-card");
+  const group=button.closest(".table-modes,.ig-card");
   const i=Number(button.dataset.index);
   const g=games[i];
   if(!modesEditable||!g)return;
