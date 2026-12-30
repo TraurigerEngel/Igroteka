@@ -14,7 +14,9 @@
         "decorations": false,
         "backgroundColor": "#020203",
         "devtools": false,
-        "shadow": true,
+        "shadow": false,
+        "center": true,
+        "resizable": false,
         "zoomHotkeysEnabled": false,
         "limitNavigationsToAppBoundDomains": true,
         "visible": false
