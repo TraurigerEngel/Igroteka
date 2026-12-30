@@ -181,12 +181,6 @@ async function addGame(){
 }
 
 
-$('searchClear').addEventListener('click',()=>{
-  search.value='';
-  search.dispatchEvent(new Event('input',{bubbles:true}));
-  search.focus({preventScroll:true});
-});
-
 function getSortedRows(){
   const sortKey=sort.value;
   if(sortedRowsCache && sortedRowsCache.games===games && sortedRowsCache.sort===sortKey)return sortedRowsCache.rows;
@@ -1118,3 +1112,10 @@ document.addEventListener("keydown",e=>{
   if(e.code==="KeyC"){e.preventDefault();void copyCardTitle(g);}
   if(e.code==="KeyV"&&modesEditable){e.preventDefault();void pasteGameCover(card,g);}
 });
+
+$('searchClear').addEventListener('click',()=>{
+  search.value='';
+  search.dispatchEvent(new Event('input',{bubbles:true}));
+  search.focus({preventScroll:true});
+});
+

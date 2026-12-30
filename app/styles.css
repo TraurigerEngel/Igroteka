@@ -2903,6 +2903,10 @@ dialog:is(#modePicker.editing,#movieEdit) footer button[type=submit]{color:var(-
   text-shadow:0 0 8px color-mix(in srgb,var(--active-filter-color,var(--total)) 34%,transparent)!important;
 }
 
+.toolbar .search-wrap #search,.toolbar [class$="-sort-control"] button,.toolbar [class$="-sort-control"] button span,
+.igroteka-select-menu-sort .igroteka-select-option{
+ font-family:"Segoe UI",sans-serif!important;font-size:15px!important;font-weight:400!important;letter-spacing:normal!important
+}
 /* Clear just the query, keeping active filters and sort. */
 .toolbar .search-wrap{position:relative!important;isolation:isolate}
 .toolbar .search-wrap #search{position:relative!important;z-index:0!important}
