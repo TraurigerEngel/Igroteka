@@ -32,7 +32,7 @@ const expected = {
   "app/trash.js": "96392bafd0a5ae476ea0caa7e79c6bd17f52b6b1be1a0cb1f3d83319e0cd0032",
   "data/igroteka.sqlite3": "64699fdff58356482ab93effe6f3601d267b442306a0e10d8a0c29a5091d78c4",
   "seed-data/igroteka.sqlite3": "64699fdff58356482ab93effe6f3601d267b442306a0e10d8a0c29a5091d78c4",
-  "src-tauri/src/lib.rs": "797e274ed02d10ebab8e88dbed106a75d1c774956a518fa4a91006fb491090cc",
+  "src-tauri/src/lib.rs": "2d047b92345eb0423143ad08c347367ae972cb2d010cd62d87da0c94774b1d87",
   "src-tauri/src/main.rs": "70ba3d16c29c73267bcb728274ee2d84dc9e2633694dae2c4c5f5e313878743a",
   "src-tauri/src/storage.rs": "39f187ffc369c87b4827289f29d79d35879ed38c1ec93360c982edc0dd5b2a0b"
 };
