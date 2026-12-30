@@ -218,13 +218,66 @@ function filtered(){
   return rows;
 }
 let tableRenderCacheKey="";
+let viewAnchor = null;
+function pageForView(oldSize, newSize){
+  const rows=filtered();
+  const start=(currentPage-1)*oldSize;
+  if(!viewAnchor || viewAnchor.index<start || viewAnchor.index>=start+oldSize ||
+     rows[viewAnchor.index]?.g!==viewAnchor.record){
+    viewAnchor={index:start,record:rows[start]?.g};
+  }
+  return Math.floor(viewAnchor.index/newSize)+1;
+}
+function editPageNumber(button){
+  const total=Number(button.dataset.total);
+  const input=document.createElement('input');
+  input.type='text';
+  input.inputMode='numeric';
+  input.className='pageJump';
+  input.autocomplete='off';
+  input.value=String(currentPage);
+  input.setAttribute('aria-label','Номер страницы от 1 до '+total);
+  const cancel=()=>{
+    if(input.isConnected)input.replaceWith(button);
+  };
+  input.addEventListener('blur',cancel);
+  input.addEventListener('input',()=>{
+    input.setCustomValidity('');
+    input.removeAttribute('aria-invalid');
+  });
+  input.addEventListener('keydown',e=>{
+    if(e.key!=='Enter' && e.key!=='Escape')return;
+    e.stopPropagation();
+    e.preventDefault();
+    if(e.key==='Escape'){
+      cancel();
+      button.focus({preventScroll:true});
+      return;
+    }
+    const value=input.value.trim(), page=Number(value);
+    if(!/^\d+$/.test(value)||page<1||page>total){
+      input.setAttribute('aria-invalid','true');
+      input.setCustomValidity('Введите номер от 1 до '+total);
+      input.reportValidity();
+      input.select();
+      return;
+    }
+    cancel();
+    goToPage(page);
+    pagination.querySelector('.pageIndicator')?.focus({preventScroll:true});
+  });
+  button.replaceWith(input);
+  input.focus({preventScroll:true});
+  input.select();
+}
+
 function renderPagination(totalPages){
   if(!pagination)return;
   if(totalPages<=1){
     pagination.innerHTML="";
     return;
   }
-  pagination.innerHTML=`<button type="button" class="pageBtn pageFirst" data-page="1" ${currentPage===1?'disabled':''} aria-label="Первая страница" ><span class="pageIcon" aria-hidden="true">${lucideSvg('chevrons-left',{size:18})}</span></button><button type="button" class="pageBtn pagePrev" data-page="${currentPage-1}" ${currentPage===1?'disabled':''} aria-label="Предыдущая страница" ><span class="pageIcon" aria-hidden="true">${lucideSvg('chevron-left',{size:18})}</span></button><span class="pageIndicator"><span class="pageCurrent">${currentPage}</span><span class="pageSeparator">/</span><span class="pageTotal">${totalPages}</span></span><button type="button" class="pageBtn pageNext" data-page="${currentPage+1}" ${currentPage===totalPages?'disabled':''} aria-label="Следующая страница" ><span class="pageIcon" aria-hidden="true">${lucideSvg('chevron-right',{size:18})}</span></button><button type="button" class="pageBtn pageLast" data-page="${totalPages}" ${currentPage===totalPages?'disabled':''} aria-label="Последняя страница" ><span class="pageIcon" aria-hidden="true">${lucideSvg('chevrons-right',{size:18})}</span></button>`;
+  pagination.innerHTML=`<button type="button" class="pageBtn pageFirst" data-page="1" ${currentPage===1?'disabled':''} aria-label="Первая страница" ><span class="pageIcon" aria-hidden="true">${lucideSvg('chevrons-left',{size:18})}</span></button><button type="button" class="pageBtn pagePrev" data-page="${currentPage-1}" ${currentPage===1?'disabled':''} aria-label="Предыдущая страница" ><span class="pageIcon" aria-hidden="true">${lucideSvg('chevron-left',{size:18})}</span></button><button type="button" class="pageIndicator" data-total="${totalPages}" aria-label="Страница ${currentPage} из ${totalPages}. Перейти на страницу" title="Перейти на страницу"><span class="pageCurrent">${currentPage}</span><span class="pageSeparator">/</span><span class="pageTotal">${totalPages}</span></button><button type="button" class="pageBtn pageNext" data-page="${currentPage+1}" ${currentPage===totalPages?'disabled':''} aria-label="Следующая страница" ><span class="pageIcon" aria-hidden="true">${lucideSvg('chevron-right',{size:18})}</span></button><button type="button" class="pageBtn pageLast" data-page="${totalPages}" ${currentPage===totalPages?'disabled':''} aria-label="Последняя страница" ><span class="pageIcon" aria-hidden="true">${lucideSvg('chevrons-right',{size:18})}</span></button>`;
 }
 
 // HF5: time-based pagination motion, interrupted by manual navigation.
@@ -250,9 +303,15 @@ for(const type of ['wheel','touchstart','pointerdown','keydown','resize','blur']
 }
 
 pagination.addEventListener("click",e=>{
+  const counter=e.target.closest(".pageIndicator");
+  if(counter)return editPageNumber(counter);
   const btn=e.target.closest(".pageBtn:not([disabled])");
   if(!btn || !pagination.contains(btn))return;
-  currentPage=Number(btn.dataset.page);
+  goToPage(Number(btn.dataset.page));
+});
+function goToPage(page){
+  viewAnchor=null;
+  currentPage=page;
   render();
   const searchEl=document.getElementById('search');
   if(searchEl){
@@ -262,11 +321,12 @@ pagination.addEventListener("click",e=>{
     const target=Math.max(0,window.scrollY+searchEl.getBoundingClientRect().top-topInset-6);
     scrollPageTo(target);
   }
-});
+}
 
 function render(){
   const allRows=filtered();
   const filteredTotal=allRows.length;
+  const pageSize=gameView==="cards"?CARD_PAGE_SIZE:PAGE_SIZE;
   const totalPages=Math.max(1,Math.ceil(filteredTotal/pageSize));
   if(currentPage>totalPages)currentPage=totalPages;
   const pageRows=allRows.slice((currentPage-1)*pageSize,currentPage*pageSize);
@@ -803,6 +863,7 @@ $("modeTabs").onclick=e=>{
 $("viewTabs").onclick=e=>{
   const button=e.target.closest("[data-view]");
   if(!button||gameView===button.dataset.view)return;
+  currentPage=pageForView(gameView==="cards"?CARD_PAGE_SIZE:PAGE_SIZE,button.dataset.view==="cards"?CARD_PAGE_SIZE:PAGE_SIZE);
   gameView=button.dataset.view;
   saveUI();render();
 };
