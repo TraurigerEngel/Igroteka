@@ -544,7 +544,7 @@ function points(g){const n=g&&gameMeta(g).igScore10;return Number.isInteger(n)&&
 function pointStatus(n){return n>=7?"Понравилось":n>=5?"Нормально":"Не понравилось"}
 function gameStatus(g){
   const rating=g.favorite?"Избранное":g.rating||"Запланировано";
-  return `<div class="rating-center ${clsForRating(rating).replace("rating-","rating-dot-")}"><span class="rating-dot rating-dot-left">${points(g)||''}</span><span class="game-status ${clsForRating(rating)}">${esc(rating)}</span><span class="rating-dot rating-dot-right" aria-hidden="true">${points(g)||''}</span></div>`;
+  return `<div class="rating-center ${clsForRating(rating).replace("rating-","rating-dot-")}"><span class="rating-dot rating-dot-left" aria-hidden="true"></span><span class="game-status ${clsForRating(rating)}">${esc(rating)}</span><span class="rating-dot rating-dot-right">${points(g)||''}</span></div>`;
 }
 
 tbody.addEventListener("mousedown",e=>{
