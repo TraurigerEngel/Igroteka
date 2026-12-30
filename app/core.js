@@ -19,7 +19,7 @@ let currentPage=1;
 let quickFilter="";
 let gameMode="all", gameView="table";
 const PAGE_SIZE=25;
-let pageSize=PAGE_SIZE;
+const CARD_PAGE_SIZE=24;
 
 const db=window.igrotekaDatabase;
 if(!db)throw new Error("Локальная база Игротеки недоступна.");
@@ -133,10 +133,10 @@ function scheduleSaveUI(){
   clearTimeout(saveUITimer);
   saveUITimer=setTimeout(()=>{saveUI();saveUITimer=null},250);
 }
-function loadUI(){try{const raw=db.getUISync();pageSize=PAGE_SIZE;quickFilter="";if(!raw)return;const u=JSON.parse(raw)||{};gameMode=["solo","coop","multiplayer"].includes(u.gameMode)?u.gameMode:"all";
+function loadUI(){try{const raw=db.getUISync();quickFilter="";if(!raw)return;const u=JSON.parse(raw)||{};gameMode=["solo","coop","multiplayer"].includes(u.gameMode)?u.gameMode:"all";
 gameView=u.gameView==="cards"?"cards":"table";
 quickFilter=[...selectableRatings,"favorite"].includes(u.quickFilter)?u.quickFilter:"";
-search.value=u.search||"";sort.value=u.sort||"game-asc"}catch(e){pageSize=PAGE_SIZE;quickFilter="";console.warn("Не удалось восстановить настройки интерфейса:",e)}}
+search.value=u.search||"";sort.value=u.sort||"game-asc"}catch(e){quickFilter="";console.warn("Не удалось восстановить настройки интерфейса:",e)}}
 
 function positionToastStack(stack){
   if(!stack) return;

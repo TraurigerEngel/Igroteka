@@ -7,9 +7,9 @@ const root = path.resolve(__dirname, '..');
 const sha = rel => crypto.createHash('sha256').update(fs.readFileSync(path.join(root,rel))).digest('hex');
 const expected = {
   "src-tauri/src/posters.rs": "fe3506adbaa9453991419515963b347e1975038a98b2462e0ffbd25ad1f516a0",
-  "app/core.js": "b51a4d216d340d2b947a39bfb1b83115cf25c4f94ce92511df591c758fb52e9f",
+  "app/core.js": "7e72fffd57c19b251efac5b728ae4dfbb44799a75c643907c7ad3156a4417be2",
   "app/favicon.ico": "5ebb4ded9afce831918599f03bb6a4e59a5bb221d0974aa60122a748757dfd1f",
-  "app/games.js": "383fdde5cd60ce1bc91ab8f9f8f852f5f17d55dab7781132cdb59123861c6a7e",
+  "app/games.js": "02d2c05df8f4a32c0648126a15da9efda63436dbf974199961af2f4b5808bccc",
   "app/index.html": "5807ea4b656ce8600571f8609cab68db21b2016b16da0874557afc5610c8d9ac",
   "app/runtime.js": "c378a810678fe460a2a96ace27d072add1ee4eb94b6ad78c7dfbda12c5036281",
   "app/shared/browser-guard.js": "29af1be55af2623f956e7fbf65bcb3d20e541f4cc1749564a5a2c87310dc157f",
@@ -24,7 +24,7 @@ const expected = {
   "app/shared/tauri-titlebar.css": "54b422ed569f0e840654bdb95b05e94fac3e7e595e2cb2c066fe5f2c80133f5a",
   "app/shared/themed-select.css": "a3968641ad0c7c61c1950bd6662ac262063caa924669a6220792756804bb1253",
   "app/shared/themed-select.js": "5a2698671b7f3069f5f0690a2ec5a1bffb738a6670e6c5428f8b8954edb0ec52",
-  "app/styles.css": "2ee97398a5b164fa9a6bd15b9d613fbbafcce9a2b901ea7ea3246ba32a6b8278",
+  "app/styles.css": "8fe8db29b13848f337d2f47ebf6ae4f01e108a13a66d932deb1ec37a0d929209",
   "app/trash.js": "96392bafd0a5ae476ea0caa7e79c6bd17f52b6b1be1a0cb1f3d83319e0cd0032",
   "data/igroteka.sqlite3": "64699fdff58356482ab93effe6f3601d267b442306a0e10d8a0c29a5091d78c4",
   "seed-data/igroteka.sqlite3": "64699fdff58356482ab93effe6f3601d267b442306a0e10d8a0c29a5091d78c4",
