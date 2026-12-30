@@ -1,8 +1,8 @@
 {
   "name": "igroteka-standalone",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "private": true,
-  "description": "Igroteka Standalone v1.3.0 Stable",
+  "description": "Igroteka Standalone v1.3.1 Stable",
   "scripts": {
     "tauri": "tauri",
     "dev": "tauri dev",

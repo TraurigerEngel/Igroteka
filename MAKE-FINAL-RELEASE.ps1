@@ -49,7 +49,7 @@ function Expand-ZipToDirectory {
   [System.IO.Compression.ZipFile]::ExtractToDirectory($ZipPath, $DestinationDir)
 }
 
-$releaseName = 'Igroteka_Standalone_v1.3.0_Stable'
+$releaseName = 'Igroteka_Standalone_v1.3.1_Stable'
 $portable = Join-Path $PSScriptRoot ('Release\' + $releaseName)
 $artifacts = Join-Path $PSScriptRoot 'Artifacts'
 $artifactsStage = Join-Path $PSScriptRoot ('.release-artifacts-stage-' + [guid]::NewGuid().ToString('N'))
@@ -61,7 +61,7 @@ $sourceVerifyStage = Join-Path $PSScriptRoot ('.release-source-verify-stage-' + 
 
 if (Test-Path -LiteralPath $portable) { throw "Refusing to overwrite existing Release Portable: $portable" }
 if (Test-Path -LiteralPath $artifacts) { throw 'Refusing to overwrite existing Artifacts; use a fresh source folder.' }
-Write-Host '=== IGROTEKA STANDALONE v1.3.0 Stable / FINAL RELEASE ===' -ForegroundColor Magenta
+Write-Host '=== IGROTEKA STANDALONE v1.3.1 Stable / FINAL RELEASE ===' -ForegroundColor Magenta
 
 & (Join-Path $PSScriptRoot 'BUILD-RELEASE.ps1')
 if ($LASTEXITCODE -ne 0) { throw "BUILD-RELEASE failed: $LASTEXITCODE" }
@@ -119,9 +119,9 @@ $sourceHash = Get-Sha256Hex -Path $sourceZip
 
 $meta = [ordered]@{
   product = 'Igroteka Standalone'
-  version = '1.3.0'
+  version = '1.3.1'
   channel = 'Stable'
-  release = 'v1.3.0 Stable'
+  release = 'v1.3.1 Stable'
   generated_at = (Get-Date).ToString('o')
   portable_sha256 = $portableHash
   source_sha256 = $sourceHash
