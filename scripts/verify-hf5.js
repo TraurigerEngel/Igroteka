@@ -10,7 +10,7 @@ const expected = {
   "app/core.js": "cba22ca9a4b5dfa72f55ecfd80b39884105b6a88f9dca11c8debdf9227176bb9",
   "app/favicon.ico": "5ebb4ded9afce831918599f03bb6a4e59a5bb221d0974aa60122a748757dfd1f",
   "app/games.js": "373a21810156b0cb79080119dfd6ff5aef651c6ff5ca02bcbcf3d9737550edc7",
-  "app/index.html": "bf70d0ca7b1d826dad5b640f3fa7558b86edd4e2715c6eb6ff40edaa826ab78c",
+  "app/index.html": "7d7762e9dc4354fbba21b17262528e9dd906082bf585c603421b63530d99bf8a",
   "app/runtime.js": "c378a810678fe460a2a96ace27d072add1ee4eb94b6ad78c7dfbda12c5036281",
   "app/shared/browser-guard.js": "29af1be55af2623f956e7fbf65bcb3d20e541f4cc1749564a5a2c87310dc157f",
   "app/shared/fonts.css": "d4aa16c655671cef39b0c51c7f66e52b85911bcc4e58f161f8ffaaf2f206d1b1",
