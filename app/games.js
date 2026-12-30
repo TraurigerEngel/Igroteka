@@ -347,6 +347,7 @@ function goToPage(page){
 }
 
 function render(){
+  closeCardContextMenu();
   const allRows=filtered();
   const filteredTotal=allRows.length;
   const pageSize=gameView==="cards"?CARD_PAGE_SIZE:PAGE_SIZE;
@@ -387,14 +388,16 @@ function render(){
     if(pageRows.length && previousIdentity===identityKey && previousRows.length===pageRows.length){
       pageRows.forEach(({g,i,name},index)=>{
         const tr=previousRows[index];
+        tr.dataset.entryId=String(g.id);
         tr.className=rowClassName(g,name);
+        tr.querySelector(".title-score").textContent=points(g)||'';
         const input=tr.querySelector(".game-name");
         if(input){
           input.value=g.game;
           input.removeAttribute("title");
         }
         tr.querySelector(".rating-center").outerHTML=gameStatus(g);
-        tr.querySelector(".ig-modes").outerHTML=modeControls(i,modesOf(g));
+        tr.querySelector(".table-modes").outerHTML=modeControls(i,modesOf(g));
         const fav=tr.querySelector(".favorite-btn");
         if(fav){
           fav.classList.toggle("on",Boolean(g.favorite));
@@ -407,14 +410,16 @@ function render(){
     }else{
       tbody.innerHTML="";
       if(!pageRows.length){
-        tbody.innerHTML='<tr><td colspan="3" class="empty">Ничего не найдено</td></tr>';
+        tbody.innerHTML='<tr><td colspan="4" class="empty">Ничего не найдено</td></tr>';
       }else{
         const fragment=document.createDocumentFragment();
         for(const {g,i,name} of pageRows){
           const tr=document.createElement("tr");
+          tr.dataset.entryId=String(g.id);
           tr.className=rowClassName(g,name);
           tr.innerHTML=`
-        <td class="title"><div class="ig-name-line"><input class="game-name" data-i="${i}" data-k="game" value="${esc(g.game)}" readonly >${modeControls(i,modesOf(g))}</div></td>
+        <td class="title"><span class="title-score">${points(g)||''}</span><input class="game-name" data-i="${i}" data-k="game" value="${esc(g.game)}" readonly></td>
+        <td class="modes-cell">${modeControls(i,modesOf(g))}</td>
         <td class="rating-cell">${gameStatus(g)}</td>
         <td><button type="button" class="favorite-btn ${g.favorite?"on":""}" data-fav="${i}" ${!g.favorite&&(g.rating!=="Понравилось"||(points(g)>0&&points(g)<7))?"disabled":""} aria-label="${g.favorite?"Убрать из избранного":"Добавить в избранное"}">${g.favorite?"★":"☆"}</button></td>`;
           fragment.appendChild(tr);
@@ -489,7 +494,7 @@ function render(){
 
 function triggerRowShine(row){
   if(!row || !tbody.contains(row) || !tableWrap)return;
-  tableWrap.querySelectorAll(".row-shine-layer").forEach(node=>node.remove());
+  tableWrap.querySelectorAll(".row-shine-js-layer").forEach(node=>node.remove());
   const rowRect=row.getBoundingClientRect();
   const wrapRect=tableWrap.getBoundingClientRect();
   const layer=document.createElement("div");
@@ -540,16 +545,14 @@ function points(g){const n=g&&gameMeta(g).igScore10;return Number.isInteger(n)&&
 function pointStatus(n){return n>=7?"Понравилось":n>=5?"Нормально":"Не понравилось"}
 function gameStatus(g){
   const rating=g.favorite?"Избранное":g.rating||"Запланировано";
-  return `<div class="rating-center ${clsForRating(rating).replace("rating-","rating-dot-")}"><span class="rating-dot rating-dot-left" aria-hidden="true"></span><span class="game-status ${clsForRating(rating)}">${esc(rating)}${points(g)?" · "+points(g):""}</span><span class="rating-dot rating-dot-right" aria-hidden="true"></span></div>`;
+  return `<div class="rating-center ${clsForRating(rating).replace("rating-","rating-dot-")}"><span class="rating-dot rating-dot-left" aria-hidden="true"></span><span class="game-status ${clsForRating(rating)}">${esc(rating)}</span><span class="rating-dot rating-dot-right" aria-hidden="true"></span></div>`;
 }
 
 tbody.addEventListener("mousedown",e=>{
-  if(e.button===2&&e.target.closest(".game-name"))e.preventDefault();
-  if(e.button!==0)return;
+  if(e.button!==0 && e.button!==2)return;
   const row=e.target.closest("tr");
   const nameInput=e.target.closest(".game-name");
   if(row && tbody.contains(row) && nameInput && tbody.contains(nameInput)){
-    triggerRowShine(row);
     e.preventDefault();
     nameInput.blur();
     const selection=window.getSelection();
@@ -569,7 +572,7 @@ async function copyGameNameFromRow(row){
   const text=String(nameInput.value||"");
   try{
     if(typeof window.igrotekaRuntime?.copyText === "function") {
-      const copied=window.igrotekaRuntime.copyText(text);
+      const copied=await window.igrotekaRuntime.copyText(text);
       if(copied!==true)throw new Error("native clipboard write failed");
     } else if(navigator.clipboard?.writeText) await navigator.clipboard.writeText(text);
     else {
@@ -584,6 +587,7 @@ async function copyGameNameFromRow(row){
     const selection=window.getSelection();
     if(selection)selection.removeAllRanges();
     selectGameRow(row);
+    triggerRowShine(row);
     toastMsg(`«${text}» скопировано.`,"info");
     return true;
   }catch(err){
@@ -598,22 +602,16 @@ async function copyGameNameFromRow(row){
 tbody.addEventListener("click",async e=>{
   const row=e.target.closest("tr");
   if(!row || !tbody.contains(row))return;
-  const nameInput=e.target.closest(".game-name");
-  if(nameInput){
-    e.preventDefault();
-    e.stopPropagation();
-    await copyGameNameFromRow(row);
-    return;
-  }
-  if(e.target.closest("button,select,textarea,a,.ig-modes,.rating-cell,td:last-child"))return;
+  if(!e.target.closest("td.title") || e.target.closest("button,select,textarea,a"))return;
   e.preventDefault();
   e.stopPropagation();
-  selectGameRow(row);
   await copyGameNameFromRow(row);
 });
 
 function animateContextDelete(row,index){
   if(!row || row.dataset.deleting === "1" || !tbody.contains(row) || !row.querySelector(".game-name"))return;
+  const target=games[index];
+  if(!target||Number(target.id)!==Number(row.dataset.entryId))return;
   row.dataset.deleting="1";
   const rows=[...tbody.querySelectorAll("tr")];
   const positions=new Map();
@@ -637,6 +635,8 @@ function animateContextDelete(row,index){
 
   Promise.all(animations.map(a=>a.finished.catch(()=>null))).then(async()=>{
     if(!row.isConnected)return;
+    index=games.indexOf(target);
+    if(index<0){animations.forEach(a=>a.cancel());row.classList.remove("row-context-delete");delete row.dataset.deleting;return;}
     const ok=typeof deleteGameAtIndex==="function" ? await deleteGameAtIndex(index) : false;
     if(!ok){
       animations.forEach(a=>a.cancel());
@@ -667,8 +667,76 @@ function animateContextDelete(row,index){
   });
 }
 
+let cardContextMenu=null,cardContextBusy=false;
+function cardEntryById(id){return Number.isSafeInteger(id)&&id>0?games.find(g=>Number(g.id)===id):null;}
+function cardCopyLabel(entry){return entry.game;}
+async function moveCardToTrash(entryId){
+  if(cardContextBusy)return false;
+  const item=cardEntryById(entryId);
+  if(!item)return false;
+  const label=cardCopyLabel(item);
+  cardContextBusy=true;
+  try{
+    const accepted=await openConfirmDialog({
+      title:'Переместить в корзину?', subtitle:'Из корзины можно будет восстановить', message:'«'+label+'»',
+      confirmLabel:'В корзину',danger:true
+    });
+    if(!accepted)return false;
+    const currentIndex=games.findIndex(g=>Number(g.id)===entryId);
+    if(currentIndex<0)return false;
+    return await deleteGameAtIndex(currentIndex);
+  }finally{cardContextBusy=false;}
+}
+function closeCardContextMenu(){
+  cardContextMenu?.remove();
+  cardContextMenu=null;
+}
+function openCardContextMenu(card,x,y){
+  const origin=card;
+  if(!origin?.isConnected||cardContextBusy||origin.dataset.deleting)return;
+  const entryId=Number(origin.dataset.entryId);
+  const entry=cardEntryById(entryId);
+  if(!entry)return;
+  closeCardContextMenu();closeGameMenu();
+  selectCard(card);
+  const menu=document.createElement('div');
+  menu.className='library-context-menu';
+  menu.setAttribute('role','menu');
+  menu.setAttribute('aria-label','Действия с записью');
+  menu.innerHTML='<button type="button" role="menuitem" data-card-context-action="copy">Скопировать название</button><div class="library-context-line" aria-hidden="true"></div><button type="button" role="menuitem" class="danger" data-card-context-action="trash">Переместить в корзину</button>';
+  document.body.appendChild(menu);
+  cardContextMenu=menu;
+  const box=menu.getBoundingClientRect();
+  menu.style.left=Math.max(8,Math.min(x,window.innerWidth-box.width-8))+'px';
+  menu.style.top=Math.max(48,Math.min(y,window.innerHeight-box.height-8))+'px';
+  menu.handleMenuKey=event=>{
+    const key=event.key;
+    if(key==='Escape'||key==='Tab'){
+      event.stopPropagation();
+      event.preventDefault();
+      closeCardContextMenu();
+      origin.focus({preventScroll:true});
+      return;
+    }
+    if(!['ArrowDown','ArrowUp','Home','End'].includes(key))return;
+    event.preventDefault();event.stopPropagation();
+    const items=[...menu.querySelectorAll('button')];
+    const index=items.indexOf(document.activeElement);
+    const next=key==='Home'?0:key==='End'?items.length-1:(index+(key==='ArrowDown'?1:-1)+items.length)%items.length;
+    items[next].focus({preventScroll:true});
+  };
+  menu.addEventListener('click',async event=>{
+    const action=event.target.closest('[data-card-context-action]')?.dataset.cardContextAction;
+    if(!action||cardContextBusy||menu!==cardContextMenu)return;
+    closeCardContextMenu();
+    if(!origin.isConnected||cardEntryById(entryId)!==entry)return;
+    origin.focus({preventScroll:true});
+    if(action==='copy')await copyCardTitle(entry);
+    else if(action==='trash')await moveCardToTrash(entryId);
+  });
+  menu.querySelector('button')?.focus({preventScroll:true});
+}
 document.addEventListener("contextmenu",e=>{
-  if(e.target.closest(".ig-modes"))return;
   const row=e.target.closest("#tbody tr");
   if(!row || !tbody.contains(row) || !row.querySelector(".game-name"))return;
   e.preventDefault();
@@ -681,6 +749,25 @@ document.addEventListener("contextmenu",e=>{
   const index=Number(input?.dataset.i);
   if(Number.isInteger(index))animateContextDelete(row,index);
 });
+window.addEventListener('keydown',event=>{
+  if(cardContextMenu){
+    cardContextMenu.handleMenuKey(event);
+    return;
+  }
+  if(event.defaultPrevented||event.repeat||!(event.key==='ContextMenu'||(event.shiftKey&&event.key==='F10')))return;
+  const target=event.target===document.body
+    ? [...document.querySelectorAll('.ig-card.is-selected')].find(el=>el.getClientRects().length) : event.target;
+  if(target?.closest('#tbody tr')){event.preventDefault();return;}
+  const card=target?.closest('.ig-card');
+  if(!card)return;
+  event.preventDefault();event.stopPropagation();
+  const r=card.getBoundingClientRect();
+  openCardContextMenu(card,r.left+20,r.top+42);
+},true);
+window.addEventListener('blur',closeCardContextMenu);
+window.addEventListener('scroll',closeCardContextMenu,true);
+window.addEventListener('resize',closeCardContextMenu);
+
 
 
 statCards.forEach(card=>{
@@ -730,7 +817,6 @@ function inMode(g){return gameMode==="all"||modesOf(g).includes(gameMode);}
 // This permission belongs to the current window only. New games stay editable.
 const modeEdit=$("modeEdit");
 let modesEditable=false;
-const lockedHint="Чтобы изменить игру, нажмите «Правка» рядом с фильтром «Мультиплеер»";
 function syncEditLock(){
   for(const el of document.querySelectorAll("#tbody .favorite-btn,#gameGrid .ig-star"))el.inert=!modesEditable;
   for(const el of grid.querySelectorAll(".ig-cover-action,.edit-game"))el.hidden=!modesEditable;
@@ -742,23 +828,18 @@ modeEdit.addEventListener("click",()=>{
   modeEdit.setAttribute("aria-pressed",String(modesEditable));
   modeEdit.querySelector("span").textContent=modesEditable?"Готово":"Правка";
   modeEdit.title=modesEditable?"Завершить редактирование игр":"Включить редактирование игр";
-  for(const group of document.querySelectorAll("#tbody .ig-modes")){
-    group.title=modesEditable?"Изменить режимы":lockedHint;
-    group.querySelector(".edit-game").hidden=!modesEditable;
-  }
+  for(const button of tbody.querySelectorAll(".edit-game"))button.hidden=!modesEditable;
 });
-function gamePencil(i){
+function gamePencil(i,table=false){
   const locked=!modesEditable;
   return `<button type="button" class="edit-game" aria-haspopup="dialog" data-index="${i}" ${locked?"hidden":""} title="Редактировать" aria-label="Редактировать — ${esc(games[i].game)}">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 4 4M4 16 17 3a2.83 2.83 0 0 1 4 4L8 20l-5 1Z"/></svg></button>`;
+    ${table?`<svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><path d="m4 16 13-13 4 4-13 13-5 1zM14 6l4 4"/></svg>`:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 4 4M4 16 17 3a2.83 2.83 0 0 1 4 4L8 20l-5 1Z"/></svg>`}</button>`;
 }
 function modeControls(i,selected,card=false){
-  const locked=i!==-1&&!modesEditable;
   const labels=modes.filter(m=>selected.includes(m));
-  const buttons=labels.map(m=>`<span data-tag="${m}">${modeNames[m]}</span>`).join("");
-  if(card&&!labels.length)return "";
-  const pencil=i===-1||card?"":gamePencil(i);
-  return `<span class="ig-modes" role="group" aria-label="Режимы игры" title="${locked&&!card?lockedHint:""}">${buttons}${pencil}</span>`;
+  const tags=labels.map(m=>`<span data-tag="${m}">${modeNames[m]}</span>`).join("");
+  if(card)return labels.length?`<span class="ig-modes" role="group" aria-label="Режимы игры">${tags}</span>`:"";
+  return `<span class="table-modes" role="group" aria-label="Режимы игры">${tags}${gamePencil(i,true)}</span>`;
 }
 const picker=document.createElement("dialog");
 picker.id="modePicker";
@@ -780,7 +861,7 @@ window.addEventListener("keydown",e=>{
 },true);
 function openModes(button){
   if(picker.open||button.disabled||editingMeta)return;
-  const group=button.closest(".ig-modes,.ig-card");
+  const group=button.closest(".table-modes,.ig-card");
   const i=Number(button.dataset.index);
   const g=games[i];
   if(!modesEditable||!g)return;
@@ -944,7 +1025,7 @@ function renderView(rows){
   grid.innerHTML=rows.map(({i,g})=>{
     const title=esc(g.game),cover=coverKey(g);
     const hue=Array.from(g.game).reduce((a,c)=>(a*31+c.codePointAt(0))%6,0);
-    return `<article class="ig-card tone-${hue} ${g.favorite?"favorite-row":""}" data-index="${i}" tabindex="0" aria-label="${title}">
+    return `<article class="ig-card tone-${hue} ${g.favorite?"favorite-row":""}" data-index="${i}" data-entry-id="${Number(g.id)}" tabindex="0" aria-label="${title}">
       <div class="ig-art-wrap">
         <div class="ig-art" data-art="${cover||""}">
           <strong aria-hidden="true">${esc(Array.from(g.game)[0]?.toUpperCase())}</strong>
@@ -1003,7 +1084,9 @@ function selectCard(card){
 }
 async function copyCardTitle(g){
   try{
-    await navigator.clipboard.writeText(g.game);
+    if(window.igrotekaRuntime?.copyText){
+      if(await window.igrotekaRuntime.copyText(g.game)!==true)throw Error('Clipboard unavailable');
+    }else await navigator.clipboard.writeText(g.game);
     toastMsg(`«${g.game}» скопировано.`,"success");
   }catch{toastMsg("Не удалось скопировать название","error");}
 }
@@ -1020,7 +1103,7 @@ async function pasteGameCover(card,g){
     toastMsg("В буфере обмена нет изображения","info");
   }catch{toastMsg("Не удалось прочитать изображение. Выберите файл с ПК.","error");}
 }
-function openGameMenu(card,x,y,trigger=null){
+function openGameMenu(card,x,y,trigger){
   closeGameMenu();
   const g=games[+card.dataset.index];
   if(!g||(trigger&&!modesEditable))return;
@@ -1056,14 +1139,6 @@ function openGameMenu(card,x,y,trigger=null){
       if(modesEditable&&games.includes(g)&&key===coverKey(g)&&await changeMeta(g,{igCover:null}))
         await artInvoke("poster_remove",{key}).catch(()=>toastMsg("Файл остался в папке обложек","error"));
     },true);
-  }else{
-    action("Скопировать название",()=>copyCardTitle(g));
-    action("Переместить в корзину",async()=>{
-      if(await openConfirmDialog({title:"Переместить игру в корзину?",message:g.game,confirmLabel:"В корзину",danger:true})){
-        const index=games.indexOf(g);
-        if(index>=0)await deleteGameAtIndex(index);
-      }
-    },true);
   }
   document.body.append(menu);
   if(trigger){
@@ -1089,16 +1164,18 @@ grid.addEventListener("contextmenu",e=>{
   const card=e.target.closest(".ig-card");
   if(!card)return;
   e.preventDefault();e.stopPropagation();
-  openGameMenu(card,e.clientX,e.clientY);
+  openCardContextMenu(card,e.clientX,e.clientY);
 });
 document.addEventListener("pointerdown",e=>{
+  if(cardContextMenu?.contains(e.target))return;
+  closeCardContextMenu();
   if(grid.hidden||gameMenu?.contains(e.target))return;
   if(!coverTrigger?.contains(e.target))closeGameMenu();
   if(!e.target.closest(".ig-card,dialog,.modal-backdrop"))selectCard(null);
 },true);
 for(const event of ["resize","scroll","blur"])window.addEventListener(event,closeGameMenu);
 document.addEventListener("keydown",e=>{
-  if(grid.hidden||e.defaultPrevented||e.repeat||e.target.closest("input,textarea,select,[contenteditable]")||document.querySelector("dialog[open],.modal-backdrop.show,.igroteka-native-dialog-layer.open"))return;
+  if(cardContextMenu||grid.hidden||e.defaultPrevented||e.repeat||e.target.closest("input,textarea,select,[contenteditable]")||document.querySelector("dialog[open],.modal-backdrop.show,.igroteka-native-dialog-layer.open"))return;
   if(e.key==="Escape"){
     if(gameMenu)closeGameMenu();
     else{selectCard(null);if(grid.contains(document.activeElement))document.activeElement.blur();}
