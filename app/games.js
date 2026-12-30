@@ -721,11 +721,11 @@ function openCardContextMenu(card,x,y,row=null){
   const box=menu.getBoundingClientRect();
   menu.style.left=Math.max(8,Math.min(x,window.innerWidth-box.width-8))+'px';
   menu.style.top=Math.max(48,Math.min(y,window.innerHeight-box.height-8))+'px';
-  menu.addEventListener('keydown',event=>{
+  menu.handleMenuKey=event=>{
     const key=event.key;
     if(key==='Escape'||key==='Tab'){
       event.stopPropagation();
-      if(key==='Escape')event.preventDefault();
+      event.preventDefault();
       closeCardContextMenu();
       origin.focus({preventScroll:true});
       return;
@@ -736,7 +736,7 @@ function openCardContextMenu(card,x,y,row=null){
     const index=items.indexOf(document.activeElement);
     const next=key==='Home'?0:key==='End'?items.length-1:(index+(key==='ArrowDown'?1:-1)+items.length)%items.length;
     items[next].focus({preventScroll:true});
-  });
+  };
   menu.addEventListener('click',async event=>{
     const action=event.target.closest('[data-card-context-action]')?.dataset.cardContextAction;
     if(!action||cardContextBusy||menu!==cardContextMenu)return;
@@ -754,10 +754,16 @@ tbody.addEventListener('contextmenu',event=>{
   event.preventDefault();event.stopPropagation();
   openCardContextMenu(null,event.clientX,event.clientY,row);
 });
-document.addEventListener('keydown',event=>{
+window.addEventListener('keydown',event=>{
+  if(cardContextMenu){
+    cardContextMenu.handleMenuKey(event);
+    return;
+  }
   if(event.defaultPrevented||event.repeat||!(event.key==='ContextMenu'||(event.shiftKey&&event.key==='F10')))return;
-  const row=event.target.closest('#tbody tr[data-entry-id]');
-  const card=event.target.closest('.ig-card');
+  const target=event.target===document.body
+    ? [...document.querySelectorAll('#tbody tr[data-selected="1"],.ig-card.is-selected')].find(el=>el.getClientRects().length) : event.target;
+  const row=target?.closest('#tbody tr[data-entry-id]');
+  const card=target?.closest('.ig-card');
   if(!row&&!card)return;
   event.preventDefault();event.stopPropagation();
   const r=(row||card).getBoundingClientRect();
