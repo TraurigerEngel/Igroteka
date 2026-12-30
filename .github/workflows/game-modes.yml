@@ -1,4 +1,4 @@
-name: Igroteka Game Modes Preview
+name: Igroteka Cards Fix 01
 on:
   push:
     branches: [preview/game-modes]
@@ -66,6 +66,6 @@ jobs:
           }
       - uses: actions/upload-artifact@v4
         with:
-          name: Igroteka-1.2.0-Preview-EXE
+          name: Igroteka-1.3.0-Cards-Fix01
           path: Preview/Igroteka.exe
           if-no-files-found: error

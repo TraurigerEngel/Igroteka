@@ -327,12 +327,7 @@ function render(){
           input.value=g.game;
           input.removeAttribute("title");
         }
-        const select=tr.querySelector(".rating-select");
-        if(select){
-          select.className=`rating-select ${clsForRating(g.rating)}`;
-          select.value=g.rating||"";
-          syncRatingMarker(select);
-        }
+        tr.querySelector(".rating-center").outerHTML=gameStatus(g);
         tr.querySelector(".ig-modes").outerHTML=modeControls(i,modesOf(g));
         const fav=tr.querySelector(".favorite-btn");
         if(fav){
@@ -354,12 +349,12 @@ function render(){
           tr.className=rowClassName(g,name);
           tr.innerHTML=`
         <td class="title"><div class="ig-name-line"><input class="game-name" data-i="${i}" data-k="game" value="${esc(g.game)}" readonly >${modeControls(i,modesOf(g))}</div></td>
-        <td class="rating-cell"><div class="rating-center"><span class="rating-dot rating-dot-left" aria-hidden="true"></span><select class="rating-select ${clsForRating(g.rating)}" data-i="${i}" data-k="rating" aria-label="Оценка игры ${esc(g.game)}">${selectOptions(ratings,g.rating)}</select><span class="rating-dot rating-dot-right" aria-hidden="true"></span></div></td>
+        <td class="rating-cell">${gameStatus(g)}</td>
         <td><button type="button" class="favorite-btn ${g.favorite?"on":""}" data-fav="${i}" ${!g.favorite && g.rating!=="Понравилось"?"disabled":""} aria-label="${g.favorite?"Убрать из избранного":"Добавить в избранное"}">${g.favorite?"★":"☆"}</button></td>`;
           fragment.appendChild(tr);
         }
         tbody.appendChild(fragment);
-        tbody.querySelectorAll(".rating-select").forEach(syncRatingMarker);
+
       }
     }
     tableRenderCacheKey=tableKey;
@@ -434,7 +429,7 @@ function triggerRowShine(row){
   const layer=document.createElement("div");
   layer.className="row-shine-js-layer";
   let shineColor="#d7ccdf";
-  const ratingSelect=row.querySelector(".rating-select");
+  const ratingSelect=row.querySelector(".game-status");
   if(ratingSelect){
     const computedColor=getComputedStyle(ratingSelect).color;
     if(computedColor)shineColor=computedColor;
@@ -475,18 +470,13 @@ function triggerRowShine(row){
   Promise.allSettled([opacityAnimation.finished,beamAnimation.finished]).finally(()=>{if(layer.isConnected)layer.remove()});
 }
 
-tbody.addEventListener("change",async e=>{
-  const select=e.target.closest(".rating-select");
-  if(!select || !tbody.contains(select))return;
-  const index=Number(select.dataset.i);
-  if(!Number.isInteger(index))return;
-  syncEntryRatingClass(select);
-  syncRatingMarker(select);
-  await update(index,"rating",select.value);
-});
-
+function gameStatus(g){
+  const rating=g.favorite?"Избранное":g.rating||"Запланировано";
+  return `<div class="rating-center ${clsForRating(rating).replace("rating-","rating-dot-")}"><span class="rating-dot rating-dot-left" aria-hidden="true"></span><span class="game-status ${clsForRating(rating)}">${esc(rating)}</span><span class="rating-dot rating-dot-right" aria-hidden="true"></span></div>`;
+}
 
 tbody.addEventListener("mousedown",e=>{
+  if(e.button===2&&e.target.closest(".game-name"))e.preventDefault();
   if(e.button!==0)return;
   const row=e.target.closest("tr");
   const nameInput=e.target.closest(".game-name");
@@ -674,39 +664,35 @@ const modeEdit=$("modeEdit");
 let modesEditable=false;
 const lockedHint="Чтобы изменить игру, нажмите «Правка» рядом с фильтром «Мультиплеер»";
 function syncEditLock(){
-  for(const button of grid.querySelectorAll(".ig-art,.ig-remove-art")){
-    button.disabled=!modesEditable;
-  }
-  for(const el of document.querySelectorAll("#tbody .rating-center,#tbody .favorite-btn,#gameGrid .ig-star,#gameGrid .ig-card-rating,#gameGrid .igroteka-select-shell")){
-    el.inert=!modesEditable;
-  }
+  for(const el of document.querySelectorAll("#tbody .favorite-btn,#gameGrid .ig-star"))el.inert=!modesEditable;
+  for(const el of grid.querySelectorAll(".ig-cover-action,.edit-game"))el.hidden=!modesEditable;
 }
-// The themed-select adapter inserts card triggers after the grid has rendered.
-new MutationObserver(records=>{
-  for(const record of records)for(const el of record.addedNodes){
-    if(el.matches?.(".igroteka-select-shell"))el.inert=!modesEditable;
-  }
-}).observe(grid,{subtree:true,childList:true});
 modeEdit.addEventListener("click",()=>{
+  closeGameMenu();
   modesEditable=!modesEditable;
   syncEditLock();
   modeEdit.setAttribute("aria-pressed",String(modesEditable));
   modeEdit.querySelector("span").textContent=modesEditable?"Готово":"Правка";
   modeEdit.title=modesEditable?"Завершить редактирование игр":"Включить редактирование игр";
-  for(const group of document.querySelectorAll("#tbody .ig-modes, #gameGrid .ig-modes")){
+  for(const group of document.querySelectorAll("#tbody .ig-modes")){
     group.title=modesEditable?"Изменить режимы":lockedHint;
     group.querySelector(".edit-game").hidden=!modesEditable;
   }
 });
-function modeControls(i,selected){
+function gamePencil(i){
+  const locked=!modesEditable;
+  return `<button type="button" class="edit-game" aria-haspopup="dialog" data-index="${i}" ${locked?"hidden":""} title="Редактировать" aria-label="Редактировать — ${esc(games[i].game)}">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 4 4M4 16 17 3a2.83 2.83 0 0 1 4 4L8 20l-5 1Z"/></svg></button>`;
+}
+function modeControls(i,selected,card=false){
   const locked=i!==-1&&!modesEditable;
   const labels=modes.filter(m=>selected.includes(m));
   const buttons=(labels.length||i!==-1?labels:[""]).map(m=>
     `<button type="button" aria-haspopup="dialog" ${i!==-1?"disabled":""} data-tag="${m}" data-index="${i}" aria-pressed="${!!m}">${modeNames[m]||"Выбрать"}</button>`
   ).join("");
-  const pencil=i===-1?"":`<button type="button" class="edit-game" aria-haspopup="dialog" data-index="${i}" ${locked?"hidden":""} title="Редактировать" aria-label="Редактировать — ${esc(games[i].game)}">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 4 4M4 16 17 3a2.83 2.83 0 0 1 4 4L8 20l-5 1Z"/></svg></button>`;
-  return `<span class="ig-modes" role="group" aria-label="Режимы игры" title="${locked?lockedHint:""}">${buttons}${pencil}</span>`;
+  if(card&&!labels.length)return "";
+  const pencil=i===-1||card?"":gamePencil(i);
+  return `<span class="ig-modes" role="group" aria-label="Режимы игры" title="${locked&&!card?lockedHint:""}">${buttons}${pencil}</span>`;
 }
 const picker=document.createElement("dialog");
 picker.id="modePicker";
@@ -730,7 +716,7 @@ window.addEventListener("keydown",e=>{
 },true);
 function openModes(button){
   if(picker.open||button.disabled||editingMeta)return;
-  const group=button.closest(".ig-modes");
+  const group=button.closest(".ig-modes,.ig-card");
   const i=Number(button.dataset.index);
   const draft=i===-1&&group.closest("#gameEntries");
   const g=games[i];
@@ -831,18 +817,18 @@ async function changeMeta(g,changes){
   }finally{editingMeta=false;render();}
 }
 document.addEventListener("click",e=>{
-  const button=e.target.closest(".ig-modes .edit-game,#gameEntries [data-tag]");
+  const button=e.target.closest(".edit-game,#gameEntries [data-tag]");
   if(button)openModes(button);
 });
 $("modeTabs").onclick=e=>{
   const button=e.target.closest("[data-mode]");
-  if(!button)return;
+  if(!button||gameMode===button.dataset.mode)return;
   gameMode=button.dataset.mode;
   currentPage=1; saveUI();render();
 };
 $("viewTabs").onclick=e=>{
   const button=e.target.closest("[data-view]");
-  if(!button)return;
+  if(!button||gameView===button.dataset.view)return;
   gameView=button.dataset.view;
   saveUI();render();
 };
@@ -890,6 +876,7 @@ function renderView(rows){
   grid.hidden=gameView!=="cards"||!rows.length;
   const key=grid.hidden?"":JSON.stringify(rows.map(({i,g})=>[i,g.game,g.rating,g.favorite,g.extra_json]));
   if(key===gridKey)return;
+  closeGameMenu();
   gridKey=key;
   artObserver?.disconnect();
   grid.replaceChildren();
@@ -897,18 +884,18 @@ function renderView(rows){
   grid.innerHTML=rows.map(({i,g})=>{
     const title=esc(g.game),cover=coverKey(g);
     const hue=Array.from(g.game).reduce((a,c)=>(a*31+c.codePointAt(0))%6,0);
-    return `<article class="ig-card tone-${hue} ${g.favorite?"favorite-row":""}" data-index="${i}">
+    return `<article class="ig-card tone-${hue} ${g.favorite?"favorite-row":""}" data-index="${i}" tabindex="0" aria-label="${title}">
       <div class="ig-art-wrap">
-        <button type="button" class="ig-art" data-art="${cover||""}" aria-label="${cover?"Заменить":"Добавить"} обложку для ${title}">
+        <div class="ig-art" data-art="${cover||""}">
           <strong aria-hidden="true">${esc(Array.from(g.game)[0]?.toUpperCase())}</strong>
-          <span>${cover?"Заменить":"+ Обложка"}</span>
-        </button>
+        </div>
+        ${gamePencil(i)}
+        <button type="button" class="ig-cover-action" aria-haspopup="true" aria-expanded="false" ${modesEditable?"":"hidden"}>${cover?"Изменить":"Обложка"}</button>
         <button type="button" class="ig-star" data-fav="${i}" aria-pressed="${!!g.favorite}" aria-label="Избранное" ${!g.favorite&&g.rating!=="Понравилось"?"disabled":""}>${g.favorite?"★":"☆"}</button>
-        ${cover?'<button type="button" class="ig-remove-art" aria-label="Убрать обложку" title="Убрать обложку">×</button>':""}
       </div>
       <button class="ig-card-name" type="button" title="${title}" aria-label="Скопировать название ${title}">${title}</button>
-      ${modeControls(i,modesOf(g))}
-      <select class="ig-card-rating ${clsForRating(g.rating)}" aria-label="Оценка игры ${title}">${selectOptions(ratings,g.rating)}</select>
+      ${modeControls(i,modesOf(g),true)}
+      <div class="ig-card-rating ${clsForRating(g.rating)}">${esc(g.favorite?"Избранное":g.rating||"Запланировано")}</div>
     </article>`;
   }).join("");
   alignCards();
@@ -940,35 +927,127 @@ async function setCover(g,file){
   }catch{toastMsg("Не удалось сохранить обложку","error");}
   finally{artBusy=false;}
 }
-grid.addEventListener("click",async e=>{
-  const card=e.target.closest(".ig-card");
-  if(!card)return;
-  const i=+card.dataset.index,g=games[i];
-  if(!g)return;
-  if(!modesEditable&&e.target.closest(".ig-art,.ig-remove-art"))return;
-  if(e.target.closest(".ig-art")){
-    const input=document.createElement("input");
-    input.type="file";input.accept="image/png,image/jpeg,image/webp";
-    input.onchange=()=>setCover(g,input.files[0]);input.click();
-  }else if(e.target.closest(".ig-remove-art")){
-    const key=coverKey(g);
-    if(!key||artBusy||!await openConfirmDialog({title:"Убрать обложку?",message:g.game,confirmLabel:"Убрать",danger:true}))return;
-    if(modesEditable&&key===coverKey(g)&&await changeMeta(g,{igCover:null}))
-      await artInvoke("poster_remove",{key}).catch(()=>toastMsg("Файл остался в папке обложек","error"));
-  }else if(e.target.closest(".ig-card-name")){
-    const tr=tbody.querySelector('.game-name[data-i="'+i+'"]')?.closest("tr");
-    if(tr)await copyGameNameFromRow(tr);
-  }
-});
-grid.addEventListener("change",e=>{
-  if(e.target.matches(".ig-card-rating"))void update(+e.target.closest(".ig-card").dataset.index,"rating",e.target.value);
-});
-grid.addEventListener("contextmenu",async e=>{
-  if(e.target.closest(".ig-modes")){e.preventDefault();return;}
-  const card=e.target.closest(".ig-card");
-  if(!card)return;
-  e.preventDefault();
+
+// Selection is local to the visible page. Never store it with the collection.
+let gameMenu=null,coverTrigger=null;
+function closeGameMenu(){
+  gameMenu?.remove();
+  coverTrigger?.setAttribute("aria-expanded","false");
+  gameMenu=coverTrigger=null;
+}
+function selectCard(card){
+  const old=grid.querySelector(".ig-card.is-selected");
+  if(old!==card)old?.classList.remove("is-selected");
+  card?.classList.add("is-selected");
+}
+async function copyCardTitle(g){
+  try{
+    await navigator.clipboard.writeText(g.game);
+    toastMsg(`«${g.game}» скопировано.`,"success");
+  }catch{toastMsg("Не удалось скопировать название","error");}
+}
+async function pasteGameCover(card,g){
+  if(!modesEditable||artBusy)return;
+  try{
+    for(const item of await navigator.clipboard.read()){
+      const type=item.types.find(t=>["image/png","image/jpeg","image/webp"].includes(t));
+      if(!type)continue;
+      const file=await item.getType(type);
+      if(card.isConnected&&card.classList.contains("is-selected"))await setCover(g,file);
+      return;
+    }
+    toastMsg("В буфере обмена нет изображения","info");
+  }catch{toastMsg("Не удалось прочитать изображение. Выберите файл с ПК.","error");}
+}
+function openGameMenu(card,x,y,trigger=null){
+  closeGameMenu();
   const g=games[+card.dataset.index];
-  if(g&&await openConfirmDialog({title:"Переместить игру в корзину?",message:g.game,confirmLabel:"В корзину",danger:true}))
-    await deleteGameAtIndex(games.indexOf(g));
+  if(!g||(trigger&&!modesEditable))return;
+  selectCard(card);
+  const menu=document.createElement("div");
+  gameMenu=menu;
+  coverTrigger=trigger;
+  trigger?.setAttribute("aria-expanded","true");
+  menu.className="ig-game-menu";
+  menu.setAttribute("role","group");
+  menu.setAttribute("aria-label",trigger?"Обложка":"Действия с игрой");
+  function action(label,fn,danger=false){
+    const button=document.createElement("button");
+    button.type="button";button.textContent=label;
+    if(danger)button.className="danger";
+    button.onclick=async()=>{
+      closeGameMenu();
+      if(!card.isConnected||games[+card.dataset.index]!==g||(trigger&&!modesEditable))return;
+      await fn();
+    };
+    menu.append(button);
+  }
+  if(trigger){
+    action("Выбрать с ПК",()=>{
+      const input=document.createElement("input");
+      input.type="file";input.accept="image/png,image/jpeg,image/webp";
+      input.onchange=()=>setCover(g,input.files[0]);input.click();
+    });
+    action("Вставить из буфера",()=>pasteGameCover(card,g));
+    if(coverKey(g))action("Убрать обложку",async()=>{
+      const key=coverKey(g);
+      if(!key||artBusy||!await openConfirmDialog({title:"Убрать обложку?",message:g.game,confirmLabel:"Убрать",danger:true}))return;
+      if(modesEditable&&games.includes(g)&&key===coverKey(g)&&await changeMeta(g,{igCover:null}))
+        await artInvoke("poster_remove",{key}).catch(()=>toastMsg("Файл остался в папке обложек","error"));
+    },true);
+  }else{
+    action("Скопировать название",()=>copyCardTitle(g));
+    action("Переместить в корзину",async()=>{
+      if(await openConfirmDialog({title:"Переместить игру в корзину?",message:g.game,confirmLabel:"В корзину",danger:true})){
+        const index=games.indexOf(g);
+        if(index>=0)await deleteGameAtIndex(index);
+      }
+    },true);
+  }
+  document.body.append(menu);
+  if(trigger){
+    const r=trigger.getBoundingClientRect();
+    x=r.left+(r.width-menu.offsetWidth)/2;
+    y=r.top>menu.offsetHeight+12?r.top-menu.offsetHeight-6:r.bottom+6;
+  }
+  menu.style.left=Math.max(8,Math.min(x,innerWidth-menu.offsetWidth-8))+"px";
+  menu.style.top=Math.max(8,Math.min(y,innerHeight-menu.offsetHeight-8))+"px";
+  menu.firstElementChild.focus({preventScroll:true});
+}
+grid.addEventListener("click",e=>{
+  const card=e.target.closest(".ig-card");
+  selectCard(card);
+  if(!card)return;
+  const trigger=e.target.closest(".ig-cover-action");
+  if(trigger){
+    if(coverTrigger===trigger)closeGameMenu();
+    else openGameMenu(card,0,0,trigger);
+  }else if(e.target.closest(".ig-card-name"))void copyCardTitle(games[+card.dataset.index]);
+});
+grid.addEventListener("contextmenu",e=>{
+  const card=e.target.closest(".ig-card");
+  if(!card)return;
+  e.preventDefault();e.stopPropagation();
+  openGameMenu(card,e.clientX,e.clientY);
+});
+document.addEventListener("pointerdown",e=>{
+  if(grid.hidden||gameMenu?.contains(e.target))return;
+  if(!coverTrigger?.contains(e.target))closeGameMenu();
+  if(!e.target.closest(".ig-card,dialog,.modal-backdrop"))selectCard(null);
+},true);
+for(const event of ["resize","scroll","blur"])window.addEventListener(event,closeGameMenu);
+document.addEventListener("keydown",e=>{
+  if(grid.hidden||e.defaultPrevented||e.repeat||e.target.closest("input,textarea,select,[contenteditable]")||document.querySelector("dialog[open],.modal-backdrop.show,.igroteka-native-dialog-layer.open"))return;
+  if(e.key==="Escape"){
+    if(gameMenu)closeGameMenu();
+    else{selectCard(null);if(grid.contains(document.activeElement))document.activeElement.blur();}
+    return;
+  }
+  if(gameMenu)return;
+  if(e.target.matches(".ig-card")&&["Enter"," "].includes(e.key)){e.preventDefault();selectCard(e.target);return;}
+  const card=grid.querySelector(".ig-card.is-selected");
+  if(!card||!e.ctrlKey||e.altKey||e.metaKey||e.shiftKey)return;
+  const g=games[+card.dataset.index];
+  if(e.code==="KeyC"){e.preventDefault();void copyCardTitle(g);}
+  if(e.code==="KeyV"&&modesEditable){e.preventDefault();void pasteGameCover(card,g);}
 });
