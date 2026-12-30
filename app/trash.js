@@ -269,6 +269,7 @@ async function deleteGameAtIndex(i){
 
 document.addEventListener("click",async e=>{
   if(e.target.dataset.fav!==undefined){
+    if(!modesEditable||e.target.disabled)return;
     const i=+e.target.dataset.fav;
     if(games[i]){
       const next=!games[i].favorite;

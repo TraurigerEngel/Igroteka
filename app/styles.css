@@ -2419,15 +2419,15 @@ tbody tr:hover td{background:rgba(21,22,25,.68)!important}
 .ig-viewbar,.ig-viewbar>div,.ig-name-line,.ig-add-modes,.ig-modes{display:flex;align-items:center;gap:8px}
 .ig-viewbar{flex-wrap:wrap;justify-content:space-between;margin:0 0 10px}
 .ig-viewbar button,.ig-modes button{height:34px;padding:0 14px;border:1px solid #36343e;border-radius:10px;background:#111115;color:#b1afb9;font-size:13px;font-weight:600;white-space:nowrap;transition:background .18s,border-color .18s,color .18s,transform .15s}
-.ig-viewbar button:hover{transform:translateY(-1px)}
+.ig-viewbar button:is(:hover,:active){transform:none!important}
 .ig-viewbar button:hover:not([aria-pressed=true]){
   background:rgba(20,21,24,.72);
   border-color:#43474c;
   color:#fff;
 }
 #modeTabs button:hover:not([aria-pressed=true]){box-shadow:0 0 0 1px rgba(255,255,255,.025)}
-.ig-modes button:hover{transform:translateY(-1px)}
-.ig-viewbar button:active,.ig-modes button:active{transform:scale(.96)}
+#modal .ig-modes button:hover{transform:translateY(-1px)}
+#modal .ig-modes button:active{transform:scale(.96)}
 .ig-viewbar button:focus-visible,.ig-modes button:focus-visible,#gameGrid button:focus-visible{outline:2px solid #c78dff!important;outline-offset:2px}
 .ig-name-line .game-name{min-width:0;flex:1}
 #modal .ig-add-modes{grid-column:1/-1;flex-wrap:wrap;gap:8px 12px;color:#d4d5da;font-size:13px}
@@ -2436,13 +2436,13 @@ tbody tr:hover td{background:rgba(21,22,25,.68)!important}
   height:34px;min-width:78px;padding:0 14px;border-radius:8px;
   font-size:14px;font-weight:600;background:#0c0d0f;color:#c5c7ca;border-color:#303236;
 }
-tr.rating-liked .ig-modes,.ig-card:has(.ig-card-rating.rating-liked){--entry-accent:var(--like)}
-tr.rating-normal .ig-modes,.ig-card:has(.ig-card-rating.rating-normal){--entry-accent:var(--normal)}
-tr.rating-disliked .ig-modes,.ig-card:has(.ig-card-rating.rating-disliked){--entry-accent:var(--dislike)}
-tr.rating-in-progress .ig-modes,.ig-card:has(.ig-card-rating.rating-in-progress){--entry-accent:var(--progress)}
-tr.rating-planned .ig-modes,.ig-card:has(.ig-card-rating.rating-planned){--entry-accent:var(--planned)}
-tr.rating-favorite .ig-modes,.ig-card:has(.ig-card-rating.rating-favorite){--entry-accent:var(--favorite)}
-tr.favorite-row .ig-modes,#gameGrid .ig-card.favorite-row{--entry-accent:var(--favorite)}
+tr.rating-liked,.ig-card:has(.ig-card-rating.rating-liked){--entry-accent:var(--like)}
+tr.rating-normal,.ig-card:has(.ig-card-rating.rating-normal){--entry-accent:var(--normal)}
+tr.rating-disliked,.ig-card:has(.ig-card-rating.rating-disliked){--entry-accent:var(--dislike)}
+tr.rating-in-progress,.ig-card:has(.ig-card-rating.rating-in-progress){--entry-accent:var(--progress)}
+tr.rating-planned,.ig-card:has(.ig-card-rating.rating-planned){--entry-accent:var(--planned)}
+tr.rating-favorite,.ig-card:has(.ig-card-rating.rating-favorite){--entry-accent:var(--favorite)}
+tr.favorite-row,#gameGrid .ig-card.favorite-row{--entry-accent:var(--favorite)}
 :is(#gameGrid,#modal,table) .ig-modes button:hover{
   border-color:color-mix(in srgb,var(--entry-accent) 60%,#303236);
   background:color-mix(in srgb,var(--entry-accent) 8%,#0c0d0f);color:#fff;
@@ -2468,28 +2468,17 @@ tr.favorite-row .ig-modes,#gameGrid .ig-card.favorite-row{--entry-accent:var(--f
 .ig-art:before{content:"";position:absolute;inset:6%;border:1px solid #ffffff20;border-radius:8px}
 .ig-art strong{font:500 74px Georgia,serif;color:color-mix(in srgb,var(--tone) 45%,white);opacity:.88}
 .ig-art img{position:absolute;inset:0;height:100%;width:100%;object-fit:cover}
-.ig-art span{position:absolute;bottom:10%;color:#e2dce9;font-size:12px;background:#090911af;border:1px solid #ffffff23;padding:6px 10px;border-radius:8px;z-index:1;transition:opacity .2s}
-.ig-art.loaded span{opacity:0}
 #gameGrid .ig-art:hover{border-color:var(--tone)}
-.ig-art:hover span,.ig-art:focus-visible span{opacity:1}
-#gameGrid :is(.ig-star,.ig-remove-art){position:absolute;top:8px;right:8px;display:grid;place-items:center;padding:0;width:30px;height:30px;line-height:1;font-size:19px;border-radius:10px;background:#08080ad9;color:white;border:1px solid #ffffff35}
+#gameGrid .ig-star{position:absolute;top:8px;right:8px;display:grid;place-items:center;padding:0;width:30px;height:30px;line-height:1;font-size:19px;border-radius:10px;background:#08080ad9;color:white;border:1px solid #ffffff35}
 #gameGrid .ig-star[aria-pressed=true]{color:#ffcb54}
 #gameGrid .ig-star:disabled{display:none}
-#gameGrid .ig-remove-art{top:auto;bottom:10%;left:calc(50% + 28px);right:auto;opacity:0}
-#gameGrid .ig-art-wrap:has(.ig-remove-art) .ig-art span{transform:translateX(-18px);height:30px;display:grid;place-items:center}
-#gameGrid .ig-art-wrap:hover .ig-art.loaded:not(:disabled) span{opacity:1}
-#gameGrid .ig-art-wrap:hover .ig-remove-art,#gameGrid .ig-remove-art:focus-visible{opacity:1}
 #gameGrid .ig-card-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;line-height:19px;height:38px;padding:0;border:0;background:transparent;color:#efeff3;font-size:14px;font-weight:650;text-align:center}
 #gameGrid .ig-card-name:hover{color:#d9b8ff}
 .ig-card .ig-modes{justify-content:center}
-#gameGrid .igroteka-select-trigger{height:33px;min-height:33px;font-size:13px}
-#gameGrid .igroteka-select-label{text-align:center}
-#gameGrid .ig-art strong{font:500 78px/1 Georgia,serif!important;z-index:1;text-shadow:0 6px 21px #0006}
+#gameGrid .ig-art strong{font:500 74px/1 Georgia,serif!important;z-index:1;text-shadow:0 6px 21px #0006}
 #gameGrid .ig-art::after{content:"";position:absolute;inset:0;background:repeating-radial-gradient(ellipse 85% 72% at 108% 106%,transparent 0 11px,#ffffff10 12px,transparent 13px 15px);pointer-events:none}
 #gameGrid .ig-art.loaded::after,#gameGrid .ig-art.loaded strong{display:none}
 #gameGrid .ig-art.loaded img{z-index:1}
-#gameGrid .ig-art span{z-index:2}
-#gameGrid .ig-art-wrap>button:not(.ig-art){z-index:3;font-size:19px!important}
 #gameGrid .ig-modes button{font-size:13px!important;height:28px;font-weight:500!important}
 #gameGrid .ig-card .ig-modes{gap:4px}
 #gameGrid .ig-card .ig-modes button{padding-inline:7px}
@@ -2601,16 +2590,6 @@ tr.favorite-row .ig-modes,#gameGrid .ig-card.favorite-row{--entry-accent:var(--f
 #gameGrid .ig-card .ig-modes{display:flex;flex-wrap:wrap;justify-content:center}
 #gameGrid .ig-card .ig-modes button[data-tag]{flex:0 0 auto;min-width:50px;padding-inline:8px}
 #gameGrid .ig-card .ig-modes{align-items:center;justify-content:center;gap:6px;margin-top:auto}
-#gameGrid .ig-card :is(.ig-card-rating,.igroteka-select-trigger,.igroteka-select-label){
-  color:var(--entry-accent,var(--text))!important;
-}
-#gameGrid .ig-card .igroteka-select-shell{margin-top:auto}
-#gameGrid .ig-card .igroteka-select-trigger{
-  border-color:color-mix(in srgb,var(--entry-accent) 32%,#313237)!important;
-  background:color-mix(in srgb,var(--entry-accent) 6%,#0b0c0e)!important;
-}
-#gameGrid .ig-art:disabled{opacity:1!important;filter:none!important;pointer-events:none;transform:none!important}
-#gameGrid .ig-art:disabled span,#gameGrid .ig-remove-art:disabled{display:none!important}
 #modal .ig-modes button:enabled:last-child::after{content:"⌄";margin-left:5px}
 #modePicker{position:fixed;inset:auto;margin:0;padding:0;width:254px;max-width:94vw;max-height:92vh;overflow:auto;background:#101115;color:#efeff1;border:1px solid #393a42;border-radius:14px;box-shadow:0 12px 40px #000b}
 #modePicker::backdrop{background:#0002}
@@ -2640,8 +2619,77 @@ tr.favorite-row .ig-modes,#gameGrid .ig-card.favorite-row{--entry-accent:var(--f
 #gameGrid .ig-card{position:relative}
 #gameGrid .ig-card-name{margin-top:5px}
 #gameGrid .ig-card .ig-modes:not(:has([data-tag])){display:contents!important}
-#gameGrid .ig-card .ig-modes button.edit-game:not([hidden]){
-  position:absolute;top:8px;left:8px;z-index:4;width:30px;height:30px;
-  background:#08080aeb;border-radius:10px;border-color:#ffffff45;color:#fff
+/* Cards: a single, stationary selection outline covers the full entry. */
+#gameGrid .ig-card{isolation:isolate;outline:none;transition:opacity .17s ease,filter .17s ease;user-select:none}
+#gameGrid .ig-card::after{
+  content:"";position:absolute;inset:-5px;pointer-events:none;z-index:-1;
+  border-radius:13px;border:1px solid transparent;transition:border-color .19s,background-color .19s;
 }
-#gameGrid .ig-card .ig-modes button.edit-game:hover{color:var(--entry-accent);border-color:var(--entry-accent)}
+#gameGrid .ig-card:is(:hover,:focus-within)::after{
+  border-color:#67e8f96b;background:#67e8f903;box-shadow:0 0 14px #67e8f913;
+}
+#gameGrid .ig-card.is-selected::after{
+  border-color:#67e8f9bd;background:#67e8f904;box-shadow:0 0 0 1px #67e8f916,0 0 17px #67e8f921;
+}
+#gameGrid .ig-card:is(:hover,:focus-within,.is-selected) .ig-art{border-color:transparent;box-shadow:0 7px 18px #0004}
+#gameGrid:has(>.is-selected)>.ig-card:not(.is-selected){opacity:.74;filter:brightness(.85) saturate(.84)}
+#gameGrid:has(>.is-selected)>.ig-card:not(.is-selected):is(:hover,:focus-within){opacity:.88;filter:brightness(.94) saturate(.94)}
+#gameGrid .ig-card-name{cursor:copy;transform:none;box-shadow:none;font-size:14px!important;font-weight:650!important}
+#gameGrid .ig-card-rating{
+  margin-top:auto;box-sizing:border-box;display:grid;place-items:center;height:33px;cursor:default;
+  color:var(--entry-accent);background:color-mix(in srgb,currentColor 6%,transparent);
+  border:1px solid color-mix(in srgb,currentColor 32%,transparent);border-radius:8px;font-size:14px;
+}
+#gameGrid .ig-art-wrap>button{position:absolute;z-index:3;box-sizing:border-box;padding:0;display:grid;place-items:center;height:29px;min-height:29px;line-height:1!important;border-radius:8px;background:#101014ea}
+#gameGrid .ig-art-wrap>button:is([hidden],:disabled){display:none!important}
+#gameGrid .ig-art-wrap .edit-game{
+  bottom:10px;left:10px;width:29px;color:var(--entry-accent);
+  border:1px solid color-mix(in srgb,currentColor 60%,#22222b);
+}
+#gameGrid .ig-art-wrap .ig-star{width:29px;top:9px;right:9px;font-size:18px!important}
+#gameGrid .ig-art-wrap .ig-star[aria-pressed=true]{color:var(--favorite);border-color:color-mix(in srgb,currentColor 52%,#28272c)}
+#gameGrid .ig-art-wrap .ig-cover-action{
+  bottom:10px;left:45px;right:45px;font-size:13px!important;font-weight:500!important;
+  color:#dedbe5;background:#0c0c11bf;border:1px solid #ffffff30;
+}
+#gameGrid .ig-art-wrap button:not([inert]):hover{border-color:var(--entry-accent);background:#17161c}
+#gameGrid .ig-art-wrap .ig-star[inert],#tbody .favorite-btn[inert]{pointer-events:none}
+#tbody .game-status{color:var(--entry-accent);font-weight:550;white-space:nowrap;cursor:default}
+#tbody .rating-center{grid-template-columns:8px minmax(0,158px) 8px!important;column-gap:6px!important}
+#tbody .favorite-btn:disabled{visibility:hidden}
+#tbody .game-name{caret-color:transparent}
+.ig-game-menu{position:fixed;z-index:11000;display:grid;gap:3px;padding:5px;border:1px solid #3c3942;border-radius:11px;background:#121216;box-shadow:0 10px 24px #0009}
+.ig-game-menu button{padding:8px 12px;text-align:left;background:transparent;border:0;border-radius:7px;color:#edebf3;font-size:13px!important}
+.ig-game-menu button.danger{color:var(--dislike)}
+.ig-game-menu button:is(:hover,:focus-visible){background:#ffffff10}
+
+#modePicker.editing{--editor-color:var(--pick)}
+#modePicker.editing :is(input,select,button):focus-visible{outline:2px solid var(--editor-color);outline-offset:2px}
+#modePicker.editing footer button[type=submit]{color:var(--editor-color);border-color:currentColor;background:color-mix(in srgb,currentColor 10%,#101014)}
+#modePicker.editing footer button:hover{border-color:var(--editor-color);box-shadow:0 0 12px color-mix(in srgb,var(--editor-color) 20%,transparent)}
+#modePicker.editing .movie-star:has(:disabled){opacity:.6}
+#modePicker.editing button:hover,#modePicker.editing button[type=submit]{color:var(--pick);border-color:currentColor}
+#modePicker.editing{margin:auto;padding:0;color:#eee;background:#101014;border:1px solid #ffffff30;border-radius:16px;width:min(482px,94vw);color-scheme:dark;box-shadow:0 20px 70px #000b}
+#modePicker.editing::backdrop{background:#000a;backdrop-filter:blur(5px)}
+#modePicker.editing form{padding:22px;display:grid;gap:16px}
+#modePicker.editing strong{margin:0;font-size:21px}
+#modePicker.editing section{display:grid;grid-template-columns:1.55fr 1fr;gap:12px}
+#modePicker.editing label{display:grid;gap:7px;color:#ccc;font-size:14px;min-width:0}
+#modePicker.editing input:not([type=checkbox]),#modePicker.editing select,#modePicker.editing button{position:static;appearance:auto;width:100%;height:39px;background:#19191f;color:#eee;border:1px solid #393940;border-radius:8px;padding:0 10px;font:inherit;opacity:1}
+#modePicker.editing .movie-star,#modePicker.editing footer{display:flex;align-items:center;gap:9px}
+#modePicker.editing input[type=checkbox]{width:17px;height:17px;accent-color:var(--pick)}
+#modePicker.editing footer{justify-content:flex-end;position:static;border-top:1px solid #ffffff21;padding-top:15px}
+#modePicker.editing footer button{width:auto;padding:0 15px;cursor:pointer;font-size:14px}
+#modePicker.editing [role=alert]{color:#ff8792;font-size:14px}
+#modePicker.editing [role=alert]:empty{display:none}
+#modePicker.editing{inset:0!important;max-height:94vh}
+#modePicker.editing .game-fields{display:grid;gap:16px}
+#modePicker.editing label,#modePicker.editing small,#modePicker.editing strong{padding:0;background:none}
+#modePicker.editing form>label{display:flex;align-items:center;cursor:pointer}
+#modePicker.editing footer button{flex:none}
+#modePicker.editing .movie-star:has(:disabled){visibility:hidden}
+#modePicker.editing .game-fields input[type=text],#modePicker.editing .game-fields select{box-sizing:border-box;cursor:auto}
+#modePicker.editing .game-fields select{cursor:pointer}
+:is(#gameGrid,#tbody) .ig-modes span[data-tag]{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:50px;height:28px;padding:0 8px;border-radius:7px;border:1px solid color-mix(in srgb,var(--entry-accent) 48%,#373840);background:color-mix(in srgb,var(--entry-accent) 9%,#101014);color:color-mix(in srgb,var(--entry-accent) 75%,white);font-size:13px;font-weight:500;pointer-events:none}
+#tbody .ig-modes span[data-tag]{height:25px;font-size:12px}
+#gameGrid .ig-score{position:absolute;bottom:10px;right:10px;box-sizing:border-box;z-index:3;display:grid;place-items:center;width:29px;height:29px;border:1px solid currentColor;border-radius:7px;background:#0c0c10de;font-size:13px;font-weight:700;pointer-events:none}
