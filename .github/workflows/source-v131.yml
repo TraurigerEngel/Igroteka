@@ -1,0 +1,54 @@
+name: Correct v1.3.1 source metadata
+on:
+  push:
+    branches: [maintenance/source-v131]
+    paths: [.github/workflows/source-v131.yml]
+permissions:
+  contents: write
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 56873a51fd60eccf5957cc1fcc837ed1a00ec242
+          persist-credentials: false
+      - name: Compare archives and refresh checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir old new check
+          src=Igroteka_v1.3.1_Source.zip
+          gh release download v1.3.1 -D old
+          (cd old && sha256sum -c SHA256SUMS.txt && echo 'bd1a6916bbccb533fd19c1592c71bd387b5008b95f567f68649d8b4ca61cdc23  Igroteka_v1.3.1_Source.zip' | sha256sum -c -)
+          git archive --format=zip -o "new/$src" HEAD
+          python3 - <<'PY'
+          import zipfile, json, hashlib, pathlib
+          name='Igroteka_v1.3.1_Source.zip'
+          with zipfile.ZipFile('old/'+name) as a, zipfile.ZipFile('new/'+name) as b:
+              assert sorted(a.namelist())==sorted(b.namelist())
+              diff=[f for f in a.namelist() if a.read(f)!=b.read(f)]
+              print('Changed files:',diff)
+              assert diff==['package-lock.json']
+              assert a.read(diff[0]).replace(b'Igroteka Standalone v1.3.0 Stable',b'Igroteka Standalone v1.3.1 Stable',1)==b.read(diff[0])
+              desc=json.loads(b.read(diff[0]))['packages']['']['description']
+              assert desc==json.loads(b.read('package.json'))['description']=='Igroteka Standalone v1.3.1 Stable'
+              print(desc)
+          digest=lambda d: hashlib.sha256(pathlib.Path(d,name).read_bytes()).hexdigest().encode()
+          sums=pathlib.Path('old/SHA256SUMS.txt').read_bytes()
+          assert sums.count(digest('old'))==1
+          pathlib.Path('new/SHA256SUMS.txt').write_bytes(sums.replace(digest('old'),digest('new')))
+          PY
+          verify() {
+            gh release download v1.3.1 -D check &&
+            cmp "new/$src" "check/$src" &&
+            cmp new/SHA256SUMS.txt check/SHA256SUMS.txt &&
+            cmp old/Igroteka_v1.3.1_Update.zip check/Igroteka_v1.3.1_Update.zip &&
+            cmp old/Igroteka_v1.3.1_Clean_Portable.zip check/Igroteka_v1.3.1_Clean_Portable.zip &&
+            (cd check && sha256sum -c SHA256SUMS.txt && sha256sum "$src")
+          }
+          if ! gh release upload v1.3.1 "new/$src" new/SHA256SUMS.txt --clobber || ! verify; then
+            gh release upload v1.3.1 "old/$src" old/SHA256SUMS.txt --clobber
+            exit 1
+          fi
