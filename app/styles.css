@@ -2443,19 +2443,19 @@ tr.rating-in-progress,.ig-card:has(.ig-card-rating.rating-in-progress){--entry-a
 tr.rating-planned,.ig-card:has(.ig-card-rating.rating-planned){--entry-accent:var(--planned)}
 tr.rating-favorite,.ig-card:has(.ig-card-rating.rating-favorite){--entry-accent:var(--favorite)}
 tr.favorite-row,#gameGrid .ig-card.favorite-row{--entry-accent:var(--favorite)}
-:is(#gameGrid,#modal,table) .ig-modes button:hover{
+#modal .ig-modes button:hover{
   border-color:color-mix(in srgb,var(--entry-accent) 60%,#303236);
   background:color-mix(in srgb,var(--entry-accent) 8%,#0c0d0f);color:#fff;
 }
-:is(#gameGrid,#modal,table) .ig-modes button[aria-pressed=true]{
+#modal .ig-modes button[aria-pressed=true]{
   border-color:var(--entry-accent);background:color-mix(in srgb,var(--entry-accent) 17%,#0c0d0f);
   color:color-mix(in srgb,var(--entry-accent) 65%,white);
 }
-:is(#gameGrid,#modal,table) .ig-modes button[aria-pressed=true]:hover{
+#modal .ig-modes button[aria-pressed=true]:hover{
   background:color-mix(in srgb,var(--entry-accent) 24%,#0c0d0f);
   border-color:color-mix(in srgb,var(--entry-accent) 76%,white);
 }
-:is(#gameGrid,#modal,table) .ig-modes button:focus-visible{outline-color:var(--entry-accent)!important}
+#modal .ig-modes button:focus-visible{outline-color:var(--entry-accent)!important}
 #modal .game-entry-row:has(.ig-add-modes){padding:10px!important;row-gap:10px!important;height:auto!important;max-height:none!important}
 .ig-modes{flex:none;gap:5px}
 .ig-modes button{height:25px;padding:0 9px;border-radius:7px;font-size:11px;letter-spacing:.1px}
@@ -2562,14 +2562,6 @@ tr.favorite-row,#gameGrid .ig-card.favorite-row{--entry-accent:var(--favorite)}
   height:30px;padding-inline:10px;font-size:13px!important;font-weight:500!important;
   transition:background .18s,border-color .18s,color .18s,transform .15s,box-shadow .18s;
 }
-#tbody .ig-name-line .ig-modes button[aria-pressed=true]{
-  border-color:color-mix(in srgb,var(--entry-accent) 65%,#36343e);
-  box-shadow:0 0 8px color-mix(in srgb,var(--entry-accent) 14%,transparent);
-}
-#tbody .ig-name-line .ig-modes button[aria-pressed=true]:hover{
-  border-color:color-mix(in srgb,var(--entry-accent) 85%,#36343e);
-}
-
 .mode-tools{flex-wrap:wrap}
 #modeTabs,#modeEdit{display:flex;align-items:center;gap:8px}
 #modeEdit{width:108px;justify-content:center;padding-inline:8px}
@@ -2588,34 +2580,12 @@ tr.favorite-row,#gameGrid .ig-card.favorite-row{--entry-accent:var(--favorite)}
 }
 :is(#tbody,#gameGrid) .ig-modes:has([data-tag=""]:disabled){display:none}
 #gameGrid .ig-card .ig-modes{display:flex;flex-wrap:wrap;justify-content:center}
-#gameGrid .ig-card .ig-modes button[data-tag]{flex:0 0 auto;min-width:50px;padding-inline:8px}
+#gameGrid .ig-card .ig-modes .ig-tag{flex:0 0 auto;min-width:50px;padding-inline:8px}
 #gameGrid .ig-card .ig-modes{align-items:center;justify-content:center;gap:6px;margin-top:auto}
 #modal .ig-modes button:enabled:last-child::after{content:"⌄";margin-left:5px}
-#modePicker{position:fixed;inset:auto;margin:0;padding:0;width:254px;max-width:94vw;max-height:92vh;overflow:auto;background:#101115;color:#efeff1;border:1px solid #393a42;border-radius:14px;box-shadow:0 12px 40px #000b}
-#modePicker::backdrop{background:#0002}
-#modePicker form{display:grid;gap:4px;padding:12px}
-#modePicker strong{padding:4px 8px 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
-#modePicker label{display:flex;align-items:center;gap:10px;padding:9px;border-radius:8px;cursor:pointer;font-size:14px}
-#modePicker label:hover{background:#ffffff0d}
-#modePicker label:has(:checked),#modePicker button[type=submit]{background:color-mix(in srgb,var(--pick) 13%,#111216);color:color-mix(in srgb,var(--pick) 60%,white)}
-#modePicker input{appearance:auto;accent-color:var(--pick);width:16px;height:16px;cursor:pointer;margin:0}
-#modePicker footer{display:flex;gap:8px;margin-top:8px}
-#modePicker button{flex:1;height:34px;padding:0 8px;background:#15161a;color:#ddd;border:1px solid #373840;border-radius:8px;font-size:13px!important}
-#modePicker button:hover{border-color:var(--pick)}
 .ig-modes .edit-game[hidden],:is(#tbody,#gameGrid) .ig-modes:not(:has([data-tag])):has(.edit-game[hidden]){display:none!important}
 :is(#tbody,#gameGrid) .ig-modes button.edit-game:not([hidden]){display:inline-flex;align-items:center;justify-content:center;padding:0;flex:0 0 30px;height:30px;color:var(--entry-accent);border-color:color-mix(in srgb,var(--entry-accent) 48%,#373840)}
 #gameGrid .ig-card .ig-modes{align-items:center}
-#modePicker.editing{width:390px}
-#modePicker.editing form{padding:18px}
-#modePicker .game-fields label:has(:is(input[type=text],select)){display:grid;cursor:default;background:none}
-#modePicker :is(input[type=text],select){box-sizing:border-box;min-width:0;width:100%;height:38px;background:#0a0b0d;color:#eee;border-radius:8px;border:1px solid #393a42;padding:0 10px}
-#modePicker small{display:block;color:#bbb;padding:10px 9px 0}
-#modePicker [role=alert]{color:#ff8790;padding-inline:8px}
-#modePicker [role=alert]:empty{display:none}
-#modePicker .game-fields label:has(:disabled){opacity:.65}
-#modePicker input[type=checkbox]{opacity:1;position:static;display:block}
-#modePicker button:focus-visible,#modePicker input:focus-visible{outline:2px solid var(--pick)}
-
 #gameGrid .ig-card{position:relative}
 #gameGrid .ig-card-name{margin-top:5px}
 #gameGrid .ig-card .ig-modes:not(:has([data-tag])){display:contents!important}
@@ -2662,3 +2632,53 @@ tr.favorite-row,#gameGrid .ig-card.favorite-row{--entry-accent:var(--favorite)}
 .ig-game-menu button{padding:8px 12px;text-align:left;background:transparent;border:0;border-radius:7px;color:#edebf3;font-size:13px!important}
 .ig-game-menu button.danger{color:var(--dislike)}
 .ig-game-menu button:is(:hover,:focus-visible){background:#ffffff10}
+
+
+/* Library badges are plain labels. Only the draft picker contains buttons. */
+:is(#gameGrid,#tbody) .ig-tag{
+  display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
+  height:28px;padding:0 10px;border-radius:7px;white-space:nowrap;cursor:default;
+  font-size:13px!important;font-weight:500;line-height:1!important;letter-spacing:.1px;
+  color:color-mix(in srgb,var(--entry-accent) 65%,white);
+  border:1px solid var(--entry-accent);background:color-mix(in srgb,var(--entry-accent) 17%,#0c0d0f);
+}
+#tbody .ig-tag{height:30px;border-color:color-mix(in srgb,var(--entry-accent) 65%,#36343e)}
+#gameGrid .ig-score{
+  position:absolute;bottom:10px;right:10px;z-index:3;display:grid;place-items:center;
+  box-sizing:border-box;width:29px;height:29px;pointer-events:none;border-radius:8px;
+  color:var(--entry-accent);background:#0c0c10de;font:700 15px/1 Inter,sans-serif!important;
+  border:1px solid color-mix(in srgb,currentColor 58%,#49434b);
+}
+#modal .game-entry-favorite:has(:disabled),#modePicker .ig-editor-star:has(:disabled){visibility:hidden}
+#modal .ig-add-score{display:flex;align-items:center;gap:8px;margin-left:auto}
+#modal .ig-add-score select{appearance:auto;width:138px;height:34px;background:#19191f;border:1px solid #393940;color:#eee;border-radius:8px;padding:0 8px;cursor:pointer}
+#modePicker{
+  position:fixed;inset:auto;margin:0;padding:0;width:min(482px,94vw);max-height:92vh;
+  overflow:auto;color:#eee;background:#101014;border:1px solid #ffffff30;
+  border-radius:16px;color-scheme:dark;box-shadow:0 20px 70px #000b;
+}
+#modePicker::backdrop{background:#000a;backdrop-filter:blur(5px)}
+#modePicker form,#modePicker .game-fields:not([hidden]){display:grid;gap:16px}
+#modePicker form{padding:22px}
+#modePicker h2{margin:0;font-size:21px}
+#modePicker section{display:grid;grid-template-columns:1.55fr 1fr;gap:12px}
+#modePicker label{display:grid;gap:7px;color:#ccc;font-size:14px;min-width:0}
+#modePicker input:not([type=checkbox]),#modePicker select,#modePicker button{
+  position:static;appearance:auto;width:100%;height:39px;background:#19191f;color:#eee;
+  border:1px solid #393940;border-radius:8px;padding:0 10px;font:inherit;opacity:1;
+}
+#modePicker input[type=checkbox]{appearance:auto;position:static;display:block;opacity:1;width:17px;height:17px;margin:0;accent-color:var(--pick)}
+#modePicker .ig-editor-star,#modePicker footer,#modePicker fieldset,#modePicker fieldset label{display:flex;align-items:center;gap:9px}
+#modePicker fieldset{margin:0;padding:0;border:0;min-width:0;flex-wrap:wrap;gap:8px 15px}
+#modePicker legend{color:#ccc;padding:0 0 10px}
+#modePicker fieldset label,#modePicker .ig-editor-star,#modePicker input[type=checkbox]{cursor:pointer}
+#modePicker footer{justify-content:flex-end;position:static;border-top:1px solid #ffffff21;padding-top:15px}
+#modePicker footer button{width:auto;padding:0 15px;cursor:pointer;font-size:14px}
+#modePicker button:hover,#modePicker button[type=submit]{color:var(--pick);border-color:currentColor}
+#modePicker [role=alert]{color:#ff8792;font-size:14px}
+#modePicker [role=alert]:empty{display:none}
+#modePicker:not(.editing){width:min(270px,94vw)}
+#modePicker:not(.editing) legend{display:none}
+#modePicker:not(.editing) fieldset{display:grid;gap:12px}
+#modePicker:not(.editing) form{padding:15px}
+#modePicker:not(.editing) footer button{padding:0 10px}

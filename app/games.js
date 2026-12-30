@@ -1,3 +1,39 @@
+// Optional numeric ratings live alongside the existing mode and artwork metadata.
+const scoreOptions='<option value="">Без оценки</option>'+Array.from({length:10},(_,i)=>`<option>${i+1}</option>`).join("");
+function scoreOf(g){
+  const n=g&&gameMeta(g).igScore10;
+  return Number.isInteger(n)&&n>=1&&n<=10?n:null;
+}
+function scoreStatus(n){
+  return n>=7?"Понравилось":n>=5?"Нормально":"Не понравилось";
+}
+function canStar(rating,n){
+  return rating==="Понравилось"&&Number.isInteger(n)&&n>=7&&n<=10;
+}
+function showStar(g){return g.favorite||canStar(g.rating,scoreOf(g));}
+function linkScoreFields(rating,score,star,g,onChange){
+  function sync(){
+    const n=Number(score.value)||null;
+    const legacy=g?.favorite&&star.checked&&rating.value==="Понравилось"&&n===scoreOf(g);
+    star.disabled=!legacy&&!canStar(rating.value,n);
+    if(star.disabled)star.checked=false;
+    onChange();
+  }
+  score.onchange=()=>{
+    if(score.value){
+      rating.value=scoreStatus(+score.value);
+      rating.dispatchEvent(new Event("change",{bubbles:true}));
+    }else sync();
+  };
+  rating.onchange=()=>{
+    if(score.value&&!["Прохожу","Запланировано"].includes(rating.value)&&scoreStatus(+score.value)!==rating.value)score.value="";
+    sync();
+  };
+  star.onchange=sync;
+  sync();
+  return sync;
+}
+
 const ADD_ROW_DEFAULT_RATING="Запланировано";
 let addRowUid=0;
 
@@ -17,45 +53,29 @@ function addRowTemplate(index){
   row.innerHTML=`
     <div class="game-entry-main">
       <input class="game-entry-name" type="text" autocomplete="off" placeholder="Название игры" aria-label="Название игры ${index}">
-      <div class="game-entry-rating-wrap"><select class="game-entry-rating" aria-label="Оценка игры ${index}">${ratingOptionList()}<option class="rating-favorite" value="Избранное" hidden>Избранное</option></select></div>
+      <div class="game-entry-rating-wrap"><select class="game-entry-rating" aria-label="Статус игры ${index}">${ratingOptionList()}</select></div>
     </div>
     <label class="game-entry-favorite">
       <input class="game-entry-favorite-input" type="checkbox" aria-label="Добавить в избранное для игры ${index}">
       <span aria-hidden="true">${lucideSvg("star",{size:16})}</span>
     </label>
     ${index>1?`<button type="button" class="game-entry-remove" aria-label="Удалить строку">${lucideSvg('x',{size:16})}</button>`:''}
-    <div class="ig-add-modes">Режим игры ${modeControls(-1,gameMode==="all"?[]:[gameMode])}</div>
+    <div class="ig-add-modes">Режим игры ${modeControls(-1,gameMode==="all"?[]:[gameMode])}<label class="ig-add-score">Оценка<select class="game-entry-score" data-igroteka-native-select="1">${scoreOptions}</select></label></div>
     <div class="game-entry-error" aria-live="polite"></div>`;
   const input=row.querySelector('.game-entry-name');
   const rating=row.querySelector('.game-entry-rating');
   rating.value=ADD_ROW_DEFAULT_RATING;
   input.addEventListener('input',()=>validateAddRows(false));
-  rating.addEventListener('change',()=>{
+  const favorite=row.querySelector('.game-entry-favorite-input');
+  linkScoreFields(rating,row.querySelector('.game-entry-score'),favorite,null,()=>{
     syncEntryRatingClass(rating);
-    const favorite=row.querySelector('.game-entry-favorite-input');
-    if(favorite){
-      favorite.checked=rating.value==="Избранное";
-      syncEntryFavoriteState(row);
-    }
+    row.classList.toggle("is-favorite",favorite.checked);
   });
   const remove=row.querySelector('.game-entry-remove');
   if(remove)remove.addEventListener('click',()=>{
     const fallback=row.previousElementSibling||row.nextElementSibling;
     if(row.classList.contains("accent-row"))fallback?.classList.add("accent-row");
     row.remove();renumberAddRows();validateAddRows(false);});
-  const favorite=row.querySelector('.game-entry-favorite-input');
-  if(favorite)favorite.addEventListener('change',()=>{
-    if(favorite.checked){
-      if(rating.value!=="Понравилось") { favorite.checked=false; return; }
-      rating.value="Избранное";
-    }else if(rating.value==="Избранное"){
-      rating.value="Понравилось";
-    }
-    syncEntryRatingClass(rating);
-    syncEntryFavoriteState(row);
-  });
-  syncEntryRatingClass(rating);
-  syncEntryFavoriteState(row);
   return row;
 }
 
@@ -75,15 +95,6 @@ function syncRatingMarker(select){
 }
 
 
-function syncEntryFavoriteState(row){
-  const favorite=row?.querySelector('.game-entry-favorite-input');
-  const rating=row?.querySelector('.game-entry-rating');
-  if(!favorite||!rating)return;
-  favorite.checked=rating.value==="Избранное";
-  favorite.disabled=rating.value!=="Понравилось" && rating.value!=="Избранное";
-  row.classList.toggle("is-favorite",favorite.checked);
-}
-
 function renumberAddRows(){
   const rows=[...document.querySelectorAll('#gameEntries .game-entry-row')];
   rows.forEach((row,i)=>{
@@ -92,7 +103,7 @@ function renumberAddRows(){
     const rating=row.querySelector('.game-entry-rating');
     const favorite=row.querySelector('.game-entry-favorite-input');
     if(input){input.setAttribute('aria-label',`Название игры ${n}`);}
-    if(rating){rating.setAttribute('aria-label',`Оценка игры ${n}`);}
+    if(rating){rating.setAttribute('aria-label',`Статус игры ${n}`);}
     if(favorite){favorite.setAttribute('aria-label',`Добавить в избранное для игры ${n}`);}
     const remove=row.querySelector('.game-entry-remove');
     if(remove)remove.setAttribute('aria-label',`Удалить строку ${n}`);
@@ -105,7 +116,8 @@ function getAddRows(){
     modes:[...row.querySelectorAll("[data-tag][aria-pressed=true]")].map(b=>b.dataset.tag),
     name:row.querySelector('.game-entry-name')?.value.trim()||"",
     rating:row.querySelector('.game-entry-rating')?.value||ADD_ROW_DEFAULT_RATING,
-    favorite:Boolean(row.querySelector('.game-entry-favorite-input')?.checked),
+    score:Number(row.querySelector('.game-entry-score').value)||null,
+    favorite:row.querySelector('.game-entry-favorite-input:enabled:checked')!==null,
     error:row.querySelector('.game-entry-error')
   }));
 }
@@ -177,7 +189,7 @@ async function addGame(){
   const addedItems=rows.map((item,index)=>({
     id:nextProvisionalGameId(index),
     game:item.name,
-    extra_json:item.modes.length?JSON.stringify({igModes:item.modes}):null,
+    extra_json:item.modes.length||item.score?JSON.stringify({igModes:item.modes,igScore10:item.score??undefined}):null,
     rating:item.favorite?"Избранное":item.rating,
     favorite:item.favorite,
     lastModified:new Date().toISOString(),
@@ -295,7 +307,7 @@ function render(){
   let identityKey="",tableKey="";
   for(const {g,i,name} of pageRows){
     identityKey+=(identityKey?"\u0001":"")+`${i}|${name}`;
-    tableKey+=(tableKey?"\u0001":"")+`${i}|${name}|${g.rating??""}|${g.favorite?1:0}|${modesOf(g).join(",")}`;
+    tableKey+=(tableKey?"\u0001":"")+`${i}|${name}|${g.rating??""}|${g.favorite?1:0}|${modesOf(g).join(",")}|${scoreOf(g)??""}`;
   }
 
   const rowClassName=(g,name)=>{
@@ -332,7 +344,7 @@ function render(){
         const fav=tr.querySelector(".favorite-btn");
         if(fav){
           fav.classList.toggle("on",Boolean(g.favorite));
-          fav.disabled=!g.favorite && g.rating!=="Понравилось";
+          fav.disabled=!showStar(g);
           fav.dataset.fav=String(i);
           fav.removeAttribute("title");
           fav.textContent=g.favorite?"★":"☆";
@@ -350,7 +362,7 @@ function render(){
           tr.innerHTML=`
         <td class="title"><div class="ig-name-line"><input class="game-name" data-i="${i}" data-k="game" value="${esc(g.game)}" readonly >${modeControls(i,modesOf(g))}</div></td>
         <td class="rating-cell">${gameStatus(g)}</td>
-        <td><button type="button" class="favorite-btn ${g.favorite?"on":""}" data-fav="${i}" ${!g.favorite && g.rating!=="Понравилось"?"disabled":""} aria-label="${g.favorite?"Убрать из избранного":"Добавить в избранное"}">${g.favorite?"★":"☆"}</button></td>`;
+        <td><button type="button" class="favorite-btn ${g.favorite?"on":""}" data-fav="${i}" ${!showStar(g)?"disabled":""} aria-label="${g.favorite?"Убрать из избранного":"Добавить в избранное"}">${g.favorite?"★":"☆"}</button></td>`;
           fragment.appendChild(tr);
         }
         tbody.appendChild(fragment);
@@ -662,7 +674,6 @@ function inMode(g){return gameMode==="all"||modesOf(g).includes(gameMode);}
 // This permission belongs to the current window only. New games stay editable.
 const modeEdit=$("modeEdit");
 let modesEditable=false;
-const lockedHint="Чтобы изменить игру, нажмите «Правка» рядом с фильтром «Мультиплеер»";
 function syncEditLock(){
   for(const el of document.querySelectorAll("#tbody .favorite-btn,#gameGrid .ig-star"))el.inert=!modesEditable;
   for(const el of grid.querySelectorAll(".ig-cover-action,.edit-game"))el.hidden=!modesEditable;
@@ -675,7 +686,7 @@ modeEdit.addEventListener("click",()=>{
   modeEdit.querySelector("span").textContent=modesEditable?"Готово":"Правка";
   modeEdit.title=modesEditable?"Завершить редактирование игр":"Включить редактирование игр";
   for(const group of document.querySelectorAll("#tbody .ig-modes")){
-    group.title=modesEditable?"Изменить режимы":lockedHint;
+
     group.querySelector(".edit-game").hidden=!modesEditable;
   }
 });
@@ -685,27 +696,31 @@ function gamePencil(i){
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 4 4M4 16 17 3a2.83 2.83 0 0 1 4 4L8 20l-5 1Z"/></svg></button>`;
 }
 function modeControls(i,selected,card=false){
-  const locked=i!==-1&&!modesEditable;
+
   const labels=modes.filter(m=>selected.includes(m));
   const buttons=(labels.length||i!==-1?labels:[""]).map(m=>
-    `<button type="button" aria-haspopup="dialog" ${i!==-1?"disabled":""} data-tag="${m}" data-index="${i}" aria-pressed="${!!m}">${modeNames[m]||"Выбрать"}</button>`
+    i!==-1?`<span class="ig-tag" data-tag="${m}">${modeNames[m]}</span>`:
+    `<button type="button" aria-haspopup="dialog" data-tag="${m}" data-index="${i}" aria-pressed="${!!m}">${modeNames[m]||"Выбрать"}</button>`
   ).join("");
   if(card&&!labels.length)return "";
   const pencil=i===-1||card?"":gamePencil(i);
-  return `<span class="ig-modes" role="group" aria-label="Режимы игры" title="${locked&&!card?lockedHint:""}">${buttons}${pencil}</span>`;
+  return `<span class="ig-modes" role="group" aria-label="Режимы игры">${buttons}${pencil}</span>`;
 }
 const picker=document.createElement("dialog");
 picker.id="modePicker";
 picker.setAttribute("aria-label","Режимы игры");
-picker.innerHTML=`<form method="dialog"><strong></strong>
+picker.innerHTML=`<form method="dialog"><h2></h2>
   <div class="game-fields">
     <label>Название<input type="text" autocomplete="off" id="editName" required></label>
-    <label>Статус<select id="editRating" data-igroteka-native-select="1">${ratingOptionList()}</select></label>
-    <label><input id="editFavorite" type="checkbox">Избранное</label>
-    <small>Режимы игры</small>
-  </div>`+modes.map(m=>
+    <section>
+      <label>Статус<select id="editRating" data-igroteka-native-select="1">${ratingOptionList()}</select></label>
+      <label>Оценка<select id="editScore" data-igroteka-native-select="1">${scoreOptions}</select></label>
+    </section>
+    <label class="ig-editor-star"><input id="editFavorite" type="checkbox">В избранном</label>
+  </div>
+  <fieldset><legend>Режимы игры</legend>`+modes.map(m=>
   `<label><input type="checkbox" value="${m}">${modeNames[m]}</label>`
-).join("")+'<div role="alert"></div><footer><button type="button">Отмена</button><button type="submit" value="apply">Применить</button></footer></form>';
+).join("")+'</fieldset><div role="alert"></div><footer><button type="button">Отмена</button><button type="submit" value="apply">Сохранить</button></footer></form>';
 document.body.append(picker);
 picker.querySelector("button").onclick=()=>picker.close("cancel");
 picker.addEventListener("click",e=>{if(!editingMeta&&e.target===picker)picker.close("cancel")});
@@ -727,24 +742,22 @@ function openModes(button){
   fields.hidden=!!draft;
   picker.classList.toggle("editing",!draft);
   const title=$("editName"),rating=$("editRating"),favorite=$("editFavorite");
-  picker.querySelector("strong").textContent=draft?"Режимы игры":"Редактировать игру";
+  picker.querySelector("h2").textContent=draft?"Режимы игры":"Изменить запись";
+  picker.querySelector("button[type=submit]").textContent=draft?"Применить":"Сохранить";
+  const score=$("editScore");
+  score.value=scoreOf(g)??"";
   const error=picker.querySelector('[role=alert]');
   error.textContent="";
   title.disabled=!!draft;
   title.value=g?.game||"";
   rating.value=g?.favorite?"Понравилось":g?.rating||"Запланировано";
   favorite.checked=!!g?.favorite;
-  function syncFavorite(){
-    favorite.disabled=rating.value!=="Понравилось";
-    if(favorite.disabled)favorite.checked=false;
-    const colors=["like","normal","dislike","progress","planned"];
-    if(!draft)picker.style.setProperty("--pick","var(--"+(favorite.checked?"favorite":colors[selectableRatings.indexOf(rating.value)]||"total")+")");
-  }
-  rating.onchange=favorite.onchange=syncFavorite;
-  const inputs=[...picker.querySelectorAll("form > label input")];
+  const inputs=[...picker.querySelectorAll("fieldset input")];
   for(const input of inputs)input.checked=selected.includes(input.value);
   picker.style.setProperty("--pick",getComputedStyle(group).getPropertyValue("--entry-accent").trim()||"var(--total)");
-  syncFavorite();
+  const syncFavorite=linkScoreFields(rating,score,favorite,g,()=>{
+    if(!draft)picker.style.setProperty("--pick","var(--active-filter-color)");
+  });
   const rect=group.getBoundingClientRect();
   picker.returnValue="cancel";
   picker.showModal();
@@ -768,15 +781,23 @@ function openModes(button){
       error.textContent=name?"Эта игра уже есть в списке.":"Введите название игры.";
       title.focus();return;
     }
+    syncFavorite();
+    const nextScore=Number(score.value)||null;
+    const changedScore=nextScore!==scoreOf(g);
     const value=favorite.checked?"Избранное":rating.value;
     const changedModes=next.join()!==selected.join();
-    if(name===g.game&&value===g.rating&&!changedModes){picker.close();return;}
+    if(name===g.game&&value===g.rating&&!changedScore&&!changedModes){picker.close();return;}
     const before={...g};
     const at=new Date().toISOString();
     Object.assign(g,{game:name,rating:value,favorite:favorite.checked,lastModified:at,lastModifiedReason:"Редактирование игры"});
     if("last_modified" in g)g.last_modified=at;
     if("last_modified_reason" in g)g.last_modified_reason=g.lastModifiedReason;
-    if(changedModes)g.extra_json=JSON.stringify({...gameMeta(g),igModes:next});
+    if(changedModes||changedScore){
+      const meta={...gameMeta(g)};
+      if(changedModes)meta.igModes=next;
+      if(changedScore)meta.igScore10=nextScore??undefined;
+      g.extra_json=JSON.stringify(meta);
+    }
     editingMeta=gamesDirty=true;
     form.inert=true;
     try{
@@ -797,7 +818,7 @@ function openModes(button){
       render();
     }
   };
-  picker.onclose=()=>{form.onsubmit=null;rating.onchange=favorite.onchange=null};
+  picker.onclose=()=>{form.onsubmit=null;rating.onchange=score.onchange=favorite.onchange=null};
 }
 let editingMeta=false;
 async function changeMeta(g,changes){
@@ -882,7 +903,7 @@ function renderView(rows){
   grid.replaceChildren();
   if(grid.hidden)return;
   grid.innerHTML=rows.map(({i,g})=>{
-    const title=esc(g.game),cover=coverKey(g);
+    const title=esc(g.game),cover=coverKey(g),score=scoreOf(g);
     const hue=Array.from(g.game).reduce((a,c)=>(a*31+c.codePointAt(0))%6,0);
     return `<article class="ig-card tone-${hue} ${g.favorite?"favorite-row":""}" data-index="${i}" tabindex="0" aria-label="${title}">
       <div class="ig-art-wrap">
@@ -890,8 +911,9 @@ function renderView(rows){
           <strong aria-hidden="true">${esc(Array.from(g.game)[0]?.toUpperCase())}</strong>
         </div>
         ${gamePencil(i)}
+        ${score?`<span class="ig-score" aria-label="Оценка ${score} из 10">${score}</span>`:""}
         <button type="button" class="ig-cover-action" aria-haspopup="true" aria-expanded="false" ${modesEditable?"":"hidden"}>${cover?"Изменить":"Обложка"}</button>
-        <button type="button" class="ig-star" data-fav="${i}" aria-pressed="${!!g.favorite}" aria-label="Избранное" ${!g.favorite&&g.rating!=="Понравилось"?"disabled":""}>${g.favorite?"★":"☆"}</button>
+        <button type="button" class="ig-star" data-fav="${i}" aria-pressed="${!!g.favorite}" aria-label="Избранное" ${!showStar(g)?"disabled":""}>${g.favorite?"★":"☆"}</button>
       </div>
       <button class="ig-card-name" type="button" title="${title}" aria-label="Скопировать название ${title}">${title}</button>
       ${modeControls(i,modesOf(g),true)}

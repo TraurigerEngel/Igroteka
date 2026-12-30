@@ -273,7 +273,7 @@ document.addEventListener("click",async e=>{
     const i=+e.target.dataset.fav;
     if(games[i]){
       const next=!games[i].favorite;
-      if(next && games[i].rating!=="Понравилось"){
+      if(next && !canStar(games[i].rating,scoreOf(games[i]))){
         return;
       }else{
         const beforeFavorite=games[i].favorite;
