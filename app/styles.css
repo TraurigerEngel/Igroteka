@@ -3062,3 +3062,30 @@ body .library-context-menu button.danger:is(:hover,:focus-visible){background:#3
   38%{opacity:.94;transform:translateY(1.5px) scale(.996)}
   100%{opacity:0;transform:translateY(10px) scale(.975)}
 }
+
+/* Keep the confirmation palette scoped to trash operations. */
+#confirmModal.trash-action-smooth-close .confirm-message{
+  color:#c9c2d0!important;
+  font-size:15px!important;
+}
+#confirmModal.trash-action-smooth-close .confirm-subtitle{color:#9890a2!important}
+#confirmModal.trash-action-smooth-close :is(#closeConfirm,#cancelConfirm){
+  background:#111214!important;
+  border-color:#2b2d30!important;
+  color:#ededed!important;
+}
+#confirmModal.trash-action-smooth-close :is(#closeConfirm,#cancelConfirm):hover{
+  background:#17181b!important;
+  color:#fff!important;
+}
+#confirmModal.trash-action-smooth-close #confirmAction.danger{
+  border-color:#61313a!important;
+  background:#28161a!important;
+  color:#f0a5ad!important;
+}
+#confirmModal.trash-action-smooth-close #confirmAction.danger:hover{
+  border-color:#a94a58!important;
+  background:#3a1d23!important;
+  color:#ffd7dc!important;
+  box-shadow:0 0 0 1px rgba(255,95,109,.12),0 0 14px rgba(255,95,109,.12)!important;
+}
