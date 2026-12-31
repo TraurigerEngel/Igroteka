@@ -3037,6 +3037,3 @@ body .library-context-menu button.danger:is(:hover,:focus-visible){background:#3
   transition:opacity .12s ease,transform .12s ease,visibility .12s ease;
 }
 #libraryTitleTip.visible{opacity:1;visibility:visible;transform:none}
-@media(prefers-reduced-motion:reduce){
-  #libraryTitleTip{transition:none;transform:none}
-}
