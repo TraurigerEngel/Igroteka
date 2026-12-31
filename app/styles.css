@@ -945,11 +945,13 @@ body.modal-open{
   margin:12px 0 0;
   display:grid;
   place-items:center;
-  border:1px solid var(--border);
+  border:1px solid #2a2b2d;
   border-radius:13px;
   background:#111015;
-  color:var(--muted);
+  color:#9a9a9a;
   font-size:15px;
+  padding:10px 16px;
+  text-align:center;
 }
 .empty-results[hidden]{display:none!important;}
 .table-wrap[hidden]{display:none!important;}
@@ -2190,7 +2192,7 @@ tbody td{border-bottom-color:#202123!important}
 tbody tr:hover td{background:#151619!important}
 .title input{color:#f4f4f4!important}
 .title input:focus{background:rgba(21,22,25,.74)!important}
-.empty-results{background:rgba(12,13,15,.68)!important;border-color:rgba(255,255,255,.11)!important;color:#a2a5aa!important}
+
 
 /* Inactive quick stats are monochrome; semantic color appears only on interaction/active state. */
 .stat-card:not(.active),

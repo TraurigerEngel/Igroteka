@@ -259,11 +259,11 @@ function editPageNumber(button){
   input.autocomplete='off';
   input.value=String(currentPage);
   input.setAttribute('aria-label','Номер страницы от 1 до '+total);
-  const cancel=()=>{
-    input.removeEventListener('blur',cancel);
+  const closeEditor=()=>{
+    input.removeEventListener('blur',closeEditor);
     if(input.isConnected)input.replaceWith(button);
   };
-  input.addEventListener('blur',cancel);
+  input.addEventListener('blur',closeEditor);
   input.addEventListener('input',()=>{
     input.setCustomValidity('');
     input.removeAttribute('aria-invalid');
@@ -272,11 +272,8 @@ function editPageNumber(button){
     if(e.key!=='Enter' && e.key!=='Escape')return;
     e.stopPropagation();
     e.preventDefault();
-    if(e.key==='Escape'){
-      cancel();
-      button.focus({preventScroll:true});
-      return;
-    }
+    if(e.repeat)return;
+    if(e.key==='Escape')return closeEditor();
     const value=input.value.trim(), page=Number(value);
     if(!/^\d+$/.test(value)||page<1||page>total){
       input.setAttribute('aria-invalid','true');
@@ -285,9 +282,9 @@ function editPageNumber(button){
       input.select();
       return;
     }
-    input.removeEventListener('blur',cancel);
-    goToPage(page);
-    pagination.querySelector('.pageIndicator')?.focus({preventScroll:true});
+    // Restore the counter without focusing an Enter-activated button.
+    closeEditor();
+    if(page!==currentPage)goToPage(page);
   });
   button.replaceWith(input);
   input.focus({preventScroll:true});
@@ -305,7 +302,8 @@ function renderPagination(totalPages){
 
 // HF5: time-based pagination motion, interrupted by manual navigation.
 let pageScrollFrame=null;
-function stopPageScroll(){
+function stopPageScroll(event){
+  if(event?.key==='Enter' && event.repeat)return;
   if(pageScrollFrame!==null)cancelAnimationFrame(pageScrollFrame);
   pageScrollFrame=null;
 }
@@ -346,6 +344,17 @@ function goToPage(page){
   }
 }
 
+function emptyCollectionMessage(){
+  if(!games.length)return "Коллекция пока пуста. Нажми «+», чтобы добавить игру.";
+  if(quickFilter){
+    const label=quickFilter==="favorite"?"Избранное":quickFilter;
+    return search.value.trim()||gameMode!=="all"
+      ? `Нет игр в разделе «${label}» с выбранными условиями поиска. Сбрось фильтры, чтобы увидеть коллекцию.`
+      : `В разделе «${label}» пока нет игр. Нажми на первый счётчик, чтобы увидеть коллекцию.`;
+  }
+  return "По выбранным условиям ничего не найдено. Сбрось фильтры, чтобы увидеть коллекцию.";
+}
+
 function render(){
   closeCardContextMenu();
   const allRows=filtered();
@@ -356,7 +365,13 @@ function render(){
   const pageRows=allRows.slice((currentPage-1)*pageSize,currentPage*pageSize);
   if(tableWrap) tableWrap.hidden=gameView==="cards" || pageRows.length===0;
   renderView(pageRows);
-  if(emptyResults) emptyResults.hidden=pageRows.length!==0;
+  if(emptyResults){
+    emptyResults.hidden=pageRows.length!==0;
+    if(!pageRows.length){
+      const message=emptyCollectionMessage();
+      if(emptyResults.textContent!==message)emptyResults.textContent=message;
+    }
+  }
 
   const dupKeys=duplicateNameSet;
   let identityKey="",tableKey="";
