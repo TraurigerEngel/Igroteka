@@ -1,33 +1,135 @@
-name: Check release metadata
+name: Stable release verification
 on:
   push:
     branches: [preview/reset-button]
 permissions:
   contents: read
 jobs:
-  inspect:
-    runs-on: ubuntu-latest
+  interface:
+    runs-on: windows-2022
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 11343c06d74667b001610d97a95d29fc70344f5e
+          ref: d1caf8ad8b451e294528347ef564eaf5f815481c
           persist-credentials: false
-      - env:
-          GH_TOKEN: ${{ github.token }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+      - run: npm install --ignore-scripts --no-save --no-audit --no-fund playwright-core@1.55.0
+      - run: node scripts/check-card-rows.cjs
+      - run: node scripts/check-selection.cjs
+      - run: node scripts/check-duplicates.cjs
+      - run: node scripts/check-tooltips.cjs
+      - run: node scripts/check-copy.cjs
+      - run: node scripts/check-reset.cjs
+      - run: node scripts/check-ui-hf5.cjs
+      - run: mkdir forms; node scripts/check-forms.cjs
+      - run: node scripts/check-trash.cjs
+      - run: node scripts/check-artwork.cjs
+      - run: node scripts/check-motion.cjs
+      - run: node scripts/check-pagination.cjs
+      - run: node scripts/check-empty-results.cjs
+      - run: node scripts/check-sort-search.cjs
+      - run: node scripts/check-context.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: forms-check
+          path: forms/*
+          retention-days: 1
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: d1caf8ad8b451e294528347ef564eaf5f815481c
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+      - name: Validate clean source and versions
         run: |
-          gh release list -L 3
-          gh release view --json name,tagName,body,assets --jq '[.name,.tagName,.body, (.assets[].name)][]'
-          git grep -nIF '1.3.1' | cut -c1-160
-          git ls-files | grep -Ei '13[12]|release|version|change'
+          if (Test-Path data/igroteka.sqlite3) {throw 'Working database in Git'}
+          New-Item -ItemType Directory -Force data | Out-Null
+          Copy-Item seed-data/igroteka.sqlite3 data/
+          npm run verify
+      - run: npm ci --ignore-scripts --include=dev --include=optional --no-audit --no-fund
+      - run: cargo fetch --locked --manifest-path src-tauri/Cargo.toml --target x86_64-pc-windows-msvc
+      - run: cargo test --locked --offline --manifest-path src-tauri/Cargo.toml --lib
+      - name: Build and verify all archives
+        env:
+          CARGO_NET_OFFLINE: 'true'
+        run: ./MAKE-FINAL-RELEASE.ps1 -SkipNpmCi
+      - name: Smoke test standalone startup with only the executable
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path FirstStart/data/backups -Force | Out-Null
+          Copy-Item Release/Igroteka_Standalone_v1.3.2_Stable/Igroteka.exe FirstStart/
+          $p = Start-Process -FilePath (Resolve-Path FirstStart/Igroteka.exe) -WorkingDirectory (Resolve-Path FirstStart) -PassThru
+          try {
+            for ($n=0; $n -lt 80; $n++) {
+              if (Test-Path FirstStart/data/igroteka.sqlite3) { break }
+              Start-Sleep -Milliseconds 250
+            }
+            Start-Sleep -Seconds 2
+            if ($p.HasExited) { throw 'Application stopped during first launch' }
+            node --no-warnings -e "const db=new (require('node:sqlite').DatabaseSync)('FirstStart/data/igroteka.sqlite3',{readOnly:true}); if(db.prepare('pragma integrity_check').get().integrity_check!=='ok'||db.prepare('select count(*) n from games').get().n!==0)throw Error('First launch failed'); db.close()"
+            if ($LASTEXITCODE) {throw 'Failed first launch verification'}
+          } finally {
+            if (!$p.HasExited) { Stop-Process -Id $p.Id -Force }
+          }
+      - name: Exercise minimize and restore on Windows
+        shell: pwsh
+        run: |
+          Add-Type @'
+          using System;
+          using System.Runtime.InteropServices;
+          public static class RestoreTest {
+            [DllImport("user32.dll")] public static extern bool ShowWindowAsync(IntPtr h, int cmd);
+            [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h);
+            [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
+            [DllImport("user32.dll")] public static extern bool IsHungAppWindow(IntPtr h);
+          }
+          '@
+          New-Item -ItemType Directory -Force RestoreTest/data/backups | Out-Null
+          Copy-Item Release/*/Igroteka.exe RestoreTest/
+          $p = Start-Process (Resolve-Path RestoreTest/Igroteka.exe) -WorkingDirectory (Resolve-Path RestoreTest) -PassThru
+          try {
+            for ($n=0; $n -lt 100; $n++) {
+              $p.Refresh()
+              if ($p.HasExited) { throw 'Stopped before showing window' }
+              if ($p.MainWindowHandle -ne 0) { break }
+              Start-Sleep -Milliseconds 200
+            }
+            $h = $p.MainWindowHandle
+            if ($h -eq 0) { throw 'No visible main window' }
+            Start-Sleep -Seconds 2
+            foreach ($iteration in 1..12) {
+              foreach ($cmd in 6,9) {
+                [void][RestoreTest]::ShowWindowAsync($h,$cmd)
+                for ($n=0; $n -lt 80; $n++) {
+                  Start-Sleep -Milliseconds 30
+                  if ([RestoreTest]::IsIconic($h) -eq ($cmd -eq 6)) { break }
+                }
+                if ($n -eq 80) { throw "Window state timeout: $iteration / $cmd" }
+              }
+              Start-Sleep -Milliseconds 320
+              $p.Refresh()
+              if ($p.HasExited -or ![RestoreTest]::IsWindowVisible($h) -or [RestoreTest]::IsHungAppWindow($h) -or !$p.Responding) { throw "Unresponsive after restore $iteration" }
+              Write-Host "Restored $iteration"
+            }
+          } finally {
+            if (!$p.HasExited) { Stop-Process -Id $p.Id -Force }
+          }
+      - name: Verify published file set
+        shell: bash
+        run: |
+          cd Artifacts
+          test "$(ls *.zip | wc -l)" -eq 3
+          sha256sum -c SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: metadata
-          path: |
-            **/*.json
-            **/*.toml
-            **/*.lock
-            **/*.md
-            **/*.txt
-            **/*.ps1
-            scripts/
-          retention-days: 1
+          name: verified
+          path: Artifacts/*
+          if-no-files-found: error

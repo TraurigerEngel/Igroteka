@@ -2,7 +2,7 @@ param([switch]$SkipNpmCi)
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 
-Write-Host '=== IGROTEKA STANDALONE v1.3.1 Stable / DEV BUILD ===' -ForegroundColor Magenta
+Write-Host '=== IGROTEKA STANDALONE v1.3.2 Stable / DEV BUILD ===' -ForegroundColor Magenta
 if (-not (Get-Command rustc -ErrorAction SilentlyContinue)) { throw 'Rust/rustc was not found.' }
 if (-not (Get-Command cargo -ErrorAction SilentlyContinue)) { throw 'Cargo was not found.' }
 if (-not (Get-Command npm -ErrorAction SilentlyContinue)) { throw 'npm was not found.' }
@@ -22,7 +22,7 @@ npm run build:dev
 if ($LASTEXITCODE -ne 0) { throw "build failed: $LASTEXITCODE" }
 
 Write-Host "`n[4/4] Refreshing portable DEV copy..." -ForegroundColor Cyan
-$portable = Join-Path $PSScriptRoot 'Portable\Igroteka_Standalone_v1.3.1_Stable_DEV'
+$portable = Join-Path $PSScriptRoot 'Portable\Igroteka_Standalone_v1.3.2_Stable_DEV'
 New-Item -ItemType Directory -Force -Path $portable | Out-Null
 $exe = Join-Path $PSScriptRoot 'src-tauri\target\release\igroteka.exe'
 if (-not (Test-Path $exe)) { throw "EXE not found: $exe" }

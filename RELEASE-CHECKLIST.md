@@ -1,4 +1,4 @@
-# Проверка выпуска 1.3.1
+# Проверка выпуска 1.3.2
 
 1. В чистой копии создайте рабочую базу через INIT-DEMO-DATA.cmd. Проверьте npm run verify и cargo test --locked --manifest-path src-tauri/Cargo.toml --lib.
 2. Проверьте интерфейс в Edge в обоих режимах анимации через scripts/check-ui-hf5.cjs с playwright-core.
