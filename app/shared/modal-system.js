@@ -194,5 +194,5 @@
     dismiss(layer,()=>{layer.remove();after?.();});
   }
 
-  window.IgrotekaModal = { bind, closeEditor, removeLayer, get: id => controllers.get(id) || null, updateLock, motion: MOTION };
+  window.IgrotekaModal = { bind, closeEditor, removeLayer, get: id => controllers.get(id) || null, motion: MOTION };
 })();

@@ -21,7 +21,7 @@ const expected = {
   "app/shared/igroteka-bridge.js": "5da522040754cb08e2ef54015cde4d07a12b0826f13e3eecc63689c7536fac05",
   "app/shared/lucide-icons.js": "37cafb460b5111689ffd6f612c83d4bfc7bdd9a32f2dc871ac70c272ea97bbf0",
   "app/shared/modal-system.css": "2d21dd6bad13cf769cb6f69d790ab750a73aa449da04751f3dd4b98da724e2cd",
-  "app/shared/modal-system.js": "6cd73c2fb447c22166fc29fd7f32124cf4826f07473c23947fcd9a2bf646ba0f",
+  "app/shared/modal-system.js": "05d85699ae0288824665da972f8324d625a3d2b3407ff38c927ac78ececc9a88",
   "app/shared/route-transition.css": "9f7373bbfa890b73507892e2274bf405940e39efa397858431e5ade21def23dd",
   "app/shared/route-transition.js": "2ebebf9d96f210a728ebbd1eaa9ac9e1ef51d4cc387fb15d7116e945c3867e30",
   "app/shared/startup-preview.css": "382b60e3398486c6b16cd9d6c6e347e3b233f21092c30d9e15afdf3d5f2151d8",
