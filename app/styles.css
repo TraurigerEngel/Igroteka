@@ -3034,7 +3034,7 @@ body .library-context-menu button.danger:is(:hover,:focus-visible){background:#3
   animation:trashBackdropIn 280ms var(--trash-ease) both!important;
 }
 :is(#trashModal,#confirmModal.trash-action-smooth-close).open:not(.closing) .modal{
-  animation:trashDialogIn 280ms var(--trash-ease) both!important;
+  animation:trashPanelIn 280ms var(--trash-ease) both!important;
 }
 :is(#trashModal,#confirmModal.trash-action-smooth-close).closing{
   visibility:visible!important;
@@ -3042,7 +3042,7 @@ body .library-context-menu button.danger:is(:hover,:focus-visible){background:#3
   animation:trashBackdropOut 260ms var(--trash-ease) both!important;
 }
 :is(#trashModal,#confirmModal.trash-action-smooth-close).closing .modal{
-  animation:trashDialogOut 260ms var(--trash-ease) both!important;
+  animation:trashPanelOut 260ms var(--trash-ease) both!important;
 }
 @keyframes trashBackdropIn{
   0%{opacity:0;background-color:rgba(5,4,8,0);backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0)}
@@ -3052,12 +3052,12 @@ body .library-context-menu button.danger:is(:hover,:focus-visible){background:#3
   0%{opacity:1;background-color:rgba(5,4,8,.74);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
   100%{opacity:0;background-color:rgba(5,4,8,0);backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0)}
 }
-@keyframes trashDialogIn{
+@keyframes trashPanelIn{
   0%{opacity:0;transform:translateY(10px) scale(.975)}
   62%{opacity:.94;transform:translateY(1.5px) scale(.996)}
   100%{opacity:1;transform:translateY(0) scale(1)}
 }
-@keyframes trashDialogOut{
+@keyframes trashPanelOut{
   0%{opacity:1;transform:translateY(0) scale(1)}
   38%{opacity:.94;transform:translateY(1.5px) scale(.996)}
   100%{opacity:0;transform:translateY(10px) scale(.975)}
