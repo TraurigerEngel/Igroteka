@@ -579,38 +579,31 @@ function selectGameRow(row){
   if(row)row.dataset.selected="1";
 }
 
+async function copyLibraryTitle(text){
+  try{
+    if(!text)throw new Error("Missing title");
+    const copied=await window.igrotekaRuntime.copyText(text);
+    if(copied!==true)throw new Error("Clipboard unavailable");
+  }catch{
+    toastMsg("Не удалось скопировать в буфер обмена","error");
+    return false;
+  }
+  toastMsg(`«${text}» скопировано`,"success");
+  return true;
+}
+
 async function copyGameNameFromRow(row){
   if(!row || !tbody.contains(row))return false;
   const nameInput=row.querySelector(".game-name");
   if(!nameInput)return false;
-  const text=String(nameInput.value||"");
-  try{
-    if(typeof window.igrotekaRuntime?.copyText === "function") {
-      const copied=await window.igrotekaRuntime.copyText(text);
-      if(copied!==true)throw new Error("native clipboard write failed");
-    } else if(navigator.clipboard?.writeText) await navigator.clipboard.writeText(text);
-    else {
-      const helper=document.createElement("textarea");
-      helper.value=text;helper.setAttribute("readonly","");
-      helper.style.position="fixed";helper.style.opacity="0";helper.style.pointerEvents="none";
-      document.body.appendChild(helper);helper.focus();helper.select();
-      if(!document.execCommand("copy"))throw new Error("copy command failed");
-      helper.remove();
-    }
-    nameInput.blur();
-    const selection=window.getSelection();
-    if(selection)selection.removeAllRanges();
+  const text=String(nameInput.value||"").trim();
+  nameInput.blur();
+  if(!await copyLibraryTitle(text))return false;
+  if(tbody.contains(row)){
     selectGameRow(row);
     triggerRowShine(row);
-    toastMsg(`«${text}» скопировано.`,"info");
-    return true;
-  }catch(err){
-    nameInput.blur();
-    const selection=window.getSelection();
-    if(selection)selection.removeAllRanges();
-    console.warn("Не удалось скопировать название игры:",err);
-    return false;
   }
+  return true;
 }
 
 tbody.addEventListener("click",async e=>{
@@ -619,6 +612,8 @@ tbody.addEventListener("click",async e=>{
   if(!e.target.closest("td.title") || e.target.closest("button,select,textarea,a"))return;
   e.preventDefault();
   e.stopPropagation();
+  // A read-only title prevents the usual mousedown focus transfer.
+  if(document.activeElement===search)search.blur();
   await copyGameNameFromRow(row);
 });
 
@@ -1172,12 +1167,7 @@ function selectCard(card){
   card?.classList.add("is-selected");
 }
 async function copyCardTitle(g){
-  try{
-    if(window.igrotekaRuntime?.copyText){
-      if(await window.igrotekaRuntime.copyText(g.game)!==true)throw Error('Clipboard unavailable');
-    }else await navigator.clipboard.writeText(g.game);
-    toastMsg(`«${g.game}» скопировано.`,"success");
-  }catch{toastMsg("Не удалось скопировать название","error");}
+  return copyLibraryTitle(String(g?.game||"").trim());
 }
 window.addEventListener('keydown',event=>{
   if(event.key==='Escape'&&gameMenu){
@@ -1261,17 +1251,11 @@ document.addEventListener("pointerdown",e=>{
 for(const event of ["resize","scroll","blur"])window.addEventListener(event,closeGameMenu);
 document.addEventListener("keydown",e=>{
   if(coverPasteDialog||cardContextMenu||grid.hidden||e.defaultPrevented||e.repeat||e.target.closest("input,textarea,select,[contenteditable]")||document.querySelector("dialog[open],.modal-backdrop.show,.igroteka-native-dialog-layer.open"))return;
-  if(e.key==="Escape"){
-    if(gameMenu)closeGameMenu();
-    else{selectCard(null);if(grid.contains(document.activeElement))document.activeElement.blur();}
-    return;
-  }
   if(gameMenu)return;
   if(e.target.matches(".ig-card")&&["Enter"," "].includes(e.key)){e.preventDefault();selectCard(e.target);return;}
   const card=grid.querySelector(".ig-card.is-selected");
   if(!card||!e.ctrlKey||e.altKey||e.metaKey||e.shiftKey)return;
   const g=games[+card.dataset.index];
-  if(e.code==="KeyC"){e.preventDefault();void copyCardTitle(g);}
   if(e.code==="KeyV"&&modesEditable){e.preventDefault();void setCover(card,g);}
 });
 
@@ -1281,3 +1265,23 @@ $('searchClear').addEventListener('click',()=>{
   search.focus({preventScroll:true});
 });
 
+
+function handleLibrarySelectionKey(event){
+  const copy=event.ctrlKey&&event.code==="KeyC";
+  const clear=!event.ctrlKey&&event.key==="Escape";
+  if((!copy&&!clear)||event.defaultPrevented||event.repeat||event.shiftKey||event.metaKey||event.altKey)return;
+  if(event.target.isContentEditable||event.target.closest?.('input,textarea,select,[contenteditable],[role="textbox"]'))return;
+  if(cardContextMenu||gameMenu||coverPasteDialog||document.querySelector('dialog[open],.modal-backdrop.show,.igroteka-native-dialog-layer,[role="menu"]:not([hidden])'))return;
+  const cards=gameView==="cards";
+  const selected=cards?grid?.querySelector(".ig-card.is-selected"):tbody.querySelector('tr[data-selected="1"]');
+  if(!selected||!selected.getClientRects().length)return;
+  event.preventDefault();
+  event.stopPropagation();
+  if(clear){
+    if(cards)selected.classList.remove("is-selected");
+    else selectGameRow(null);
+    if(selected.contains(document.activeElement))document.activeElement.blur();
+  }else if(cards)void copyCardTitle(games[+selected.dataset.index]);
+  else void copyGameNameFromRow(selected);
+}
+document.addEventListener("keydown",handleLibrarySelectionKey,true);

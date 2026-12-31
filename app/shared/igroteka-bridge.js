@@ -65,12 +65,34 @@
   }
 
   // Minimal standalone runtime helpers used by the current Igroteka UI.
-  window.igrotekaRuntime = {
-    copyText: text => {
-      try { navigator.clipboard?.writeText?.(String(text ?? '')); return true; }
-      catch { return false; }
+  async function copyText(text) {
+    const value = String(text ?? '');
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(value);
+        return true;
+      }
+    } catch {}
+    const previous = document.activeElement;
+    const helper = document.createElement('textarea');
+    try {
+      helper.value = value;
+      helper.readOnly = true;
+      helper.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
+      (document.querySelector('dialog[open]') || document.body).appendChild(helper);
+      helper.focus({preventScroll:true});
+      helper.select();
+      const copied = document.execCommand('copy');
+      return copied === true;
+    } catch {
+      return false;
+    } finally {
+      helper.remove();
+      if (previous?.isConnected && document.activeElement === document.body) previous.focus({preventScroll:true});
     }
-  };
+  }
+
+  window.igrotekaRuntime = { copyText };
 
   function installTitlebar() {
     const host = document.getElementById('igrotekaCustomTitlebar');
