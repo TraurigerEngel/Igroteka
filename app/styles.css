@@ -2137,6 +2137,7 @@ body::before{min-height:100vh;}
   .trash-modal .trash-actions{
     width:100%!important;
     justify-content:stretch!important;
+    white-space:normal!important;
   }
   .trash-modal .trash-actions button{
     flex:1 1 140px!important;
@@ -3020,4 +3021,71 @@ body .library-context-menu button.danger:is(:hover,:focus-visible){background:#3
 @media(max-width:700px){
   .table-wrap table{--modes-width:160px}
   #tbody .table-modes{flex-direction:column;align-items:flex-end;gap:2px;font-size:13px}
+}
+
+
+/* Trash and its confirmation share the same motion and close timer. */
+:is(#trashModal,#confirmModal.trash-action-smooth-close){
+  --trash-ease:cubic-bezier(.22,.61,.36,1);
+  transition:none!important;
+}
+:is(#trashModal,#confirmModal.trash-action-smooth-close) .modal{transform-origin:50% 46%}
+:is(#trashModal,#confirmModal.trash-action-smooth-close).open:not(.closing){
+  animation:trashBackdropIn 280ms var(--trash-ease) both!important;
+}
+:is(#trashModal,#confirmModal.trash-action-smooth-close).open:not(.closing) .modal{
+  animation:trashPanelIn 280ms var(--trash-ease) both!important;
+}
+:is(#trashModal,#confirmModal.trash-action-smooth-close).closing{
+  visibility:visible!important;
+  pointer-events:none!important;
+  animation:trashBackdropOut 260ms var(--trash-ease) both!important;
+}
+:is(#trashModal,#confirmModal.trash-action-smooth-close).closing .modal{
+  animation:trashPanelOut 260ms var(--trash-ease) both!important;
+}
+@keyframes trashBackdropIn{
+  0%{opacity:0;background-color:rgba(5,4,8,0);backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0)}
+  100%{opacity:1;background-color:rgba(5,4,8,.74);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+}
+@keyframes trashBackdropOut{
+  0%{opacity:1;background-color:rgba(5,4,8,.74);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+  100%{opacity:0;background-color:rgba(5,4,8,0);backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0)}
+}
+@keyframes trashPanelIn{
+  0%{opacity:0;transform:translateY(10px) scale(.975)}
+  62%{opacity:.94;transform:translateY(1.5px) scale(.996)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes trashPanelOut{
+  0%{opacity:1;transform:translateY(0) scale(1)}
+  38%{opacity:.94;transform:translateY(1.5px) scale(.996)}
+  100%{opacity:0;transform:translateY(10px) scale(.975)}
+}
+
+/* Keep the confirmation palette scoped to trash operations. */
+#confirmModal.trash-action-smooth-close .confirm-message{
+  color:#c9c2d0!important;
+  font-size:15px!important;
+}
+#confirmModal.trash-action-smooth-close .confirm-subtitle{color:#9890a2!important}
+#confirmModal.trash-action-smooth-close :is(#closeConfirm,#cancelConfirm){
+  background:#111214!important;
+  border-color:#2b2d30!important;
+  color:#ededed!important;
+}
+#confirmModal.trash-action-smooth-close :is(#closeConfirm,#cancelConfirm):hover{
+  background:#17181b!important;
+  color:#fff!important;
+}
+#confirmModal.trash-action-smooth-close #confirmAction.danger{
+  border-color:#61313a!important;
+  background:#28161a!important;
+  color:#f0a5ad!important;
+}
+#confirmModal.trash-action-smooth-close #confirmAction.danger:hover{
+  border-color:#a94a58!important;
+  background:#3a1d23!important;
+  color:#ffd7dc!important;
+  box-shadow:0 0 0 1px rgba(255,95,109,.12),0 0 14px rgba(255,95,109,.12)!important;
 }

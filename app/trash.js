@@ -110,7 +110,7 @@ function renderTrash(){
     const meta=item.favorite?"Избранное":(item.rating||"Запланировано");
     const id=Number(item.id);
     const metaClass=clsForRating(meta);
-    return `<div class="trash-item"><div class="trash-info"><div class="trash-name">${esc(item.game||"Без названия")}</div><div class="trash-meta ${metaClass}">${esc(meta)}${modeSuffix(item)}</div></div><div class="trash-actions"><button type="button" data-restore-trash="${Number.isInteger(id)?id:""}">Восстановить</button><button type="button" class="danger" data-delete-trash="${Number.isInteger(id)?id:""}">Удалить навсегда</button></div></div>`;
+    return `<div class="trash-item ${metaClass}"><div class="trash-info"><div class="trash-name">${esc(item.game||"Без названия")}</div><div class="trash-meta ${metaClass}">${esc(meta)}${modeSuffix(item)}</div></div><div class="trash-actions"><button type="button" data-restore-trash="${Number.isInteger(id)?id:""}">Восстановить</button><button type="button" class="danger" data-delete-trash="${Number.isInteger(id)?id:""}">Удалить навсегда</button></div></div>`;
   }).join("");
 }
 $("trashData").onclick=openTrash;
@@ -140,6 +140,29 @@ function openTrash(){
 function closeTrash(){
   trashModalController?.close();
 }
+async function confirmTrashDestructiveAction(options){
+  const backdrop=$("confirmModal");
+  backdrop?.classList.add("trash-action-smooth-close");
+  // Escape cancels only the top dialog, including during its closing animation.
+  const cancelOnEscape=event=>{
+    if(event.key!=="Escape")return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    backdrop?._confirmFinish?.();
+  };
+  window.addEventListener("keydown",cancelOnEscape,true);
+  try{
+    const decision=openConfirmDialog(options);
+    requestAnimationFrame(()=>{
+      if(backdrop?._confirmFinish)$("cancelConfirm")?.focus({preventScroll:true});
+    });
+    return await decision;
+  }finally{
+    window.removeEventListener("keydown",cancelOnEscape,true);
+    backdrop?.classList.remove("trash-action-smooth-close");
+  }
+}
+
 function closeTrashAfterDestructiveAction(){
   const backdrop=$("trashModal");
   if(!backdrop||(!backdrop.classList.contains("open")&&!backdrop.classList.contains("closing")))return Promise.resolve();
@@ -206,14 +229,14 @@ async function permanentlyDeleteFromTrash(id){
     const trashId=Number(id);
     const item=findTrashItemById(trashId);
     if(!item)return;
-    if(!await openConfirmDialog({title:"Удалить игру навсегда?",subtitle:"Отменить это действие нельзя",message:`«${item.game}» будет окончательно удалена из корзины.`,confirmLabel:"Удалить навсегда",danger:true}))return;
+    if(!await confirmTrashDestructiveAction({title:"Удалить игру навсегда?",subtitle:"Восстановление будет невозможно",message:`«${item.game}» будет окончательно удалена из корзины. Это действие нельзя отменить.`,confirmLabel:"Удалить навсегда",danger:true}))return;
     try{
       const result=await db.permanentlyDeleteTrash(trashId);
       if(!result?.ok)throw new Error(result?.error||"Не удалось удалить игру из корзины.");
       applyDatabaseState({games:result.games,trash:result.trash});
-      if(!readTrash().length)await closeTrashAfterDestructiveAction();
+      await closeTrashAfterDestructiveAction();
       renderTrash();
-      toastMsg(`«${item.game}» окончательно удалена`);
+      toastMsg(`«${item.game}» окончательно удалена`,"success");
     }catch(e){
       console.error("Не удалось окончательно удалить игру:",e);
       toastMsg(String(e?.message||"Не удалось удалить игру из корзины"),"error");
@@ -226,7 +249,7 @@ async function emptyTrash(){
   trashBusy=true;
   try {
     const arr=readTrash();if(!arr.length)return;
-    if(!await openConfirmDialog({title:"Очистить корзину?",subtitle:"Все удалённые игры будут уничтожены",message:`Будет окончательно удалено игр: ${arr.length}. Восстановление после этого невозможно.`,confirmLabel:"Очистить корзину",danger:true}))return;
+    if(!await confirmTrashDestructiveAction({title:"Очистить корзину?",subtitle:"Все игры будут удалены навсегда",message:`Будет окончательно удалено игр: ${arr.length}. Это действие нельзя отменить.`,confirmLabel:"Очистить",danger:true}))return;
     try{
       const result=await db.emptyTrash();
       if(!result?.ok)throw new Error(result?.error||"Не удалось очистить корзину.");
