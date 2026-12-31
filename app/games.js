@@ -79,6 +79,7 @@ function renumberAddRows(){
     if(rating){rating.setAttribute('aria-label','Статус '+n);}
     if(favorite){favorite.setAttribute('aria-label',`Добавить в избранное для игры ${n}`);}
     const remove=row.querySelector('.game-entry-remove');
+    if(remove&&i===0)remove.remove();
     if(remove)remove.setAttribute('aria-label',`Удалить строку ${n}`);
   });
 }
@@ -95,36 +96,98 @@ function getAddRows(){
   }));
 }
 
+function duplicateKey(item){
+  return norm(item.game);
+}
+
+function formConflict(key,existing,deleted,seen){
+  if(existing.has(key))return {message:"Эта игра уже есть в коллекции."};
+  if(seen?.has(key))return {message:"Эта игра уже указана в строке "+seen.get(key)+"."};
+  const item=deleted.get(key);
+  if(item)return {message:"Эта игра в корзине.",item};
+  return null;
+}
+
+function showConflict(field,error,conflict,row=null){
+  error.replaceChildren();
+  error.classList.toggle("show",!!conflict);
+  error.classList.toggle("duplicate-warning",!!conflict);
+  row?.classList.toggle("has-error",!!conflict);
+  if(!conflict){field.removeAttribute("aria-invalid");return;}
+  field.setAttribute("aria-invalid","true");
+  error.textContent=conflict.message;
+  const item=conflict.item;
+  if(!item)return;
+  const restore=document.createElement("button");
+  restore.type="button";
+  restore.className="restore-duplicate";
+  restore.textContent="Восстановить";
+  error.append(document.createTextNode(row?" Сохранятся прежние данные.":" Правки не сохранятся. Исходная запись останется без изменений."),restore);
+  restore.onclick=async()=>{
+    if(trashBusy||!restore.isConnected)return;
+    const container=row?$("modal"):field.closest("form");
+    const actual=findTrashItemById(item.id);
+    if(!actual||duplicateKey(actual)!==duplicateKey(item)){
+      error.textContent="Содержимое корзины изменилось. Повторите проверку.";
+      return;
+    }
+    container.inert=true;
+    if(!row)editingMeta=true;
+    let ok=false;
+    try{
+      ok=await restoreFromTrash(item.id,{inline:true});
+    }finally{
+      if(!row)editingMeta=false;
+      container.inert=false;
+    }
+    if(!ok){
+      restore.textContent="Повторить";
+      error.firstChild.textContent="Не удалось восстановить. ";
+      field.focus();
+      return;
+    }
+    if(!row){cancelGameEditor();return;}
+    if(!row.isConnected)return;
+    if(getAddRows().length===1){closeModal();return;}
+    const next=row.nextElementSibling||row.previousElementSibling;
+    row.remove();
+    renumberAddRows();
+    validateAddRows(false);
+    next?.querySelector(".game-entry-name")?.focus();
+  };
+}
+
+function checkEditedTitle(field,error,previous,next){
+  const key=duplicateKey(next);
+  let conflict=null;
+  if(!key)conflict={message:"Введите название."};
+  else if(key!==duplicateKey(previous)){
+    const existing=new Set(games.filter(g=>g!==previous).map(duplicateKey));
+    const deleted=new Map(readTrash().map(item=>[duplicateKey(item),item]));
+    conflict=formConflict(key,existing,deleted);
+  }
+  showConflict(field,error,conflict);
+  if(conflict)field.focus();
+  return !conflict;
+}
+
 function validateAddRows(showMessages=true){
   const rows=getAddRows();
   const existing=new Set(games.map(g=>gameNorm(g)).filter(Boolean));
+  const deleted=new Map(readTrash().map(item=>[duplicateKey(item),item]));
   const seen=new Map();
-  let valid=true;
-  rows.forEach(item=>{
+  let first=null;
+  rows.forEach((item,index)=>{
+    const field=item.row.querySelector(".game-entry-name");
     const key=norm(item.name);
-    if(item.error){item.error.textContent="";item.error.className="game-entry-error";}
-    item.row.classList.remove('has-error');
-    if(!item.name)return;
-    let message="";
-    if(existing.has(key))message="Эта игра уже есть в списке.";
-    else if(seen.has(key))message="Эта игра уже указана выше.";
-    if(message){
-      valid=false;
-      if(showMessages&&item.error){item.error.textContent=message;item.error.classList.add('show');item.row.classList.add('has-error');}
-    }else{
-      seen.set(key,true);
-    }
+    const conflict=key?formConflict(key,existing,deleted,seen):
+      (showMessages?{message:"Введите название."}:null);
+    if(key&&!seen.has(key))seen.set(key,index+1);
+    showConflict(field,item.error,conflict,item.row);
+    if(conflict&&!first)first=field;
   });
-  const unnamed=rows.find(item=>!item.name);
-  if(showMessages&&unnamed){
-    valid=false;
-    unnamed.row.classList.add('has-error');
-    if(unnamed.error){unnamed.error.textContent="Введите название игры.";unnamed.error.classList.add('show');}
-    unnamed.row.querySelector('.game-entry-name')?.focus();
-  }
-  const global=$('dupBox');
-  if(global){global.textContent="";global.classList.remove('show');}
-  return valid && rows.length>0;
+  if(showMessages&&first)first.focus();
+  return !first&&rows.length>0;
 }
 
 function closeBackdropAnimated(id,afterClose=null){
@@ -153,6 +216,7 @@ function addEntryRow(){
 }
 
 function closeModal(){
+  if($("modal").inert)return;
   addGameModalController?.close();
 }
 
@@ -884,7 +948,8 @@ function openModes(button){
   const title=$("editName"),rating=$("editRating"),favorite=$("editFavorite");
   picker.querySelector("strong").textContent="Изменить игру";
   const error=picker.querySelector('[role=alert]');
-  error.textContent="";
+  showConflict(title,error,null);
+  title.oninput=()=>showConflict(title,error,null);
   title.disabled=false;
   title.value=g?.game||"";
   rating.value=g?.favorite?"Понравилось":g?.rating||"Запланировано";
@@ -915,10 +980,7 @@ function openModes(button){
     const next=inputs.filter(el=>el.checked).map(el=>el.value);
     if(!modesEditable||!games.includes(g))return;
     const name=title.value.trim();
-    if(!name|| (norm(name)!==gameNorm(g)&&games.some(other=>other!==g&&gameNorm(other)===norm(name)))){
-      error.textContent=name?"Эта игра уже есть в списке.":"Введите название игры.";
-      title.focus();return;
-    }
+    if(!checkEditedTitle(title,error,g,{game:name}))return;
     const value=favorite.checked?"Избранное":rating.value;
     const changedModes=next.join()!==selected.join();
     if(name===g.game&&value===g.rating&&!changedModes&&+score.value===points(g)){window.IgrotekaModal.closeEditor(picker);return;}
