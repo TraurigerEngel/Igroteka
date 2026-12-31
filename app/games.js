@@ -866,11 +866,15 @@ picker.innerHTML=`<form method="dialog"><strong></strong>
     <div class="mode-line">Режимы игры<div class="mode-pills">${modeChoices()}</div></div>
   </div>`+'<div role="alert"></div><footer><button type="button">Отмена</button><button type="submit" value="apply">Применить</button></footer></form>';
 document.body.append(picker);
-picker.querySelector("button").onclick=()=>picker.close("cancel");
-picker.addEventListener("click",e=>{if(!editingMeta&&e.target===picker)picker.close("cancel")});
+function cancelGameEditor(){
+  if(!editingMeta)window.IgrotekaModal.closeEditor(picker,"cancel");
+}
+picker.oncancel=e=>{e.preventDefault();cancelGameEditor();};
+picker.querySelector("button").onclick=cancelGameEditor;
+picker.addEventListener("click",e=>{if(e.target===picker)cancelGameEditor()});
 window.addEventListener("keydown",e=>{
   if(!picker.open)return;
-  if(e.key==="Escape"){e.preventDefault();if(!editingMeta)picker.close("cancel");}
+  if(e.key==="Escape"){e.preventDefault();cancelGameEditor();}
   if(e.key==="Escape"||e.key==="Tab"||e.key==="/"||e.ctrlKey)e.stopImmediatePropagation();
 },true);
 function openModes(button){
@@ -912,7 +916,7 @@ function openModes(button){
   const form=picker.querySelector("form");
   form.onsubmit=async event=>{
     event.preventDefault();
-    if(!group.isConnected||editingMeta)return;
+    if(picker.inert||!group.isConnected||editingMeta)return;
     const next=inputs.filter(el=>el.checked).map(el=>el.value);
     if(!modesEditable||!games.includes(g))return;
     const name=title.value.trim();
@@ -922,7 +926,7 @@ function openModes(button){
     }
     const value=favorite.checked?"Избранное":rating.value;
     const changedModes=next.join()!==selected.join();
-    if(name===g.game&&value===g.rating&&!changedModes&&+score.value===points(g)){picker.close();return;}
+    if(name===g.game&&value===g.rating&&!changedModes&&+score.value===points(g)){window.IgrotekaModal.closeEditor(picker);return;}
     const before={...g};
     const at=new Date().toISOString();
     Object.assign(g,{game:name,rating:value,favorite:favorite.checked,lastModified:at,lastModifiedReason:"Редактирование игры"});
@@ -938,7 +942,7 @@ function openModes(button){
         error.textContent="Ошибка сохранения. Повторите попытку.";
         return;
       }
-      picker.close();
+      window.IgrotekaModal.closeEditor(picker);
     }finally{
       editingMeta=false;
       form.inert=false;
@@ -1068,7 +1072,7 @@ function closeCoverPasteDialog(){
   coverPasteDialog=null;
   document.removeEventListener('paste',state.onPaste,true);
   window.removeEventListener('keydown',state.onKey,true);
-  state.layer.remove();
+  window.IgrotekaModal.removeLayer(state.layer);
 }
 function openCoverPasteDialog(card,g,reason=''){
   closeCoverPasteDialog();
