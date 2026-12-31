@@ -2390,7 +2390,7 @@ tr.favorite-row,#gameGrid .ig-card.favorite-row{--entry-accent:var(--favorite)}
 .ig-modes{flex:none;gap:5px}
 .ig-modes button{height:25px;padding:0 9px;border-radius:7px;font-size:11px;letter-spacing:.1px}
 #gameGrid[hidden],#tableWrap[hidden]{display:none!important}
-#gameGrid{display:grid;justify-content:center;grid-auto-rows:1fr;grid-template-columns:repeat(auto-fill,minmax(min(100%,186px),1fr));gap:26px 16px;padding:3px 1px 28px}
+#gameGrid{display:grid;justify-content:center;grid-auto-rows:auto;grid-template-columns:repeat(auto-fill,minmax(min(100%,186px),1fr));gap:26px 16px;padding:3px 1px 28px}
 .ig-card{display:flex;flex-direction:column;align-items:stretch;min-width:0;gap:9px;--tone:#9671ce}
 .tone-1{--tone:#5ab7c8}.tone-2{--tone:#d6846f}.tone-3{--tone:#869edd}.tone-4{--tone:#c18cbd}.tone-5{--tone:#6db39a}
 .ig-art-wrap{position:relative;aspect-ratio:2/3}
