@@ -2137,6 +2137,7 @@ body::before{min-height:100vh;}
   .trash-modal .trash-actions{
     width:100%!important;
     justify-content:stretch!important;
+    white-space:normal!important;
   }
   .trash-modal .trash-actions button{
     flex:1 1 140px!important;
@@ -3020,4 +3021,44 @@ body .library-context-menu button.danger:is(:hover,:focus-visible){background:#3
 @media(max-width:700px){
   .table-wrap table{--modes-width:160px}
   #tbody .table-modes{flex-direction:column;align-items:flex-end;gap:2px;font-size:13px}
+}
+
+
+/* Trash and its confirmation share the same motion and close timer. */
+:is(#trashModal,#confirmModal.trash-action-smooth-close){
+  --trash-ease:cubic-bezier(.22,.61,.36,1);
+  transition:none!important;
+}
+:is(#trashModal,#confirmModal.trash-action-smooth-close) .modal{transform-origin:50% 46%}
+:is(#trashModal,#confirmModal.trash-action-smooth-close).open:not(.closing){
+  animation:trashBackdropIn 280ms var(--trash-ease) both!important;
+}
+:is(#trashModal,#confirmModal.trash-action-smooth-close).open:not(.closing) .modal{
+  animation:trashDialogIn 280ms var(--trash-ease) both!important;
+}
+:is(#trashModal,#confirmModal.trash-action-smooth-close).closing{
+  visibility:visible!important;
+  pointer-events:none!important;
+  animation:trashBackdropOut 260ms var(--trash-ease) both!important;
+}
+:is(#trashModal,#confirmModal.trash-action-smooth-close).closing .modal{
+  animation:trashDialogOut 260ms var(--trash-ease) both!important;
+}
+@keyframes trashBackdropIn{
+  0%{opacity:0;background-color:rgba(5,4,8,0);backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0)}
+  100%{opacity:1;background-color:rgba(5,4,8,.74);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+}
+@keyframes trashBackdropOut{
+  0%{opacity:1;background-color:rgba(5,4,8,.74);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+  100%{opacity:0;background-color:rgba(5,4,8,0);backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0)}
+}
+@keyframes trashDialogIn{
+  0%{opacity:0;transform:translateY(10px) scale(.975)}
+  62%{opacity:.94;transform:translateY(1.5px) scale(.996)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes trashDialogOut{
+  0%{opacity:1;transform:translateY(0) scale(1)}
+  38%{opacity:.94;transform:translateY(1.5px) scale(.996)}
+  100%{opacity:0;transform:translateY(10px) scale(.975)}
 }
