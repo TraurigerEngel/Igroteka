@@ -308,6 +308,11 @@ let viewAnchor = null;
 function firstVisibleIndex(oldSize){
   const rows=filtered();
   const start=(currentPage-1)*oldSize;
+  const id=selectedLibraryId();
+  if(id!=null){
+    const index=rows.findIndex(({g})=>String(g.id)===id);
+    if(index>=0)viewAnchor={index,record:rows[index].g};
+  }
   if(!viewAnchor || viewAnchor.index<start || viewAnchor.index>=start+oldSize ||
      rows[viewAnchor.index]?.g!==viewAnchor.record){
     viewAnchor={index:start,record:rows[start]?.g};
@@ -420,6 +425,7 @@ function emptyCollectionMessage(){
 }
 
 function render(){
+  const previousSelection=selectedLibraryId();
   closeCardContextMenu();
   const allRows=filtered();
   const filteredTotal=allRows.length;
@@ -545,6 +551,7 @@ function render(){
   }
 
   syncEditLock();
+  syncLibrarySelection(previousSelection);
   renderPagination(totalPages);
   if(typeof updateResetButtonState==="function")updateResetButtonState();
   const activeStatKey=quickFilter;
@@ -942,6 +949,7 @@ function openModes(button){
   const i=Number(button.dataset.index);
   const g=games[i];
   if(!modesEditable||!g)return;
+  syncLibrarySelection(g.id);
   const selected=modesOf(g);
   picker.setAttribute("aria-label","Изменить игру");
   picker.classList.add("editing");
@@ -1007,7 +1015,8 @@ function openModes(button){
       gameNameNormCache.delete(g);
       sortedRowsCache=filteredCache=null;
       refreshDuplicateSet();
-      render();
+      if(games.includes(g))renderAfterEdit(g);
+      else render();
     }
   };
   picker.onclose=()=>{form.onsubmit=null;score.onchange=rating.onchange=favorite.onchange=null};
@@ -1046,7 +1055,7 @@ $("viewTabs").onclick=e=>{
   const newPageSize=button.dataset.view==="cards"?CARD_PAGE_SIZE:PAGE_SIZE;
   currentPage=Math.floor(firstVisible/newPageSize)+1;
   gameView=button.dataset.view;
-  saveUI();render();
+  saveUI();render();revealLibrarySelection();
 };
 function coverKey(g){
   const key=gameMeta(g).igCover;
@@ -1308,7 +1317,7 @@ document.addEventListener("pointerdown",e=>{
   closeCardContextMenu();
   if(grid.hidden||gameMenu?.contains(e.target))return;
   if(!coverTrigger?.contains(e.target))closeGameMenu();
-  if(!e.target.closest(".ig-card,dialog,.modal-backdrop,.igroteka-paste-backdrop"))selectCard(null);
+  if(!e.target.closest(".ig-card,dialog,.modal-backdrop,.igroteka-paste-backdrop,[data-view],#modeEdit"))selectCard(null);
 },true);
 for(const event of ["resize","scroll","blur"])window.addEventListener(event,closeGameMenu);
 document.addEventListener("keydown",e=>{
@@ -1420,3 +1429,46 @@ function libraryTitleClipped(title){
   window.addEventListener('resize',schedule);
   document.fonts?.ready.then(schedule);
 })();
+
+// Fix19 — only the visible surface owns the selection.
+function selectedLibraryId(){
+  return document.querySelector('#tbody tr[data-selected="1"],#gameGrid .ig-card.is-selected')?.dataset.entryId;
+}
+function syncLibrarySelection(id){
+  const cards=gameView==="cards";
+  const selected=id==null?null:Array.from((cards?grid:tbody).children)
+    .find(el=>el.dataset.entryId===String(id));
+  selectGameRow(cards?null:selected);
+  grid.querySelectorAll(".ig-card.is-selected").forEach(card=>{
+    if(card!==selected)card.classList.remove("is-selected");
+  });
+  if(cards&&selected)selected.classList.add("is-selected");
+  return selected;
+}
+function revealLibrarySelection(){
+  const target=document.querySelector('#tbody tr[data-selected="1"],#gameGrid .ig-card.is-selected');
+  if(!target)return;
+  stopPageScroll();
+  const box=target.getBoundingClientRect();
+  const top=(parseFloat(getComputedStyle(document.body).paddingTop)||0)+10;
+  const bottom=document.documentElement.clientHeight-10;
+  const delta=box.top<top||box.height>bottom-top?box.top-top:Math.max(0,box.bottom-bottom);
+  if(Math.abs(delta)>1)window.scrollBy({top:delta,behavior:"instant"});
+}
+function renderAfterEdit(record){
+  const rows=filtered();
+  const index=rows.findIndex(({g})=>g===record);
+  viewAnchor=null;
+  if(index>=0){
+    const size=gameView==="cards"?CARD_PAGE_SIZE:PAGE_SIZE;
+    currentPage=Math.floor(index/size)+1;
+  }
+  render();
+  syncLibrarySelection(index<0?null:record.id);
+  if(index>=0)revealLibrarySelection();
+  saveUI();
+}
+document.addEventListener("pointerdown",event=>{
+  if(event.target.closest('tr[data-entry-id],.ig-card,[data-view],#modeEdit,dialog,.modal-backdrop,[role="dialog"],[role="menu"],.library-context-menu'))return;
+  selectGameRow(null);
+},true);
