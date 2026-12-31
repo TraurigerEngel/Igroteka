@@ -3024,3 +3024,16 @@ body .library-context-menu button.danger:is(:hover,:focus-visible){background:#3
 #gameGrid .ig-game-menu button{font-size:13px!important;font-weight:600!important;line-height:1.3!important;white-space:normal!important}
 #gameGrid .ig-game-menu button[data-poster-action="remove"]{color:#f3aab5!important}
 @keyframes artworkMenuIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* Fix17 — title preview stays outside the grid and never receives clicks. */
+#libraryTitleTip{
+  position:fixed;z-index:9999;box-sizing:border-box;
+  max-height:calc(100vh - 60px);overflow:auto;
+  padding:9px 10px;border:1px solid #65566f;border-radius:8px;
+  background:rgba(22,18,29,.97);box-shadow:0 8px 28px rgba(0,0,0,.52);
+  color:#f5f1f8;font:650 12px/1.48 Inter,system-ui,sans-serif;
+  text-align:center;overflow-wrap:anywhere;white-space:normal;
+  pointer-events:none;opacity:0;visibility:hidden;transform:translateY(4px);
+  transition:opacity .12s ease,transform .12s ease,visibility .12s ease;
+}
+#libraryTitleTip.visible{opacity:1;visibility:visible;transform:none}
