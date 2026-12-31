@@ -1,6 +1,46 @@
 mod storage;
 static START_ERROR: std::sync::OnceLock<String> = std::sync::OnceLock::new();
 mod posters;
+// Read the Windows clipboard outside WebView2: no browser permission prompt.
+// An STA Windows Forms clipboard reader handles CF_DIB/bitmap formats from browsers
+// and screenshots, then the existing poster_set validator persists a bounded PNG.
+#[tauri::command]
+async fn poster_clipboard_set(key: String) -> Result<Value, String> {
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        use std::process::Command;
+        const CREATE_NO_WINDOW: u32 = 0x08000000;
+        // Fixed script: never interpolate user input or filesystem paths into PowerShell.
+        const SCRIPT: &str = r#"$ErrorActionPreference='Stop'; Add-Type -AssemblyName System.Windows.Forms; Add-Type -AssemblyName System.Drawing; $img=[System.Windows.Forms.Clipboard]::GetImage(); if($null -eq $img){[Console]::Error.Write('NO_IMAGE');exit 2}; try{$stream=New-Object System.IO.MemoryStream; try{$img.Save($stream,[System.Drawing.Imaging.ImageFormat]::Png);$bytes=$stream.ToArray();if($bytes.Length -gt 5242880){[Console]::Error.Write('TOO_BIG');exit 3};[Console]::Out.Write([Convert]::ToBase64String($bytes))}finally{$stream.Dispose()}}finally{$img.Dispose()}"#;
+        let system_root = std::env::var_os("SystemRoot")
+            .unwrap_or_else(|| std::ffi::OsString::from(r"C:\Windows"));
+        let powershell = std::path::PathBuf::from(system_root)
+            .join("System32").join("WindowsPowerShell").join("v1.0").join("powershell.exe");
+        let output = Command::new(powershell)
+            .args(["-NoLogo", "-NoProfile", "-NonInteractive", "-STA", "-Command", SCRIPT])
+            .creation_flags(CREATE_NO_WINDOW)
+            .output().map_err(|_| "Не удалось запустить системное чтение буфера обмена.".to_string())?;
+        if !output.status.success() {
+            let reason = String::from_utf8_lossy(&output.stderr);
+            if reason.contains("NO_IMAGE") { return Err("В буфере нет изображения.".into()); }
+            if reason.contains("TOO_BIG") { return Err("Изображение из буфера больше 5 МБ.".into()); }
+            return Err("Не удалось прочитать изображение из буфера Windows.".into());
+        }
+        if output.stdout.len() > 5 * 1024 * 1024 * 4 / 3 + 256 || output.stdout.is_empty() {
+            return Err("Размер изображения из буфера недопустим.".into());
+        }
+        let encoded = std::str::from_utf8(&output.stdout)
+            .map_err(|_| "Неверный формат изображения из буфера.".to_string())?;
+        posters::set(key, format!("data:image/png;base64,{encoded}"))
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = key;
+        Err("Чтение буфера доступно только в Windows.".into())
+    }
+}
+
 #[tauri::command]
 fn poster_get(key:String)->Result<Value,String>{posters::get(key)}
 #[tauri::command]
@@ -508,7 +548,7 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
-            poster_get, poster_set, poster_remove, library_state, persist_games_state, persist_games_ui,
+            poster_get, poster_set, poster_remove, poster_clipboard_set, library_state, persist_games_state, persist_games_ui,
             window_minimize, window_close, prepare_viewport, present_library, reveal_library
         ])
         .run(tauri::generate_context!())

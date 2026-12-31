@@ -13,7 +13,7 @@ const expected = {
   "src-tauri/src/posters.rs": "fe3506adbaa9453991419515963b347e1975038a98b2462e0ffbd25ad1f516a0",
   "app/core.js": "cba22ca9a4b5dfa72f55ecfd80b39884105b6a88f9dca11c8debdf9227176bb9",
   "app/favicon.ico": "5ebb4ded9afce831918599f03bb6a4e59a5bb221d0974aa60122a748757dfd1f",
-  "app/games.js": "033cb8fa4a3f23fd06df0c01e119e69f82d37bf32b0b002bdcc6db9dd2a3884f",
+  "app/games.js": "ad38a335ab7fbeb908611d636f881e1cf04dd21827ac36b336865cf6791f9a34",
   "app/index.html": "3323b3592ce4e566e75a1c0add52394741b7b4ff921abd35de8bed1b308442bc",
   "app/runtime.js": "c378a810678fe460a2a96ace27d072add1ee4eb94b6ad78c7dfbda12c5036281",
   "app/shared/browser-guard.js": "29af1be55af2623f956e7fbf65bcb3d20e541f4cc1749564a5a2c87310dc157f",
@@ -28,11 +28,11 @@ const expected = {
   "app/shared/tauri-titlebar.css": "54b422ed569f0e840654bdb95b05e94fac3e7e595e2cb2c066fe5f2c80133f5a",
   "app/shared/themed-select.css": "e4cd613b03244cab7cb115b0b19800ac1e9bcdc0dbcfa6a51574de877370d694",
   "app/shared/themed-select.js": "0910d91227fcb16b6381b54152e574bce5eb7edecd16ad37bea4c99d18b6eb1a",
-  "app/styles.css": "d5b59b43cf3b5e8a73472570111e5bd89c53d2c1b5e226786173c122c9c0562f",
-  "app/trash.js": "b2c3a719a71882cd64b1e10dea5c8604a01546d23c84a9fe4ba1b26044f49e9f",
+  "app/styles.css": "fa22409917a810a32eafb79388b1efcc3f2ce475ca20ef09452aeb65e1518809",
+  "app/trash.js": "34e81cce5db437e30c0b619d9e5a27b2a2833349955af9a87211d24ec7daadab",
   "data/igroteka.sqlite3": "64699fdff58356482ab93effe6f3601d267b442306a0e10d8a0c29a5091d78c4",
   "seed-data/igroteka.sqlite3": "64699fdff58356482ab93effe6f3601d267b442306a0e10d8a0c29a5091d78c4",
-  "src-tauri/src/lib.rs": "2d047b92345eb0423143ad08c347367ae972cb2d010cd62d87da0c94774b1d87",
+  "src-tauri/src/lib.rs": "dfe33fab257c1a72460a3dffe995a4d3b778f78ac18db14f0c5947f7d15e39ec",
   "src-tauri/src/main.rs": "70ba3d16c29c73267bcb728274ee2d84dc9e2633694dae2c4c5f5e313878743a",
   "src-tauri/src/storage.rs": "39f187ffc369c87b4827289f29d79d35879ed38c1ec93360c982edc0dd5b2a0b"
 };
