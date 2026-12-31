@@ -1048,7 +1048,7 @@ function renderView(rows){
         <button type="button" class="ig-cover-action" aria-haspopup="true" aria-expanded="false" ${modesEditable?"":"hidden"}>${cover?"Изменить":"Обложка"}</button>
         <button type="button" class="ig-star" data-fav="${i}" aria-pressed="${!!g.favorite}" aria-label="Избранное" ${!g.favorite&&(g.rating!=="Понравилось"||(points(g)>0&&points(g)<7))?"disabled":""}>${g.favorite?"★":"☆"}</button>
       </div>
-      <button class="ig-card-name" type="button" title="${title}" aria-label="Скопировать название ${title}">${title}</button>
+      <button class="ig-card-name" type="button" aria-label="Скопировать название ${title}">${title}</button>
       ${modeControls(i,modesOf(g),true)}
       <div class="ig-card-rating ${clsForRating(g.rating)}">${esc(g.favorite?"Избранное":g.rating||"Запланировано")}</div>
     </article>`;
@@ -1285,3 +1285,75 @@ function handleLibrarySelectionKey(event){
   else void copyGameNameFromRow(selected);
 }
 document.addEventListener("keydown",handleLibrarySelectionKey,true);
+
+// Fix17 — one floating title for the card grid and read-only table.
+function libraryTitleClipped(title){
+  return title.scrollWidth>title.clientWidth+1 || (title.tagName!=='INPUT' && title.scrollHeight>title.clientHeight+1);
+}
+(function bindLibraryTitles(){
+  const titles='.ig-card-name,#tbody input.game-name';
+  const tip=document.createElement('div');
+  tip.id='libraryTitleTip';
+  tip.setAttribute('role','tooltip');
+  tip.setAttribute('aria-hidden','true');
+  document.body.appendChild(tip);
+  let current=null,frame=0;
+  const observer=new ResizeObserver(schedule);
+  function hide(){
+    cancelAnimationFrame(frame);
+    observer.disconnect();
+    current=null;
+    tip.classList.remove('visible');
+    tip.setAttribute('aria-hidden','true');
+  }
+  function schedule(){
+    if(!current)return;
+    cancelAnimationFrame(frame);
+    frame=requestAnimationFrame(position);
+  }
+  function position(){
+    if(!current?.isConnected||!current.getClientRects().length)return hide();
+    if(!libraryTitleClipped(current)){
+      tip.classList.remove('visible');
+      tip.setAttribute('aria-hidden','true');
+      return;
+    }
+    const box=current.getBoundingClientRect();
+    const width=document.documentElement.clientWidth;
+    const height=document.documentElement.clientHeight;
+    const pad=10,top=48;
+    tip.textContent=current.value??current.textContent;
+    tip.style.width=Math.min(width-2*pad,Math.max(240,Math.min(box.width,420)))+'px';
+    if(tip.scrollHeight>tip.clientHeight+1)tip.style.width=(width-2*pad)+'px';
+    const h=tip.offsetHeight;
+    const x=box.left+(box.width-tip.offsetWidth)/2;
+    const y=box.top-7-h>=top?box.top-7-h:box.bottom+7;
+    tip.style.left=Math.max(pad,Math.min(x,width-tip.offsetWidth-pad))+'px';
+    tip.style.top=Math.max(top,Math.min(y,height-h-pad))+'px';
+    tip.setAttribute('aria-hidden','false');
+    tip.classList.add('visible');
+  }
+  function show(title){
+    if(!title||title===current)return;
+    hide();
+    current=title;
+    observer.observe(title);
+    schedule();
+  }
+  document.addEventListener('pointerover',e=>{
+    if(e.pointerType!=='touch')show(e.target.closest?.(titles));
+  });
+  document.addEventListener('pointerout',e=>{
+    if(current===e.target)hide();
+  });
+  document.addEventListener('focusin',e=>{
+    if(e.target.matches(':focus-visible'))show(e.target.closest(titles)||e.target.matches('.ig-card')&&e.target.querySelector('.ig-card-name'));
+  });
+  document.addEventListener('focusout',hide);
+  document.addEventListener('pointerdown',hide,true);
+  document.addEventListener('keydown',hide,true);
+  window.addEventListener('scroll',hide,true);
+  window.addEventListener('blur',hide);
+  window.addEventListener('resize',schedule);
+  document.fonts?.ready.then(schedule);
+})();
