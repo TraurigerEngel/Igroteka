@@ -1443,17 +1443,6 @@ html.app-loading .toolbar .resetFilters{transition:none!important;}
   text-align:center!important;
   box-sizing:border-box!important;
 }
-/* v1.8.51 — exact mirrored Trash lifecycle. */
-.modal-backdrop.closing{
-  display:flex!important;
-  opacity:1!important;
-  animation:igrotekaModalBackdropCloseV849 .62s cubic-bezier(.22,.61,.36,1) forwards!important;
-}
-.modal-backdrop.closing .modal{
-  animation:igrotekaModalCloseV849 .62s cubic-bezier(.22,.61,.36,1) forwards!important;
-}
-@keyframes igrotekaModalBackdropCloseV849{from{opacity:1}to{opacity:0}}
-@keyframes igrotekaModalCloseV849{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(7px) scale(.985)}}
 /* Remove the legacy basket keyframes from the runtime path. The button itself uses one
    stable transition; the dot is animated as a separate phase so enter/exit are mirrors. */
 .list-actions #trashData.trash-transition-in,.list-actions #trashData.trash-transition-out{
@@ -1527,69 +1516,10 @@ html.app-loading .toolbar .resetFilters{transition:none!important;}
   filter:saturate(.15) brightness(.96)!important;
 }
 
-/* v1.8.57 — explicit modal opening animation; existing close animation remains unchanged. */
-.modal-backdrop.show:not(.closing){
-  animation:igrotekaModalBackdropOpenV857 .68s cubic-bezier(.22,.61,.36,1) both!important;
-  will-change:opacity,backdrop-filter,-webkit-backdrop-filter;
-}
-.modal-backdrop.show:not(.closing) .modal{
-  animation:igrotekaModalOpenV857 .72s cubic-bezier(.22,.61,.36,1) both!important;
-  will-change:opacity,transform;
-}
-@keyframes igrotekaModalBackdropOpenV857{
-  0%{opacity:0;background:rgba(5,4,8,0);backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0)}
-  38%{opacity:.44;background:rgba(5,4,8,.30);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
-  72%{opacity:.82;background:rgba(5,4,8,.60);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
-  100%{opacity:1;background:rgba(5,4,8,.74);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
-}
-@keyframes igrotekaModalOpenV857{
-  0%{opacity:0;transform:translateY(6px) scale(.965)}
-  48%{opacity:.72;transform:translateY(2.2px) scale(.986)}
-  78%{opacity:.96;transform:translateY(.4px) scale(.998)}
-  100%{opacity:1;transform:translateY(0) scale(1)}
-}
-
-/* v1.8.54 — slower, smoother unified modal dismissal. */
-.modal-backdrop.closing{
-  display:flex!important;
-  opacity:1!important;
-  background:rgba(5,4,8,.74)!important;
-  backdrop-filter:blur(7px);
-  -webkit-backdrop-filter:blur(7px);
-  animation:igrotekaModalBackdropCloseV852 .84s cubic-bezier(.22,.61,.36,1) forwards!important;
-  will-change:opacity,backdrop-filter,-webkit-backdrop-filter;
-}
-.modal-backdrop.closing .modal{
-  animation:igrotekaModalCloseV852 .84s cubic-bezier(.22,.61,.36,1) forwards!important;
-  will-change:opacity,transform;
-}
-@keyframes igrotekaModalBackdropCloseV852{
-  0%{opacity:1;background:rgba(5,4,8,.74);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
-  22%{opacity:.98;background:rgba(5,4,8,.69);backdrop-filter:blur(6.15px);-webkit-backdrop-filter:blur(6.15px)}
-  55%{opacity:.76;background:rgba(5,4,8,.53);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
-  82%{opacity:.43;background:rgba(5,4,8,.30);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
-  100%{opacity:0;background:rgba(5,4,8,0);backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0)}
-}
-@keyframes igrotekaModalCloseV852{
-  0%{opacity:1;transform:translateY(0) scale(1)}
-  22%{opacity:.99;transform:translateY(.6px) scale(.999)}
-  55%{opacity:.82;transform:translateY(2.4px) scale(.994)}
-  82%{opacity:.48;transform:translateY(4.6px) scale(.988)}
-  100%{opacity:0;transform:translateY(7px) scale(.985)}
-}
-
 /* v1.8.59 — no trash-state interpolation during the initial hydration paint. */
 html.app-loading .list-actions #trashData,html.app-loading .list-actions #trashData.has-items,html.app-loading .list-actions #trashData .trash-button-icon::after{
   transition:none!important;
   animation:none!important;
-}
-/* v1.8.62 — modal animations disabled intentionally; return to instant open/close. */
-.modal-backdrop,.modal-backdrop.show,.modal-backdrop.closing,.modal-backdrop.show:not(.closing),.modal-backdrop.closing .modal,.modal-backdrop.show:not(.closing) .modal{
-  animation: none !important;
-  transition: none !important;
-}
-.modal-backdrop.closing{
-  display: flex !important;
 }
 /* v1.8.64 — table-row deletion: JS drives fade/collapse; FLIP moves surviving rows smoothly. */
 tbody tr.row-context-delete{pointer-events:none!important;will-change:opacity,transform!important;background:transparent!important;box-shadow:none!important;}
@@ -2305,7 +2235,7 @@ tbody tr:hover td{background:#151619!important}
 .pagination .pageCurrent{color:#fff!important;font-weight:700!important}.pagination .pageSeparator,.pagination .pageTotal{color:var(--pagination-white-text-soft)!important}
 
 /* Modal chrome: neutral black glass; only semantic/destructive actions carry color. */
-.modal-backdrop{background:rgba(0,0,0,.76)!important}
+
 .modal,#trashModal .trash-modal,#modal .unified-add-modal,#confirmModal .confirm-action-modal{
   background:rgba(10,11,13,.86)!important;
   border-color:rgba(255,255,255,.12)!important;
@@ -3060,45 +2990,6 @@ body .library-context-menu button.danger:is(:hover,:focus-visible){background:#3
   #tbody .table-modes{flex-direction:column;align-items:flex-end;gap:2px;font-size:13px}
 }
 
-
-/* Trash and its confirmation share the same motion and close timer. */
-:is(#trashModal,#confirmModal.trash-action-smooth-close){
-  --trash-ease:cubic-bezier(.22,.61,.36,1);
-  transition:none!important;
-}
-:is(#trashModal,#confirmModal.trash-action-smooth-close) .modal{transform-origin:50% 46%}
-:is(#trashModal,#confirmModal.trash-action-smooth-close).open:not(.closing){
-  animation:trashBackdropIn 280ms var(--trash-ease) both!important;
-}
-:is(#trashModal,#confirmModal.trash-action-smooth-close).open:not(.closing) .modal{
-  animation:trashPanelIn 280ms var(--trash-ease) both!important;
-}
-:is(#trashModal,#confirmModal.trash-action-smooth-close).closing{
-  visibility:visible!important;
-  pointer-events:none!important;
-  animation:trashBackdropOut 260ms var(--trash-ease) both!important;
-}
-:is(#trashModal,#confirmModal.trash-action-smooth-close).closing .modal{
-  animation:trashPanelOut 260ms var(--trash-ease) both!important;
-}
-@keyframes trashBackdropIn{
-  0%{opacity:0;background-color:rgba(5,4,8,0);backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0)}
-  100%{opacity:1;background-color:rgba(5,4,8,.74);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
-}
-@keyframes trashBackdropOut{
-  0%{opacity:1;background-color:rgba(5,4,8,.74);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
-  100%{opacity:0;background-color:rgba(5,4,8,0);backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0)}
-}
-@keyframes trashPanelIn{
-  0%{opacity:0;transform:translateY(10px) scale(.975)}
-  62%{opacity:.94;transform:translateY(1.5px) scale(.996)}
-  100%{opacity:1;transform:translateY(0) scale(1)}
-}
-@keyframes trashPanelOut{
-  0%{opacity:1;transform:translateY(0) scale(1)}
-  38%{opacity:.94;transform:translateY(1.5px) scale(.996)}
-  100%{opacity:0;transform:translateY(10px) scale(.975)}
-}
 
 /* Keep the confirmation palette scoped to trash operations. */
 #confirmModal.trash-action-smooth-close .confirm-message{

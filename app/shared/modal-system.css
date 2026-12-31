@@ -1,30 +1,198 @@
 /* Global: scrolling remains enabled, but no visible scrollbar is rendered anywhere. */
 *,*::before,*::after{scrollbar-width:none;-ms-overflow-style:none}
 *::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}
-/* Igroteka standalone modal presentation. */
+
+/*
+  Igroteka unified modal motion system.
+  Every project modal uses the same soft fade + lift + scale language.
+  Keep motion here so individual screens do not invent their own modal timing.
+*/
+:root{
+  --igroteka-modal-open-ms:280ms;
+  --igroteka-modal-close-ms:260ms;
+  --igroteka-modal-ease:cubic-bezier(.22,.61,.36,1);
+  --igroteka-modal-backdrop:rgba(5,4,8,.74);
+  --igroteka-modal-blur:7px;
+}
+
+/* Standard project modal layers. */
+.igroteka-modal-overlay,
 .modal-backdrop{
   opacity:0;
-  visibility:hidden;
-  pointer-events:none;
-  transition:opacity .26s ease, visibility 0s linear .26s;
+  visibility:hidden!important;
+  pointer-events:none!important;
+  transition:none!important;
+}
+
+.modal-backdrop{
   display:flex!important;
 }
-.modal-backdrop.show,
-.modal-backdrop.open{
-  opacity:1;
-  visibility:visible;
-  pointer-events:auto;
-  transition:opacity .26s ease, visibility 0s linear 0s;
+
+.igroteka-modal-overlay.open:not(.closing),
+.modal-backdrop.show:not(.closing),
+.modal-backdrop.open:not(.closing){
+  visibility:visible!important;
+  pointer-events:auto!important;
+  animation:igrotekaModalBackdropIn var(--igroteka-modal-open-ms) var(--igroteka-modal-ease) both!important;
+  will-change:opacity,backdrop-filter;
 }
+
+.igroteka-modal-overlay.closing,
 .modal-backdrop.closing{
-  transition:opacity .26s ease,visibility 0s linear .26s;
-  opacity:0;
-  visibility:hidden;
-  pointer-events:none;
+  visibility:visible!important;
+  pointer-events:none!important;
+  animation:igrotekaModalBackdropOut var(--igroteka-modal-close-ms) var(--igroteka-modal-ease) both!important;
+  will-change:opacity,backdrop-filter;
 }
-.modal-backdrop .modal{will-change:transform,opacity;}
+
+/* Standard project modal cards. */
+.modal-backdrop .modal,
+.modal .dialog{
+  will-change:transform,opacity;
+  transform-origin:50% 46%;
+}
+
+.modal-backdrop.show:not(.closing) .modal,
+.modal-backdrop.open:not(.closing) .modal{
+  animation:igrotekaModalDialogIn var(--igroteka-modal-open-ms) var(--igroteka-modal-ease) both!important;
+}
+
+.modal-backdrop.closing .modal{
+  animation:igrotekaModalDialogOut var(--igroteka-modal-close-ms) var(--igroteka-modal-ease) both!important;
+}
+
+/* Runtime alert/confirm dialogs use the exact same motion language. */
+.igroteka-native-dialog-layer{
+  opacity:0;
+  visibility:hidden!important;
+  pointer-events:none!important;
+  transition:none!important;
+}
+.igroteka-native-dialog-layer.open:not(.closing){
+  visibility:visible!important;
+  pointer-events:auto!important;
+  animation:igrotekaModalBackdropIn var(--igroteka-modal-open-ms) var(--igroteka-modal-ease) both!important;
+}
+.igroteka-native-dialog-layer.closing{
+  visibility:visible!important;
+  pointer-events:none!important;
+  animation:igrotekaModalBackdropOut var(--igroteka-modal-close-ms) var(--igroteka-modal-ease) both!important;
+}
+.igroteka-native-dialog{
+  transform-origin:50% 46%;
+  transition:none!important;
+  will-change:transform,opacity;
+}
+.igroteka-native-dialog-layer.open:not(.closing) .igroteka-native-dialog{
+  animation:igrotekaModalDialogIn var(--igroteka-modal-open-ms) var(--igroteka-modal-ease) both!important;
+}
+.igroteka-native-dialog-layer.closing .igroteka-native-dialog{
+  animation:igrotekaModalDialogOut var(--igroteka-modal-close-ms) var(--igroteka-modal-ease) both!important;
+}
+
+@keyframes igrotekaModalBackdropIn{
+  0%{opacity:0;background-color:rgba(5,4,8,0);backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0)}
+  100%{opacity:1;background-color:var(--igroteka-modal-backdrop);backdrop-filter:blur(var(--igroteka-modal-blur));-webkit-backdrop-filter:blur(var(--igroteka-modal-blur))}
+}
+@keyframes igrotekaModalBackdropOut{
+  0%{opacity:1;background-color:var(--igroteka-modal-backdrop);backdrop-filter:blur(var(--igroteka-modal-blur));-webkit-backdrop-filter:blur(var(--igroteka-modal-blur))}
+  100%{opacity:0;background-color:rgba(5,4,8,0);backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0)}
+}
+@keyframes igrotekaModalDialogIn{
+  0%{opacity:0;transform:translateY(10px) scale(.975)}
+  62%{opacity:.94;transform:translateY(1.5px) scale(.996)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes igrotekaModalDialogOut{
+  0%{opacity:1;transform:translateY(0) scale(1)}
+  38%{opacity:.94;transform:translateY(1.5px) scale(.996)}
+  100%{opacity:0;transform:translateY(10px) scale(.975)}
+}
+
 html.modal-open,body.modal-open{overflow:hidden!important;}
 
 
 /* Igroteka native-dialog replacement. Runtime behavior lives in modal-system.js. */
 .igroteka-dialog-open,.igroteka-dialog-open body{overflow:hidden!important}
+
+
+/* Hotfix 45: permanent geometry for native alert/confirm dialogs.
+   Never depend on runtime-injected <style>; otherwise failed CSS injection
+   could append raw dialogs below the film list instead of showing a modal. */
+.igroteka-native-dialog-layer{
+  position:fixed!important;
+  inset:0!important;
+  z-index:10000!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  box-sizing:border-box!important;
+  padding:22px!important;
+  background:rgba(5,4,8,.74);
+  backdrop-filter:blur(7px);
+  -webkit-backdrop-filter:blur(7px);
+}
+.igroteka-native-dialog{
+  width:min(520px,calc(100vw - 44px))!important;
+  max-height:calc(100vh - 44px)!important;
+  box-sizing:border-box!important;
+  overflow-y:auto!important;
+  border:1px solid #2a2331!important;
+  border-radius:16px!important;
+  background:linear-gradient(180deg,rgba(20,17,27,.985),rgba(11,10,16,.99))!important;
+  box-shadow:0 24px 70px rgba(0,0,0,.58),0 0 0 1px rgba(185,92,255,.05),0 0 42px rgba(145,80,220,.08)!important;
+  color:#f1edf5!important;
+  font-family:"Inter",system-ui,sans-serif!important;
+}
+.igroteka-native-dialog-head{
+  display:flex!important;align-items:center!important;
+  padding:15px 17px 13px!important;
+  border-bottom:1px solid rgba(65,54,75,.75)!important;
+}
+.igroteka-native-dialog-title{font-size:14px!important;font-weight:650!important;letter-spacing:.01em!important;}
+.igroteka-native-dialog-body{
+  padding:17px!important;color:#d5cddd!important;
+  font-size:13px!important;line-height:1.52!important;
+  white-space:pre-wrap!important;overflow-wrap:anywhere!important;
+}
+.igroteka-native-dialog-actions{
+  display:flex!important;justify-content:flex-end!important;
+  align-items:center!important;gap:8px!important;
+  padding:0 17px 16px!important;
+}
+.igroteka-native-dialog-btn{
+  min-height:34px!important;
+  border:1px solid #332b3c!important;
+  border-radius:10px!important;
+  background:#131018!important;
+  color:#d9d1de!important;
+  padding:0 13px!important;
+  cursor:pointer!important;
+  font-family:inherit!important;font-size:12px!important;line-height:1!important;
+  transition:background-color .14s ease,border-color .14s ease,color .14s ease,transform .09s ease!important;
+}
+.igroteka-native-dialog-btn:hover{transform:translateY(-1px)!important;border-color:#4a3c56!important;background:#191420!important;}
+.igroteka-native-dialog-btn.primary{border-color:#67427f!important;background:#241530!important;color:#f0e8f5!important;}
+.igroteka-native-dialog-btn.primary:hover{border-color:#8a5ca8!important;background:#301a40!important;}
+.igroteka-native-dialog-btn.success{border-color:#456957!important;background:#14231c!important;color:#dff5e8!important;}
+.igroteka-native-dialog-btn.success:hover{border-color:#5b8c70!important;background:#183025!important;}
+.igroteka-native-dialog-btn.danger{border-color:#6f3d4d!important;background:#24141a!important;color:#f3dbe2!important;}
+.igroteka-native-dialog-btn.danger:hover{border-color:#98576a!important;background:#311821!important;}
+.igroteka-native-dialog-btn.copy{margin-right:auto!important;}
+html.igroteka-dialog-open,body.igroteka-dialog-open{overflow:hidden!important;}
+
+/* Dynamically created dialogs and top-layer editors use the same timeline. */
+:is(.igroteka-paste-backdrop), dialog[open]::backdrop{
+  animation:igrotekaModalBackdropIn var(--igroteka-modal-open-ms) var(--igroteka-modal-ease) both!important;
+}
+:is(.igroteka-paste-backdrop).closing, dialog[open].closing::backdrop{
+  animation:igrotekaModalBackdropOut var(--igroteka-modal-close-ms) var(--igroteka-modal-ease) both!important;
+}
+:is(.igroteka-paste-backdrop)>[role="dialog"], dialog[open]{
+  transform-origin:50% 46%;
+  animation:igrotekaModalDialogIn var(--igroteka-modal-open-ms) var(--igroteka-modal-ease) both!important;
+}
+:is(.igroteka-paste-backdrop).closing>[role="dialog"], dialog[open].closing{
+  animation:igrotekaModalDialogOut var(--igroteka-modal-close-ms) var(--igroteka-modal-ease) both!important;
+}
+.modal-backdrop.show.closing{pointer-events:none!important}
