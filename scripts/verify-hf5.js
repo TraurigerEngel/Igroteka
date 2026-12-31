@@ -130,7 +130,7 @@ const configs = {
 };
 for (const [rel, baseline] of Object.entries(configs)) {
   const conf = JSON.parse(fs.readFileSync(path.join(root,rel),'utf8'));
-  assert.equal(conf.version,'1.3.1',`Igroteka Tauri version mismatch: ${rel}`);
+  assert.equal(conf.version,'1.3.2',`Igroteka Tauri version mismatch: ${rel}`);
   const withoutVersion = {...conf,version:baseline.version};
   assert.deepEqual(withoutVersion,baseline,`Igroteka rejected native config/geometry change: ${rel}`);
 }

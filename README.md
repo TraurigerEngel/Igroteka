@@ -1,12 +1,14 @@
 # Игротека (Igroteka) 🎮
 
-**v1.3.1 Stable — Clean Data Edition** · Windows 11 x64 · Tauri 2 / Rust / SQLite
+**v1.3.2 Stable — Clean Data Edition** · Windows 11 x64 · Tauri 2 / Rust / SQLite
 
 Настольное приложение для ведения личной библиотеки игр: список игр, оценки, избранное и корзина. Интерфейс выполнен в тёмной теме *Cinema Mono* с анимированными частицами.
 
 **[Скачать Portable-версию](https://github.com/TraurigerEngel/Igroteka/releases)** · [Конфиденциальность](GITHUB_PRIVACY_RU.md) · [История изменений](CHANGELOG.md)
 
 ## Возможности
+
+- При переключении между таблицей и карточками выбранная игра остаётся на виду.
 
 - [Соло, кооп, мультиплеер и редактирование игр](GAME-MODES.md). Для переноса коллекции скопируйте всю папку `data`, включая `data/covers`.
 
@@ -20,11 +22,11 @@
 ## Установка
 
 1. Откройте раздел [Releases](https://github.com/TraurigerEngel/Igroteka/releases).
-2. Скачайте **`Igroteka_v1.3.1_Clean_Portable.zip`**.
+2. Скачайте **`Igroteka_v1.3.2_Clean_Portable.zip`**.
 3. Распакуйте архив в постоянную папку и запустите **`Igroteka.exe`**.
 4. Не удаляйте каталог **`data`**, если вы уже добавили игры: там находится ваша рабочая библиотека.
 
-**Обновление с 1.1.x, 1.2.x или 1.3.0.** Закройте приложение, сделайте резервную копию папки и замените только Igroteka.exe из архива [Igroteka_v1.3.1_Update.zip](https://github.com/TraurigerEngel/Igroteka/releases/download/v1.3.1/Igroteka_v1.3.1_Update.zip). Не заменяйте свою базу пустой.
+**Обновление с 1.1.x, 1.2.x или 1.3.0.** Закройте приложение, сделайте резервную копию папки и замените только Igroteka.exe из архива [Igroteka_v1.3.2_Update.zip](https://github.com/TraurigerEngel/Igroteka/releases/download/v1.3.2/Igroteka_v1.3.2_Update.zip). Не заменяйте свою базу пустой.
 
 ## Данные
 
@@ -67,11 +69,11 @@ SVG-иконки Lucide/Feather имеют собственные условия
 ## Документация
 
 - [CHANGELOG.md](CHANGELOG.md) — история разработки.
-- [Изменения версии 1.3.1](RELEASE_NOTES_v1.3.1_STABLE.md)
+- [Изменения версии 1.3.2](RELEASE_NOTES_v1.3.2_STABLE.md)
 - [RELEASE_NOTES_v1.1_STABLE.md](RELEASE_NOTES_v1.1_STABLE.md) — изменения версии 1.1.
 - [RELEASE-CHECKLIST.md](RELEASE-CHECKLIST.md) — техническая и визуальная приёмка.
 - [GITHUB_PRIVACY_RU.md](GITHUB_PRIVACY_RU.md) — описание очищенной базы.
 
 ---
 
-**Платформа:** Windows 11 x64 · **Версия:** 1.3.1 Stable (Clean Data Edition)
+**Платформа:** Windows 11 x64 · **Версия:** 1.3.2 Stable (Clean Data Edition)

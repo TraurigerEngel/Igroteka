@@ -50,19 +50,19 @@ function Expand-ZipToDirectory {
   [System.IO.Compression.ZipFile]::ExtractToDirectory($ZipPath, $DestinationDir)
 }
 
-$releaseName = 'Igroteka_Standalone_v1.3.1_Stable'
+$releaseName = 'Igroteka_Standalone_v1.3.2_Stable'
 $portable = Join-Path $PSScriptRoot ('Release\' + $releaseName)
 $artifacts = Join-Path $PSScriptRoot 'Artifacts'
 $artifactsStage = Join-Path $PSScriptRoot ('.release-artifacts-stage-' + [guid]::NewGuid().ToString('N'))
-$portableZip = Join-Path $artifactsStage 'Igroteka_v1.3.1_Clean_Portable.zip'
-$sourceZip = Join-Path $artifactsStage 'Igroteka_v1.3.1_Source.zip'
+$portableZip = Join-Path $artifactsStage 'Igroteka_v1.3.2_Clean_Portable.zip'
+$sourceZip = Join-Path $artifactsStage 'Igroteka_v1.3.2_Source.zip'
 $sourceStage = Join-Path $PSScriptRoot ('.release-source-stage-' + [guid]::NewGuid().ToString('N'))
 $verifyStage = Join-Path $PSScriptRoot ('.release-verify-stage-' + [guid]::NewGuid().ToString('N'))
 $sourceVerifyStage = Join-Path $PSScriptRoot ('.release-source-verify-stage-' + [guid]::NewGuid().ToString('N'))
 
 if (Test-Path -LiteralPath $portable) { throw "Refusing to overwrite existing Release Portable: $portable" }
 if (Test-Path -LiteralPath $artifacts) { throw 'Refusing to overwrite existing Artifacts; use a fresh source folder.' }
-Write-Host '=== IGROTEKA STANDALONE v1.3.1 Stable / FINAL RELEASE ===' -ForegroundColor Magenta
+Write-Host '=== IGROTEKA STANDALONE v1.3.2 Stable / FINAL RELEASE ===' -ForegroundColor Magenta
 
 & (Join-Path $PSScriptRoot 'BUILD-RELEASE.ps1') -SkipNpmCi:$SkipNpmCi
 if ($LASTEXITCODE -ne 0) { throw "BUILD-RELEASE failed: $LASTEXITCODE" }
@@ -92,7 +92,7 @@ foreach ($dir in @('src','icons')) {
 }
 
 $rootFiles = @(
-  'LICENSE','THIRD_PARTY_NOTICES.md','GITHUB_PRIVACY_RU.md','RELEASE_NOTES_v1.3.1_STABLE.md',
+  'LICENSE','THIRD_PARTY_NOTICES.md','GITHUB_PRIVACY_RU.md','RELEASE_NOTES_v1.3.2_STABLE.md',
   'INIT-DEMO-DATA.cmd','INIT-DEMO-DATA.ps1','.gitattributes',
   '.gitignore','package.json','package-lock.json',
   'BUILD-DEV.cmd','BUILD-DEV.ps1','BUILD-RELEASE.cmd','BUILD-RELEASE.ps1',
@@ -121,7 +121,7 @@ Write-Host "`n[4/4] Writing hashes and metadata..." -ForegroundColor Cyan
 $updateDir = Join-Path $verifyStage 'Update'
 New-Item -ItemType Directory -Path $updateDir | Out-Null
 Copy-Item -LiteralPath (Join-Path $portable 'Igroteka.exe') -Destination $updateDir
-$updateZip = Join-Path $artifactsStage 'Igroteka_v1.3.1_Update.zip'
+$updateZip = Join-Path $artifactsStage 'Igroteka_v1.3.2_Update.zip'
 New-ZipFromDirectory -SourceDir $updateDir -DestinationZip $updateZip
 $check = Join-Path $verifyStage 'UpdateCheck'
 Expand-ZipToDirectory -ZipPath $updateZip -DestinationDir $check
@@ -141,9 +141,9 @@ $sourceHash = Get-Sha256Hex -Path $sourceZip
 
 $meta = [ordered]@{
   product = 'Igroteka Standalone'
-  version = '1.3.1'
+  version = '1.3.2'
   channel = 'Stable'
-  release = 'v1.3.1 Stable'
+  release = 'v1.3.2 Stable'
   generated_at = (Get-Date).ToString('o')
   update_sha256 = $updateHash
   portable_sha256 = $portableHash
@@ -157,10 +157,10 @@ foreach ($tmp in @($sourceStage,$verifyStage,$sourceVerifyStage)) {
 
 if (Test-Path -LiteralPath $artifacts) { throw 'Refusing to overwrite existing Artifacts.' }
 Move-Item -LiteralPath $artifactsStage -Destination $artifacts
-$portableZip = Join-Path $artifacts 'Igroteka_v1.3.1_Clean_Portable.zip'
-$sourceZip = Join-Path $artifacts 'Igroteka_v1.3.1_Source.zip'
+$portableZip = Join-Path $artifacts 'Igroteka_v1.3.2_Clean_Portable.zip'
+$sourceZip = Join-Path $artifacts 'Igroteka_v1.3.2_Source.zip'
 Write-Host "`n=== FINAL RELEASE READY ===" -ForegroundColor Green
-Write-Host "Update ZIP: $(Join-Path $artifacts 'Igroteka_v1.3.1_Update.zip')"
+Write-Host "Update ZIP: $(Join-Path $artifacts 'Igroteka_v1.3.2_Update.zip')"
 Write-Host "Portable ZIP: $portableZip"
 Write-Host "Source ZIP:   $sourceZip"
 Write-Host "SHA256SUMS:   $(Join-Path $artifacts 'SHA256SUMS.txt')"
