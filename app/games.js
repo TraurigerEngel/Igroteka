@@ -344,6 +344,17 @@ function goToPage(page){
   }
 }
 
+function emptyCollectionMessage(){
+  if(!games.length)return "Коллекция пока пуста. Нажми «+», чтобы добавить игру.";
+  if(quickFilter){
+    const label=quickFilter==="favorite"?"Избранное":quickFilter;
+    return search.value.trim()||gameMode!=="all"
+      ? `Нет игр в разделе «${label}» с выбранными условиями поиска. Сбрось фильтры, чтобы увидеть коллекцию.`
+      : `В разделе «${label}» пока нет игр. Нажми на первый счётчик, чтобы увидеть коллекцию.`;
+  }
+  return "По выбранным условиям ничего не найдено. Сбрось фильтры, чтобы увидеть коллекцию.";
+}
+
 function render(){
   closeCardContextMenu();
   const allRows=filtered();
@@ -354,7 +365,13 @@ function render(){
   const pageRows=allRows.slice((currentPage-1)*pageSize,currentPage*pageSize);
   if(tableWrap) tableWrap.hidden=gameView==="cards" || pageRows.length===0;
   renderView(pageRows);
-  if(emptyResults) emptyResults.hidden=pageRows.length!==0;
+  if(emptyResults){
+    emptyResults.hidden=pageRows.length!==0;
+    if(!pageRows.length){
+      const message=emptyCollectionMessage();
+      if(emptyResults.textContent!==message)emptyResults.textContent=message;
+    }
+  }
 
   const dupKeys=duplicateNameSet;
   let identityKey="",tableKey="";
