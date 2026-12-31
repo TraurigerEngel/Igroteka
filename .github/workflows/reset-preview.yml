@@ -1,4 +1,4 @@
-name: Trash preview
+name: Artwork preview
 on:
   push:
     branches: [preview/reset-button]
@@ -19,6 +19,7 @@ jobs:
       - run: node scripts/check-ui-hf5.cjs
       - run: mkdir forms; node scripts/check-forms.cjs
       - run: node scripts/check-trash.cjs
+      - run: node scripts/check-artwork.cjs
       - run: node scripts/check-pagination.cjs
       - run: node scripts/check-empty-results.cjs
       - run: node scripts/check-sort-search.cjs
@@ -121,7 +122,7 @@ jobs:
           sha256sum -c SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: Igroteka_Trash_Fix13
+          name: Igroteka_Artwork_Fix14
           path: Release/*/Igroteka.exe
           if-no-files-found: error
           retention-days: 14

@@ -1060,28 +1060,99 @@ function renderView(rows){
   }
 }
 let artBusy=false;
-async function setCover(g,file){
-  if(!modesEditable||artBusy||!file||!games.includes(g))return;
-  if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5242880){
-    toastMsg("Выбери JPG, PNG или WebP до 5 МБ","error");return;
+const coverAllowedTypes=new Set(['image/png','image/jpeg','image/webp']);
+let coverPasteDialog=null;
+function closeCoverPasteDialog(){
+  const state=coverPasteDialog;
+  if(!state)return;
+  coverPasteDialog=null;
+  document.removeEventListener('paste',state.onPaste,true);
+  window.removeEventListener('keydown',state.onKey,true);
+  state.layer.remove();
+}
+function openCoverPasteDialog(card,g,reason=''){
+  closeCoverPasteDialog();
+  const layer=document.createElement('div');layer.className='igroteka-paste-backdrop';
+  const dialog=document.createElement('section');dialog.className='igroteka-paste-dialog';
+  dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');
+  dialog.setAttribute('aria-label','Вставить обложку из буфера обмена');
+  const heading=document.createElement('h3');heading.textContent='Вставить обложку';
+  const hint=document.createElement('p');hint.textContent='Скопируй изображение и нажми Ctrl+V. Поддерживаются JPG, PNG и WebP до 5 МБ.';
+  const status=document.createElement('p');status.className='igroteka-paste-status';status.setAttribute('aria-live','polite');
+  if(reason)status.textContent=reason;
+  const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Отмена';
+  cancel.addEventListener('click',closeCoverPasteDialog);
+  dialog.append(heading,hint,status,cancel);layer.append(dialog);document.body.append(layer);
+  async function onPaste(event){
+    if(cancel.disabled){event.preventDefault();return;}
+    const item=[...(event.clipboardData?.items||[])].find(item=>item.kind==='file'&&coverAllowedTypes.has(item.type));
+    if(!item){status.textContent='В буфере нет изображения JPG, PNG или WebP. Скопируй саму картинку, а не адрес ссылки.';return;}
+    event.preventDefault();event.stopPropagation();
+    const blob=item.getAsFile();
+    cancel.disabled=true;
+    try{await setCover(card,g,blob,true);if(coverPasteDialog?.layer===layer)closeCoverPasteDialog();}
+    catch(error){cancel.disabled=false;status.textContent=String(error?.message||error);}
+  }
+  const onKey=event=>{
+    if(event.key==='Tab'){event.preventDefault();cancel.focus();return;}
+    if(event.key==='Escape'){event.preventDefault();event.stopImmediatePropagation();if(!cancel.disabled)closeCoverPasteDialog();}
+  };
+  layer.addEventListener('click',event=>{if(!cancel.disabled&&event.target===layer)closeCoverPasteDialog();});
+  document.addEventListener('paste',onPaste,true);
+  window.addEventListener('keydown',onKey,true);
+  coverPasteDialog={layer,onPaste,onKey};
+  cancel.focus();
+}
+
+async function setCover(card,g,file=null,approved=false){
+  const valid=()=>modesEditable&&card.isConnected&&!grid.hidden&&games[+card.dataset.index]===g&&card.classList.contains('is-selected');
+  if(artBusy||!valid())return;
+  if(file&&(!coverAllowedTypes.has(file.type)||file.size<16||file.size>5242880)){
+    const msg='Нужна картинка JPG, PNG или WebP размером не более 5 МБ.';
+    if(approved)throw Error(msg);
+    toastMsg(msg,'error');return;
   }
   artBusy=true;
+  const previous=coverKey(g);
   try{
-    const bitmap=await createImageBitmap(file);
-    if(!modesEditable||!games.includes(g)){bitmap.close();return;}
-    const scale=Math.min(1,900/bitmap.width,1350/bitmap.height);
-    const canvas=document.createElement("canvas");
-    canvas.width=Math.max(1,Math.round(bitmap.width*scale));
-    canvas.height=Math.max(1,Math.round(bitmap.height*scale));
-    canvas.getContext("2d").drawImage(bitmap,0,0,canvas.width,canvas.height);
-    bitmap.close();
-    const key=coverKey(g)||"local:game:"+crypto.randomUUID();
-    await artInvoke("poster_set",{key,dataUrl:canvas.toDataURL("image/webp",0.9)});
-    if(!coverKey(g)){
-      if(!await changeMeta(g,{igCover:key}))await artInvoke("poster_remove",{key});
-    }else{gridKey="";render();}
-  }catch{toastMsg("Не удалось сохранить обложку","error");}
-  finally{artBusy=false;}
+    if(previous&&!approved){
+      const agreed=await confirmLibraryAction({title:'Заменить обложку?',message:'Текущая обложка будет заменена. Это действие нельзя отменить.',confirmLabel:'Заменить'});
+      if(!agreed||!valid()||coverKey(g)!==previous)return;
+    }
+    const key=previous||'local:game:'+crypto.randomUUID();
+    let result;
+    if(file){
+      const bitmap=await createImageBitmap(file);
+      try{
+        if(!valid()||previous!==coverKey(g))return;
+        const scale=Math.min(1,900/bitmap.width,1350/bitmap.height);
+        const canvas=document.createElement('canvas');
+        canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+        canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+        canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);
+        result=await artInvoke('poster_set',{key,dataUrl:canvas.toDataURL('image/webp',0.9)});
+      }finally{bitmap.close();}
+    }else{
+      try{result=await artInvoke('poster_clipboard_set',{key});}
+      catch(error){
+        const msg=String(error?.message||error);
+        if(msg.includes('В буфере нет изображения'))toastMsg('В буфере нет изображения. Скопируй картинку и повтори вставку.','info');
+        else if(valid())openCoverPasteDialog(card,g,'Не удалось прочитать изображение напрямую. Нажми Ctrl+V для вставки.');
+        return;
+      }
+    }
+    if(!result?.ok)throw Error('Сохранение не подтверждено.');
+    if(!previous){
+      if(!games.includes(g)||coverKey(g)||!await changeMeta(g,{igCover:key})){
+        await artInvoke('poster_remove',{key});
+        throw Error('Не удалось привязать обложку к игре.');
+      }
+    }else{gridKey='';render();}
+    toastMsg(file?'Обложка сохранена локально.':'Обложка вставлена из буфера и сохранена.','success');
+  }catch(error){
+    if(approved)throw error;
+    toastMsg('Не удалось сохранить обложку: '+String(error?.message||error),'error');
+  }finally{artBusy=false;}
 }
 
 // Selection is local to the visible page. Never store it with the collection.
@@ -1104,19 +1175,14 @@ async function copyCardTitle(g){
     toastMsg(`«${g.game}» скопировано.`,"success");
   }catch{toastMsg("Не удалось скопировать название","error");}
 }
-async function pasteGameCover(card,g){
-  if(!modesEditable||artBusy)return;
-  try{
-    for(const item of await navigator.clipboard.read()){
-      const type=item.types.find(t=>["image/png","image/jpeg","image/webp"].includes(t));
-      if(!type)continue;
-      const file=await item.getType(type);
-      if(card.isConnected&&card.classList.contains("is-selected"))await setCover(g,file);
-      return;
-    }
-    toastMsg("В буфере обмена нет изображения","info");
-  }catch{toastMsg("Не удалось прочитать изображение. Выберите файл с ПК.","error");}
-}
+window.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&gameMenu){
+    event.preventDefault();event.stopImmediatePropagation();
+    const trigger=coverTrigger;
+    closeGameMenu();
+    trigger?.focus({preventScroll:true});
+  }
+},true);
 function openGameMenu(card,x,y,trigger){
   closeGameMenu();
   const g=games[+card.dataset.index];
@@ -1132,7 +1198,7 @@ function openGameMenu(card,x,y,trigger){
   function action(label,fn,danger=false){
     const button=document.createElement("button");
     button.type="button";button.textContent=label;
-    if(danger)button.className="danger";
+    if(danger)button.dataset.posterAction="remove";
     button.onclick=async()=>{
       closeGameMenu();
       if(!card.isConnected||games[+card.dataset.index]!==g||(trigger&&!modesEditable))return;
@@ -1144,27 +1210,28 @@ function openGameMenu(card,x,y,trigger){
     action("Выбрать с ПК",()=>{
       const input=document.createElement("input");
       input.type="file";input.accept="image/png,image/jpeg,image/webp";
-      input.onchange=()=>setCover(g,input.files[0]);input.click();
+      input.onchange=()=>{if(input.files[0])void setCover(card,g,input.files[0]);};input.click();
     });
-    action("Вставить из буфера",()=>pasteGameCover(card,g));
-    if(coverKey(g))action("Убрать обложку",async()=>{
+    action("Вставить из буфера",()=>setCover(card,g));
+    if(coverKey(g))action("Удалить обложку",async()=>{
       const key=coverKey(g);
-      if(!key||artBusy||!await openConfirmDialog({title:"Убрать обложку?",message:g.game,confirmLabel:"Убрать",danger:true}))return;
-      if(modesEditable&&games.includes(g)&&key===coverKey(g)&&await changeMeta(g,{igCover:null}))
-        await artInvoke("poster_remove",{key}).catch(()=>toastMsg("Файл остался в папке обложек","error"));
+      if(!key||artBusy)return;
+      artBusy=true;
+      try{
+        const confirmed=await confirmLibraryAction({title:'Удалить обложку?',message:'Локальная обложка будет удалена. Это действие нельзя отменить.',confirmLabel:'Удалить',danger:true});
+        if(!confirmed||!modesEditable||!games.includes(g)||key!==coverKey(g))return;
+        if(!await changeMeta(g,{igCover:null}))return;
+        await artInvoke("poster_remove",{key});
+        toastMsg("Обложка удалена.","success");
+      }catch{toastMsg("Файл остался в папке обложек","error");}
+      finally{artBusy=false;}
     },true);
   }
-  document.body.append(menu);
-  if(trigger){
-    const r=trigger.getBoundingClientRect();
-    x=r.left+(r.width-menu.offsetWidth)/2;
-    y=r.top>menu.offsetHeight+12?r.top-menu.offsetHeight-6:r.bottom+6;
-  }
-  menu.style.left=Math.max(8,Math.min(x,innerWidth-menu.offsetWidth-8))+"px";
-  menu.style.top=Math.max(8,Math.min(y,innerHeight-menu.offsetHeight-8))+"px";
+  card.querySelector('.ig-art-wrap').append(menu);
   menu.firstElementChild.focus({preventScroll:true});
 }
 grid.addEventListener("click",e=>{
+  if(e.target.closest(".ig-game-menu"))return;
   const card=e.target.closest(".ig-card");
   selectCard(card);
   if(!card)return;
@@ -1185,11 +1252,11 @@ document.addEventListener("pointerdown",e=>{
   closeCardContextMenu();
   if(grid.hidden||gameMenu?.contains(e.target))return;
   if(!coverTrigger?.contains(e.target))closeGameMenu();
-  if(!e.target.closest(".ig-card,dialog,.modal-backdrop"))selectCard(null);
+  if(!e.target.closest(".ig-card,dialog,.modal-backdrop,.igroteka-paste-backdrop"))selectCard(null);
 },true);
 for(const event of ["resize","scroll","blur"])window.addEventListener(event,closeGameMenu);
 document.addEventListener("keydown",e=>{
-  if(cardContextMenu||grid.hidden||e.defaultPrevented||e.repeat||e.target.closest("input,textarea,select,[contenteditable]")||document.querySelector("dialog[open],.modal-backdrop.show,.igroteka-native-dialog-layer.open"))return;
+  if(coverPasteDialog||cardContextMenu||grid.hidden||e.defaultPrevented||e.repeat||e.target.closest("input,textarea,select,[contenteditable]")||document.querySelector("dialog[open],.modal-backdrop.show,.igroteka-native-dialog-layer.open"))return;
   if(e.key==="Escape"){
     if(gameMenu)closeGameMenu();
     else{selectCard(null);if(grid.contains(document.activeElement))document.activeElement.blur();}
@@ -1201,7 +1268,7 @@ document.addEventListener("keydown",e=>{
   if(!card||!e.ctrlKey||e.altKey||e.metaKey||e.shiftKey)return;
   const g=games[+card.dataset.index];
   if(e.code==="KeyC"){e.preventDefault();void copyCardTitle(g);}
-  if(e.code==="KeyV"&&modesEditable){e.preventDefault();void pasteGameCover(card,g);}
+  if(e.code==="KeyV"&&modesEditable){e.preventDefault();void setCover(card,g);}
 });
 
 $('searchClear').addEventListener('click',()=>{
